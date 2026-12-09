@@ -102,7 +102,7 @@ test("an activity opens its example with the challenge, and runs @tablet", async
 });
 
 test("no AI features are shown anywhere", async ({ page }) => {
-  for (const route of ["/", "/#/code/python", "/#/code/c", "/#/badges"]) {
+  for (const route of ["/", "/#/code/python", "/#/code/c", "/#/code/javascript", "/#/cheatsheet/java", "/#/badges", "/embed.html#lang=python"]) {
     await page.goto(route);
     await page.waitForTimeout(500);
     await expect(page.getByText(/explain my code|\bAI\b/i)).toHaveCount(0);

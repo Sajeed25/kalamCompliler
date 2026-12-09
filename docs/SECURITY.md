@@ -40,6 +40,9 @@ For public deployments use Piston.
   program. A dedicated worker follows the CSP sent with its own script, so the page and every
   other script stay without eval. The JavaScript worker is a fresh, isolated worker per run with
   no access to the page, cookies or storage; it is ended when the program finishes or is stopped.
+* Only the embed widget (`/embed.html`) may be shown inside other websites
+  (`frame-ancestors *`); every other page sends `frame-ancestors 'none'`. The widget has no
+  login, no saved data and no buttons that change anything, so framing it can't be abused.
 * No IP address logging (nginx `access_log off`, uvicorn `--no-access-log`).
 * No leaderboards or comparisons between students; badges are private.
 * Shared programs are read-only links with unguessable 10-character ids. The share dialog

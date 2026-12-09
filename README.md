@@ -1,18 +1,22 @@
 # Kalam Compiler
 
-A friendly online code editor for **Python, C, C++ and Java**, built for students from Grade 3 upward.
+A friendly online code editor for **Python, C, C++, Java and JavaScript**, built for students from Grade 3 upward.
 Made in-house by **Robokalam** (Hanamkonda, Telangana) for school coding labs and home use.
 
 * Pick a language, press **▶ Run**. No sign-up.
 * **Python runs inside the browser** (Pyodide/WebAssembly): instant, works offline after the first visit, supports `input()` and `turtle`.
 * **C and C++ run on the server** in a sandbox (Piston), **or entirely in the browser** (Clang → WebAssembly) when there is no backend, e.g. on Node.js/static web hosting. Input is typed right inside the output screen either way.
 * **Java runs entirely in the browser** (OpenJDK `javac` + TeaVM → WebAssembly, about 4 MB downloaded once): no Java server is needed on any host. `Scanner` input, friendly explanations of `javac` errors and exceptions with the student's line number. Limits: no files, network or `System.setIn`; a wrong cast doesn't throw `ClassCastException`.
+* **JavaScript runs in the browser** too, in its own sandboxed worker: `console.log` prints like the browser console, `prompt()` asks a question inside the output screen, and errors (including Python habits like `def` or `print`) are explained with the line number.
 * **Errors explained like a teacher would**: *"Oops! The computer doesn't know the word 'pritn'. Did you mean 'print'? 🔍"*, with the line highlighted. The full compiler error is one click away.
 * **Robokalam look**: brand colours (navy, sky blue, light green, orange), the Robokalam logo and wordmark-style headings, light and dark themes.
 * **Activities**: ready-made projects (turtle art, games, patterns, robots, calculators), each with a small challenge.
-* **English, Telugu, Hindi, Urdu, Kannada, Tamil and Marathi** interface (Urdu right-to-left, with code kept left-to-right). 77 graded examples across 3 levels, including **21 CBSE Computer Science (083) Python programs** for Classes 11–12, grouped by chapter. Stars and badges, no leaderboards.
-* **Learn and play** (no server needed): 21 self-checking **challenges** with secret tests, **"What will it print?"** quizzes by CBSE chapter, a **robot maze** (8 levels of Python), **block coding** (Blockly → Python, with turtle blocks), **"Watch it run"** (step through Python line by line and see variables), and printable **certificates**.
+* **English, Telugu, Hindi, Urdu, Kannada, Tamil and Marathi** interface (Urdu right-to-left, with code kept left-to-right). 119 graded examples across 3 levels, including **21 CBSE Computer Science (083) Python programs** for Classes 11–12, grouped by chapter. Stars and badges, no leaderboards.
+* **Learn and play** (no server needed): 28 self-checking **challenges** with secret tests, **"What will it print?"** quizzes by CBSE chapter, a **robot maze** (8 levels of Python), **block coding** (Blockly → Python, with turtle blocks), **"Watch it run"** (step through Python line by line and see variables), and printable **certificates**.
+* **My programs**: keep many named programs per language in the browser (open, rename, delete), next to the unnamed one that is always autosaved.
+* **Cheatsheets**: one printable A4 page per language with the same 10 topics (print, variables, input, maths, if, loops, lists, strings, functions, comments), section titles in every interface language, and ▶ Try it on every box.
 * **Share by link or QR code** — the program is packed into the link itself, so sharing works even without a server.
+* **Embed widget** for school websites and LMS pages: the share dialog gives an `<iframe>` code; visitors run the program right there and can open it in Kalam Compiler. Only `embed.html` may be framed by other sites.
 * **Read errors aloud** 🔊, a **welcome tour**, and **"Prepare this computer for offline"** (downloads Python, the C/C++ compiler and Java once, for labs with poor internet).
 * **Classrooms** (optional, runs on the Hostinger Node.js plan with MySQL): class code + name + 4-digit PIN for students, auto-checked assignments, exam mode, a teacher dashboard with class report, CSV export.
 * No ads, no trackers, no third-party requests. Everything is self-hosted.

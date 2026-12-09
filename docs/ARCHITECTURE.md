@@ -69,6 +69,21 @@ traps become `NullPointerException`, `ArrayIndexOutOfBoundsException` and `Stack
 with the line from TeaVM's deobfuscator. `runners/java/java.test.ts` compiles and runs every
 Java example with the real compiler in Node.
 
+**JavaScript** always runs in the browser (`JsRunner`). Each run gets a fresh worker
+(`runners/js/js-run.worker.ts`) that is thrown away afterwards. The code is first parsed with
+acorn (`runners/js/shared.ts`), because V8 reports syntax errors without a line number; then it
+is evaluated as a classic script named `main.js` (`//# sourceURL`), so runtime errors carry
+`main.js:line:col`. The worker provides `console` (formatted like the browser console),
+`prompt()`/`input()` (blocking on SharedArrayBuffer like Python), `alert`/`confirm` and timers;
+the run ends when the main code is finished and no timers are left. Only this worker script and
+the Java workers are allowed `'unsafe-eval'` (see SECURITY.md).
+
+**Embed widget**: `embed.html` (`src/embed.tsx`, a second Vite entry) is a small editor with Run,
+output, friendly errors and turtle, reading `#lang=…&code=…&ui=…`. It keeps nothing and has no
+accounts. It is the only page other websites may frame (`frame-ancestors *`,
+`Cross-Origin-Resource-Policy: cross-origin`). Inside another site it isn't cross-origin
+isolated, so a program that asks for input shows a link to open it in the full compiler.
+
 **C/C++ with a backend** opens a WebSocket to `/api/run/ws`:
 
 ```
@@ -88,7 +103,7 @@ appears *before* the program waits — essential for kids.
 
 **Errors**: the server returns the raw compiler/interpreter output plus a structured error
 (`kind`, `type`, `line`). The browser's rule engine (`frontend/src/explainer/explain.ts`,
-105 rules) picks a message id; the text comes from the i18n files, so explanations are
+about 150 rules for Python, C/C++, Java and JavaScript) picks a message id; the text comes from the i18n files, so explanations are
 translated like the rest of the UI.
 
 **Assignments**: "Check my work" sends the code to the backend, which runs it once per test
@@ -137,7 +152,7 @@ kalam-compiler/
 
 | Where | What |
 |---|---|
-| Browser (localStorage) | code per language, settings, stars/badges, a random anonymous id for rate limiting |
+| Browser (localStorage) | code per language, named programs (`kalam:projects:<lang>`, `kalam:proj:<id>`, `kalam:current:<lang>`; up to 50 per language), settings, stars/badges, a random anonymous id for rate limiting |
 | PostgreSQL | teachers (name, email, password hash), classes, students (**first name + PIN hash only**), assignments, submissions (code + results), shared programs |
 | Valkey | rate-limit counters only (expire automatically) |
 | Nowhere | IP addresses, analytics, tracking cookies |
