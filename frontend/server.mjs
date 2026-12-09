@@ -81,6 +81,11 @@ const SECURITY_HEADERS = {
 const EVAL_WORKER = /^\/assets\/(?:java|js)[\w-]*\.worker-[\w-]+\.js$/;
 const EVAL_WORKER_CSP = SECURITY_HEADERS["Content-Security-Policy"].replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'");
 
+// The embed widget may be shown inside other websites (school sites, LMS pages). It has no
+// accounts or saved data, so being framed is safe.
+const EMBED_PAGE = "/embed.html";
+const EMBED_CSP = SECURITY_HEADERS["Content-Security-Policy"].replace("frame-ancestors 'none'", "frame-ancestors *");
+
 function cacheControl(urlPath) {
   if (urlPath.startsWith("/assets/")) return "public, max-age=31536000, immutable";
   if (urlPath.startsWith("/pyodide/") || urlPath.startsWith("/clang/") || urlPath.startsWith("/java/")) return "public, max-age=2592000";
@@ -137,6 +142,10 @@ const server = createServer((req, res) => {
     Vary: "Accept-Encoding",
   };
   if (EVAL_WORKER.test(urlPath)) headers["Content-Security-Policy"] = EVAL_WORKER_CSP;
+  if (urlPath === EMBED_PAGE) {
+    headers["Content-Security-Policy"] = EMBED_CSP;
+    headers["Cross-Origin-Resource-Policy"] = "cross-origin";
+  }
   if (req.headers["if-none-match"] === etag) return send(res, 304, headers);
 
   const gzip = COMPRESSIBLE.has(ext) && st.size > 1024 && /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));

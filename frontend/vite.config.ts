@@ -36,6 +36,8 @@ export default defineConfig({
   },
   preview: { headers: isolationHeaders, proxy: { "/api": { target: "http://localhost:8000", ws: true } } },
   worker: { format: "es" },
+  // embed.html: the widget schools put on their own sites (src/embed.tsx).
+  build: { rollupOptions: { input: { main: "index.html", embed: "embed.html" } } },
   optimizeDeps: { exclude: ["pyodide"] },
   test: { include: ["src/**/*.test.ts"] },
 });

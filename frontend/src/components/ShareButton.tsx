@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import qrcode from "qrcode-generator";
 import Modal from "./Modal";
 import { api, ApiError } from "../lib/api";
-import { shareLink } from "../lib/shareLink";
+import { embedHtml, embedUrl, shareLink } from "../lib/shareLink";
 import { useServerConfig } from "../lib/serverConfig";
-import type { LangId } from "../languages";
+import { LANGUAGES, type LangId } from "../languages";
 
 /** QR codes hold up to ~2,900 characters; longer links still work as links. */
 const QR_MAX = 2000;
@@ -36,7 +36,7 @@ export function QrImage({ text, label }: { text: string; label: string }) {
  * so a phone or tablet can open it with the camera.
  */
 export default function ShareButton({ lang, code }: { lang: LangId; code: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const server = useServerConfig();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -45,6 +45,16 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const useServer = !!server?.share_enabled;
+  const [embed, setEmbed] = useState<string | null>(null);
+  const [embedCopied, setEmbedCopied] = useState(false);
+
+  // The embed widget always carries the code itself, so it works on any website.
+  useEffect(() => {
+    if (!open) return;
+    setEmbed(null);
+    setEmbedCopied(false);
+    void embedUrl(lang, code, i18n.language).then((url) => setEmbed(embedHtml(url, t("embed.label", { lang: LANGUAGES[lang].name }))));
+  }, [open, lang, code, i18n.language, t]);
 
   const create = async () => {
     setBusy(true);
@@ -133,6 +143,20 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
                 </button>
               </div>
             </div>
+          )}
+          {embed && (
+            <section className="mt-5 pt-4" style={{ borderTop: "2px solid var(--border)" }} aria-labelledby="embed-title">
+              <h3 id="embed-title" className="mb-1 font-bold">
+                🧩 {t("embed.title")}
+              </h3>
+              <p className="muted mb-2 text-[15px]">{t("embed.help")}</p>
+              <textarea className="field h-24 w-full font-mono text-[13px]" dir="ltr" readOnly value={embed} onFocus={(e) => e.target.select()} data-testid="embed-code" />
+              <div className="mt-2 flex justify-end">
+                <button className="btn" data-testid="embed-copy" onClick={() => void navigator.clipboard?.writeText(embed).then(() => setEmbedCopied(true))}>
+                  {embedCopied ? "✅ " + t("embed.copied") : "📋 " + t("embed.copy")}
+                </button>
+              </div>
+            </section>
           )}
         </Modal>
       )}
