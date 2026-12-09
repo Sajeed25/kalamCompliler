@@ -145,7 +145,8 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     history.replaceState(null, "", `#/code/${lang}`);
     void unpackCode(packed).then((text) => {
       if (text == null) return;
-      if (!initial.code.trim() || initial.code.trim() === text.trim()) {
+      const ownCode = initial.exampleId === null || EXAMPLES[lang].find((e) => e.id === initial.exampleId)?.code.trim() !== initial.code.trim();
+      if (!ownCode || !initial.code.trim() || initial.code.trim() === text.trim()) {
         setCode(text);
         setExampleId(null);
       } else setSharedCode(text);

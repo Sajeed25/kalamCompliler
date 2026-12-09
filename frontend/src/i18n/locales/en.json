@@ -47,7 +47,8 @@
   "common": {
     "loading": "Loading…",
     "cancel": "Cancel",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "toolbar": {
     "label": "Program buttons",
@@ -59,7 +60,8 @@
     "open": "Open",
     "reset": "Reset example",
     "resetStarter": "Start again",
-    "share": "Share"
+    "share": "Share",
+    "step": "Watch it run"
   },
   "layout": {
     "code": "Code",
@@ -102,7 +104,9 @@
     "titleSystem": "Hmm, something is in the way",
     "lookAtLine": "Show me line {{line}}",
     "full": "Full error (for experts)",
-    "line": "line {{line}}"
+    "line": "line {{line}}",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading"
   },
   "errors": {
     "generic": "Something went wrong. Read the full error below, or ask your teacher for help. 🤔",
@@ -272,7 +276,13 @@
     "readOnly": "Look only",
     "makeCopy": "Make a copy",
     "replaceTitle": "Replace your code?",
-    "replaceText": "Making a copy will replace the code you have in this language. Continue?"
+    "replaceText": "Making a copy will replace the code you have in this language. Continue?",
+    "qr": "QR code for the link",
+    "scan": "Scan with a phone or tablet camera to open it.",
+    "tooLongForQr": "This program is too long for a QR code — share the link instead.",
+    "inLinkNote": "The program is saved inside the link itself, so it works without any server.",
+    "openTitle": "Open shared program?",
+    "openText": "Someone shared a program with you. Opening it will replace the code in your editor."
   },
   "badges": {
     "title": "My stars and badges",
@@ -578,5 +588,216 @@
     "fixes": "Bugs fixed",
     "done": "Assignments done",
     "note": "Only you can see this report. Students never see each other's results."
+  },
+  "step": {
+    "title": "Watch it run",
+    "help": "Run the program one line at a time and see the variables change",
+    "atLine": "Step {{n}} of {{total}}: about to run line {{line}}",
+    "finished": "Finished! The program ran {{total}} steps.",
+    "inFunction": "inside {{name}}()",
+    "controls": "Step controls",
+    "first": "First step",
+    "last": "Last step",
+    "back": "Back",
+    "next": "Next",
+    "play": "Play",
+    "pause": "Pause",
+    "slider": "Choose a step",
+    "variables": "Variables",
+    "noVariables": "No variables yet.",
+    "outputSoFar": "Output so far",
+    "truncated": "This program is long: only the first 1000 steps are shown."
+  },
+  "offline": {
+    "button": "Prepare this computer for offline",
+    "title": "Use without internet",
+    "text": "Download Python, the C/C++ compiler and the whole app to this computer now (about 40 MB, only once). After that, programs run even when the internet is down.",
+    "start": "Download now",
+    "downloading": "Downloading… {{percent}}% of {{mb}} MB",
+    "ready": "Ready! This computer can now run Python, C and C++ without internet.",
+    "failed": "The download stopped. Check the internet and try again — finished parts are kept.",
+    "unsupported": "This browser can't save the app for offline use. Try the latest Chrome or Edge."
+  },
+  "tour": {
+    "title": "Welcome!",
+    "again": "Take the welcome tour",
+    "skip": "Skip",
+    "start": "Let's code!",
+    "stepOf": "Step {{n}} of {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Hi, I'm Kalam!",
+        "text": "This is your coding playground. Write Python, C and C++ right here — nothing to install."
+      },
+      "languages": {
+        "title": "Pick a language",
+        "text": "Tap a big card to open the editor. New to coding? Start with Python or Blocks."
+      },
+      "run": {
+        "title": "Press ▶ Run",
+        "text": "Run shows what your program does. Programs that ask questions get a typing box. Ctrl + Enter also runs."
+      },
+      "errors": {
+        "title": "Mistakes are OK",
+        "text": "If something goes wrong, I explain it in simple words and show the line. Press 🔊 to hear it."
+      },
+      "learn": {
+        "title": "Learn and play",
+        "text": "Try challenges that check themselves, quizzes, the robot maze and block coding. Earn badges and certificates!"
+      },
+      "settings": {
+        "title": "Make it yours",
+        "text": "In ⚙️ Settings: change the language, make text bigger, switch to dark mode, or prepare this computer for offline."
+      }
+    }
+  },
+  "learn": {
+    "title": "Learn and play",
+    "subtitle": "Practise with games and puzzles that check your work for you.",
+    "challenges": {
+      "title": "Challenges",
+      "text": "Write a program and press Check — it tests itself."
+    },
+    "quiz": {
+      "title": "What will it print?",
+      "text": "Read the code and guess the output. CBSE chapters."
+    },
+    "robot": {
+      "title": "Robot maze",
+      "text": "Guide the robot to the flag with Python commands."
+    },
+    "blocks": {
+      "title": "Block coding",
+      "text": "Snap blocks together, then see the Python they make."
+    },
+    "certificates": {
+      "title": "Certificates",
+      "text": "Earn printable certificates for what you finish."
+    }
+  },
+  "challenges": {
+    "title": "Challenges",
+    "subtitle": "Each challenge checks itself: write your program, then press Check. It runs on secret tests too.",
+    "solvedCount": "{{n}} of {{total}} solved",
+    "solved": "Solved",
+    "task": "Your task",
+    "examples": "Examples",
+    "secretTests": "+ {{n}} secret tests",
+    "check": "Check",
+    "hint": "Hint",
+    "showSolution": "Show one way",
+    "solutionNote": "One way to solve it (yours can be different!):",
+    "allPassed": "All tests passed! Challenge solved!",
+    "someFailed": "{{n}} of {{total}} tests passed. Keep going!",
+    "testN": "Test {{n}}",
+    "secretN": "Secret test {{n}}",
+    "expectedShort": "Expected:",
+    "yoursShort": "Yours:",
+    "notFound": "This page doesn't exist.",
+    "all": "All challenges"
+  },
+  "quiz": {
+    "title": "What will it print?",
+    "subtitle": "Read the code, think, then pick the output. Grouped by CBSE Computer Science chapters.",
+    "rightCount": "{{n}} of {{total}} answered right",
+    "chapters": "Chapters",
+    "questionN": "Question {{n}} of {{total}}",
+    "prompt": "What will this program print?",
+    "options": "Answers",
+    "right": "Right!",
+    "wrong": "Not quite.",
+    "tryIt": "Try it",
+    "score": "You got {{n}} of {{total}}",
+    "perfect": "Perfect score!",
+    "tryAgainText": "Read the explanations and try again — you'll get better each time.",
+    "again": "Try again"
+  },
+  "robot": {
+    "title": "Robot maze",
+    "levels": "Levels",
+    "levelN": "Level {{n}}",
+    "starsRule": "for {{n}} lines of code or fewer",
+    "resetRobot": "Robot to start",
+    "mazeLabel": "Maze. The robot is at row {{r}}, column {{c}}.",
+    "win": "The robot reached the flag!",
+    "shorter": "For 3 stars, use {{n}} lines or fewer.",
+    "nextLevel": "Next level",
+    "allDone": "You finished every level!",
+    "notThere": "The program ended, but the robot isn't at the flag yet.",
+    "crash": {
+      "wall": "Bump! There was a wall in front of the robot.",
+      "tooMany": "Too many steps! Maybe a loop never stops.",
+      "stuck": "The robot is stuck: your loop keeps checking but never moves."
+    }
+  },
+  "blocks": {
+    "title": "Block coding",
+    "blocksTab": "Blocks",
+    "openAsPython": "Open as Python",
+    "clear": "Clear",
+    "clearConfirm": "Remove all blocks?",
+    "pythonCode": "The Python your blocks make",
+    "cat": {
+      "text": "Text",
+      "math": "Math",
+      "logic": "Logic",
+      "loops": "Loops",
+      "turtle": "Turtle",
+      "lists": "Lists",
+      "variables": "Variables",
+      "functions": "Functions"
+    },
+    "turtle": {
+      "forward": "move forward",
+      "turn": "turn",
+      "left": "left",
+      "right": "right",
+      "colour": "colour",
+      "circle": "circle of radius",
+      "pen": "pen",
+      "penUp": "up",
+      "penDown": "down"
+    }
+  },
+  "certs": {
+    "title": "Certificates",
+    "subtitle": "Finish challenges, quizzes and the robot maze to unlock certificates. Print them or save as PDF.",
+    "nameLabel": "Name on the certificate",
+    "nameFirst": "Type your name above first.",
+    "view": "View certificate",
+    "print": "Print / Save as PDF",
+    "heading": "Certificate of Achievement",
+    "presentedTo": "This certificate is proudly presented to",
+    "forCompleting": "for successfully completing",
+    "items": {
+      "python_starter": "Python Starter",
+      "python_champion": "Python Champion",
+      "c_cpp": "C and C++ Coder",
+      "robot": "Robot Maze Master",
+      "quiz": "Code Reading Star",
+      "explorer": "Three-Language Explorer",
+      "cbse_11": "CBSE Class 11 Programs",
+      "cbse_12": "CBSE Class 12 Programs"
+    },
+    "how": {
+      "python_starter": "Solve 5 Python challenges.",
+      "python_champion": "Solve every Python challenge.",
+      "c_cpp": "Solve 3 C or C++ challenges.",
+      "robot": "Finish every robot maze level.",
+      "quiz": "Answer 20 quiz questions right.",
+      "explorer": "Run programs in Python, C and C++.",
+      "cbse_11": "Run every CBSE Class 11 example program.",
+      "cbse_12": "Run every CBSE Class 12 example program."
+    },
+    "about": {
+      "python_starter": "Five Python coding challenges, checked by tests.",
+      "python_champion": "Every Python challenge on Kalam Compiler, checked by tests.",
+      "c_cpp": "Coding challenges in the C and C++ languages.",
+      "robot": "All robot maze levels: loops, conditions and functions.",
+      "quiz": "Twenty \"What will it print?\" questions answered correctly.",
+      "explorer": "Writing and running programs in Python, C and C++.",
+      "cbse_11": "The CBSE Computer Science Class 11 Python programs.",
+      "cbse_12": "The CBSE Computer Science Class 12 Python programs."
+    }
   }
 }

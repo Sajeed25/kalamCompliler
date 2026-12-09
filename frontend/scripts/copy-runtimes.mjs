@@ -22,6 +22,7 @@ function copy(pkgDir, files, destName) {
 }
 
 copy("pyodide", () => ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"], "pyodide");
+copy("blockly", (src) => readdirSync(join(src, "media")).map((f) => `media/${f}`), "blockly-media");
 copy("@yowasp/clang", (src) => readdirSync(join(src, "gen")).filter((f) => /\.(js|wasm|tar)$/.test(f)).map((f) => `gen/${f}`), "clang");
 
 // The compiler is ~100 MB raw. Ship the two big files pre-compressed (~27 MB) with an

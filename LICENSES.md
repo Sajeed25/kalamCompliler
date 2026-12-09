@@ -22,9 +22,11 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @fontsource/opendyslexic | 5.3.0 | OFL-1.1 |
 | @lezer/highlight | 1.2.5 | MIT |
 | @yowasp/clang | 22.0.0-git20695-13 | ISC |
+| blockly | 13.4.0 | Apache-2.0 |
 | i18next | 27.2.4 | MIT |
 | mysql2 | 3.26.1 | MIT |
 | pyodide | 314.0.8 | MPL-2.0 |
+| qrcode-generator | 2.0.4 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | react-i18next | 18.0.3 | MIT |

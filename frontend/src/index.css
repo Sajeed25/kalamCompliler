@@ -284,3 +284,17 @@ code {
     transition: none !important;
   }
 }
+
+/* Certificates print on their own page, with their colours. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .print-area {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    max-width: none;
+    width: 100%;
+  }
+}
