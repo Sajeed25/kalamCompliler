@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 .pytest_cache/
 *.tsbuildinfo
+kalam.env
+frontend/kalam.env

@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "vite build && playwright test --trace off",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "e2e:node": "vite build && playwright test -c playwright.node.config.ts --trace off",
+    "test:server": "node --test server/api.test.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -30,6 +32,7 @@
     "@lezer/highlight": "^1.2.5",
     "@yowasp/clang": "22.0.0-git20695-13",
     "i18next": "^27.2.4",
+    "mysql2": "3.26.1",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "./Header";
 import { api, ApiError } from "../lib/api";
+import { useServerConfig } from "../lib/serverConfig";
 import { setSession, type StudentSession, type TeacherSession } from "../lib/auth";
 import { navigate } from "../lib/router";
 import { KalamFace } from "./Mascot";
@@ -187,7 +188,12 @@ function StudentLogin() {
 
 function TeacherLogin() {
   const { t } = useTranslation();
+  const server = useServerConfig();
+  const setup = !!server?.setup_needed;
   const [mode, setMode] = useState<"login" | "register">("login");
+  useEffect(() => {
+    if (setup) setMode("register");
+  }, [setup]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -242,7 +248,12 @@ function TeacherLogin() {
         <label className="mb-1 block font-bold" htmlFor="t-pass">{t("login.password")}</label>
         <input id="t-pass" type="password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "register" ? 8 : 1} autoComplete={mode === "login" ? "current-password" : "new-password"} />
       </div>
-      {mode === "register" && (
+      {setup && (
+        <p className="rounded-xl p-3 font-bold" style={{ background: "var(--info-bg)" }} role="status" data-testid="setup-note">
+          🛠️ {t("login.firstSetup")}
+        </p>
+      )}
+      {mode === "register" && !setup && (
         <div>
           <label className="mb-1 block font-bold" htmlFor="t-invite">{t("login.inviteCode")}</label>
           <input id="t-invite" className="field" value={invite} onChange={(e) => setInvite(e.target.value)} />

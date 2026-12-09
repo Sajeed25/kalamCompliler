@@ -47,9 +47,11 @@ interface Props {
   /** Hide the examples library (assignments). */
   hideExamples?: boolean;
   headerExtra?: ReactNode;
+  /** Exam mode: no pasting, no opening files. */
+  blockPaste?: boolean;
 }
 
-export default function EditorScreen({ lang, storageKey, starterCode, sidePanel, hideExamples, headerExtra }: Props) {
+export default function EditorScreen({ lang, storageKey, starterCode, sidePanel, hideExamples, headerExtra, blockPaste }: Props) {
   const { t, i18n } = useTranslation();
   const settings = useSettings();
   const serverCfg = useServerConfig();
@@ -356,7 +358,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
       <button className="btn" onClick={() => setDialog("save")}>
         <span aria-hidden="true">💾</span> {t("toolbar.save")}
       </button>
-      <button className="btn" onClick={() => fileInput.current?.click()}>
+      <button className={blockPaste ? "hidden" : "btn"} onClick={() => fileInput.current?.click()}>
         <span aria-hidden="true">📂</span> {t("toolbar.open")}
       </button>
       <input
@@ -421,6 +423,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
               onChange={setCode}
               onRun={() => void run()}
               errorLine={errorLine}
+              blockPaste={blockPaste}
               ariaLabel={t("editor.aria", { lang: info.name })}
             />
           </div>

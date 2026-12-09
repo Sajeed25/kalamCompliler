@@ -4,7 +4,12 @@ import { api } from "./api";
 export interface ServerConfig {
   share_enabled: boolean;
   accounts_enabled: boolean;
+  /** "piston" | "local" = the server runs C/C++; "browser" = everything runs in the browser. */
   executor: string;
+  /** "browser" = assignment tests run in the student's browser and the server compares outputs. */
+  grading?: "server" | "browser";
+  /** No teacher account exists yet: the first sign-up becomes the admin. */
+  setup_needed?: boolean;
   limits: { cpu_seconds: number; memory_mb: number; max_output_kb: number; min_seconds_between_runs: number };
 }
 
@@ -26,14 +31,31 @@ export function loadServerConfig(): Promise<ServerConfig | null> {
   return cached;
 }
 
+const listeners = new Set<() => void>();
+
+/** Ask the server again (e.g. after the first teacher account was created). */
+export function refreshServerConfig(): void {
+  cached = null;
+  failedAt = 0;
+  listeners.forEach((l) => l());
+}
+
 export function useServerConfig(): ServerConfig | null {
   const [cfg, setCfg] = useState<ServerConfig | null>(null);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const l = () => setVersion((v) => v + 1);
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  }, []);
   useEffect(() => {
     let alive = true;
     void loadServerConfig().then((c) => alive && setCfg(c));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [version]);
   return cfg;
 }
