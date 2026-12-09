@@ -13,5 +13,6 @@ FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nginx-headers.conf /etc/nginx/snippets/kalam-headers.conf
 COPY nginx-headers-java-worker.conf /etc/nginx/snippets/kalam-headers-java-worker.conf
+COPY nginx-headers-embed.conf /etc/nginx/snippets/kalam-headers-embed.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

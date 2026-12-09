@@ -129,13 +129,14 @@ export default function Home() {
             🎮 {t("learn.title")}
           </h2>
           <p className="muted mb-4">{t("learn.subtitle")}</p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
                 { id: "challenges", href: "#/challenges", emoji: "🏁", color: "#98BD3A" },
                 { id: "quiz", href: "#/quiz", emoji: "🤔", color: "#F9A912" },
                 { id: "robot", href: "#/robot/1", emoji: "🤖", color: "#01BCE1" },
                 { id: "blocks", href: "#/blocks", emoji: "🧱", color: "#024067" },
+                { id: "cheatsheets", href: "#/cheatsheet/python", emoji: "🧾", color: "#F9A912" },
                 { id: "certificates", href: "#/certificates", emoji: "📜", color: "#98BD3A" },
               ] as const
             ).map((x) => (

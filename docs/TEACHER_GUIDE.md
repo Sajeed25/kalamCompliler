@@ -39,3 +39,10 @@ last submitted. **Download CSV** exports the table.
 * Python works even if the internet drops (after the first visit). C/C++ need the server.
 * The 🏅 badges page shows each student's *own* progress. There are no class rankings.
 * The settings ⚙️ menu has bigger text, dark mode, a dyslexia-friendly font, and Telugu/Hindi.
+* **Cheatsheets** (🧾 in the editor, or *Cheatsheets* on the home page): one page per language
+  with the basics. Press 🖨️ Print for a handout; each box has ▶ Try it.
+* **📁 My programs** lets students keep several named programs per language on a lab computer.
+  They stay in that browser only: for anything important, use 💾 Save (download) too.
+* **Put a program on your school website or LMS**: in the editor press 🔗 Share, then copy the
+  code under *Put it on a website* and paste it into an HTML block (Google Sites "Embed",
+  Moodle "HTML" editor, WordPress "Custom HTML"). Visitors press Run right on that page.

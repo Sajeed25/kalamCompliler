@@ -917,6 +917,105 @@ function codeWithoutText(code: string): string {
   return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ");
 }
 
+
+// ---------------------------------------------------------------- JavaScript
+
+const JS_GLOBALS = [
+  "console", "prompt", "alert", "confirm", "Math", "Number", "String", "Boolean", "Array", "Object", "JSON", "Date",
+  "parseInt", "parseFloat", "isNaN", "setTimeout", "setInterval", "clearTimeout", "clearInterval", "Map", "Set",
+  "Promise", "Symbol", "BigInt", "Infinity", "NaN", "undefined", "Error", "RegExp",
+];
+const JS_KEYWORDS = ["let", "const", "var", "function", "return", "if", "else", "for", "while", "do", "break", "continue", "switch", "case", "default", "class", "new", "this", "true", "false", "null", "typeof", "of", "in"];
+const JS_METHODS = [
+  "log", "error", "warn", "info", "table", "toUpperCase", "toLowerCase", "trim", "split", "join", "push", "pop", "shift",
+  "unshift", "slice", "splice", "indexOf", "includes", "length", "map", "filter", "reduce", "forEach", "sort", "reverse",
+  "repeat", "charAt", "replace", "toFixed", "floor", "ceil", "round", "random", "max", "min", "sqrt", "abs", "pow",
+  "keys", "values", "entries", "stringify", "parse", "concat", "find", "some", "every", "startsWith", "endsWith", "padStart", "padEnd", "at",
+];
+const DOM_NAMES = new Set(["document", "window", "localStorage", "sessionStorage", "navigator", "location", "fetch", "require", "process", "module"]);
+
+/** Names the student declared (let/const/var/function/class/parameters, roughly). */
+function jsNames(code: string): Set<string> {
+  const clean = code.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+  return new Set(clean.match(/[A-Za-z_$][\w$]*/g) ?? []);
+}
+
+function balance(code: string, open: string, close: string): number {
+  const clean = code.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+  let n = 0;
+  for (const ch of clean) {
+    if (ch === open) n++;
+    else if (ch === close) n--;
+  }
+  return n;
+}
+
+const JS_RULES: Rule[] = [
+  { id: "js_start", match: ({ err }) => err.type === "js_start" },
+  // ---- before running (syntax)
+  {
+    id: "js_python_keyword",
+    match: ({ err, lineText }) => {
+      if (err.type !== "SyntaxError") return null;
+      const m = /^\s*(def\b|elif\b|print\s+["'])/.exec(lineText) ?? /^\s*(if|for|while)\b[^({]*:\s*$/.exec(lineText);
+      if (!m) return null;
+      const word = m[1].startsWith("print") ? "print" : m[1].replace(/\W/g, "");
+      return { word };
+    },
+  },
+  { id: "js_unclosed_string", match: ({ err, msg }) => err.type === "SyntaxError" && /Unterminated (string|template)/.test(msg) },
+  { id: "js_already_declared", match: ({ err, msg }) => (err.type === "SyntaxError" ? (/Identifier '([\w$]+)' has already been declared/.exec(msg) ? { name: /Identifier '([\w$]+)'/.exec(msg)![1] } : null) : null) },
+  { id: "js_await_outside", match: ({ err, msg }) => err.type === "SyntaxError" && /await/.test(msg) },
+  { id: "js_return_outside", match: ({ err, msg }) => err.type === "SyntaxError" && /'return' outside of function/.test(msg) },
+  { id: "js_assign_to_value", match: ({ err, msg }) => err.type === "SyntaxError" && /Assigning to rvalue|Invalid left-hand side/.test(msg) },
+  { id: "js_missing_paren", match: ({ err, code }) => err.type === "SyntaxError" && balance(code, "(", ")") > 0 },
+  { id: "js_missing_brace", match: ({ err, code }) => err.type === "SyntaxError" && balance(code, "{", "}") > 0 },
+  { id: "js_extra_brace", match: ({ err, code }) => err.type === "SyntaxError" && (balance(code, "{", "}") < 0 || balance(code, "(", ")") < 0) },
+  { id: "js_reserved_word", match: ({ err, msg }) => (err.type === "SyntaxError" && /Unexpected keyword '(\w+)'|The keyword '(\w+)' is reserved/.exec(msg) ? { word: (/'(\w+)'/.exec(msg) ?? [])[1] } : null) },
+  { id: "js_syntax", match: ({ err }) => err.type === "SyntaxError" },
+  // ---- while running
+  { id: "js_print", match: ({ err, msg }) => err.type === "ReferenceError" && /^print is not defined/.test(msg) },
+  {
+    id: "js_no_dom",
+    match: ({ err, msg }) => {
+      const name = /^([\w$]+) is not defined/.exec(msg)?.[1];
+      return err.type === "ReferenceError" && name && DOM_NAMES.has(name) ? { name } : null;
+    },
+  },
+  { id: "js_before_init", match: ({ err, msg }) => (err.type === "ReferenceError" && /Cannot access '([\w$]+)' before initialization/.exec(msg) ? { name: /'([\w$]+)'/.exec(msg)![1] } : null) },
+  {
+    id: "js_not_defined_typo",
+    match: ({ err, msg, code }) => {
+      const name = /^([\w$]+) is not defined/.exec(msg)?.[1];
+      if (err.type !== "ReferenceError" || !name) return null;
+      const own = [...jsNames(code)].filter((n) => n !== name);
+      const suggestion = closest(name, [...own, ...JS_GLOBALS, ...JS_KEYWORDS]);
+      return suggestion ? { name, suggestion } : null;
+    },
+  },
+  { id: "js_not_defined", match: ({ err, msg }) => (err.type === "ReferenceError" && /^([\w$]+) is not defined/.exec(msg) ? { name: /^([\w$]+)/.exec(msg)![1] } : null) },
+  {
+    id: "js_not_function_typo",
+    match: ({ err, msg }) => {
+      const m = /^([\w$.[\]'"]+?) is not a function/.exec(msg);
+      if (err.type !== "TypeError" || !m) return null;
+      const name = m[1];
+      const last = name.split(".").pop() ?? name;
+      const suggestion = closest(last, JS_METHODS);
+      return suggestion && suggestion !== last ? { name, suggestion: name.slice(0, name.length - last.length) + suggestion } : null;
+    },
+  },
+  { id: "js_not_function", match: ({ err, msg }) => (err.type === "TypeError" && /^(.+?) is not a function/.exec(msg) ? { name: /^(.+?) is not a function/.exec(msg)![1] } : null) },
+  { id: "js_read_null", match: ({ err, msg }) => (err.type === "TypeError" && /of null/.test(msg) ? { prop: /reading '([^']*)'/.exec(msg)?.[1] ?? "" } : null) },
+  { id: "js_read_undefined", match: ({ err, msg }) => (err.type === "TypeError" && /of undefined|undefined is not an object/.test(msg) ? { prop: /reading '([^']*)'/.exec(msg)?.[1] ?? "" } : null) },
+  { id: "js_const_assign", match: ({ err, msg }) => err.type === "TypeError" && /Assignment to constant variable/.test(msg) },
+  { id: "js_not_iterable", match: ({ err, msg }) => err.type === "TypeError" && /is not iterable/.test(msg) },
+  { id: "js_not_constructor", match: ({ err, msg }) => (err.type === "TypeError" && /^(.+?) is not a constructor/.exec(msg) ? { name: /^(.+?) is not a constructor/.exec(msg)![1] } : null) },
+  { id: "js_stack_overflow", match: ({ err, msg }) => err.type === "RangeError" && /call stack/.test(msg) },
+  { id: "js_bad_number", match: ({ err, msg }) => err.type === "RangeError" && /Invalid array length|toFixed|radix|precision|Invalid count value/.test(msg) },
+  { id: "js_exception", match: ({ err }) => (err.kind === "runtime" && err.type ? { type: err.type, message: err.message || "—" } : null) },
+];
+
 // ---------------------------------------------------------------- shared
 
 const SHARED_RULES: Rule[] = [
@@ -948,7 +1047,7 @@ export function explainError(lang: LangId, err: ProgramError, code: string): Exp
   }
   if (!lineText && line) lineText = code.split("\n")[line - 1] ?? "";
   const ctx: Ctx = { err, code, lineText, msg, raw: err.raw ?? "" };
-  const rules = [...SHARED_RULES, ...(lang === "python" ? PY_RULES : lang === "java" ? JAVA_RULES : cRules(lang))];
+  const rules = [...SHARED_RULES, ...(lang === "python" ? PY_RULES : lang === "java" ? JAVA_RULES : lang === "javascript" ? JS_RULES : cRules(lang))];
   for (const r of rules) {
     const res = r.match(ctx);
     if (res) {
@@ -987,7 +1086,7 @@ export function explainWarnings(rawText: string): Explanation[] {
 /** Every message id the explainer can return (used by tests to check translations exist). */
 export const ALL_IDS = (() => {
   const ids = new Set<string>(["generic"]);
-  for (const r of [...SHARED_RULES, ...PY_RULES, ...cRules("c"), ...cRules("cpp"), ...JAVA_RULES]) ids.add(r.id);
+  for (const r of [...SHARED_RULES, ...PY_RULES, ...cRules("c"), ...cRules("cpp"), ...JAVA_RULES, ...JS_RULES]) ids.add(r.id);
   for (const w of ["w_scanf_ampersand", "w_assign_in_if", "w_format_type", "w_no_return", "w_uninitialized", "w_div_zero"]) ids.add(w);
   return [...ids];
 })();

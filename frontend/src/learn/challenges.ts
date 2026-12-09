@@ -731,6 +731,89 @@ export const CHALLENGES: Challenge[] = [
     solution:
       'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String line = sc.nextLine().toLowerCase();\n        int count = 0;\n        for (int i = 0; i < line.length(); i++) {\n            if ("aeiou".indexOf(line.charAt(i)) >= 0) count++;\n        }\n        System.out.println(count);\n    }\n}\n',
   },
+  {
+    id: "js-hello",
+    lang: "javascript",
+    level: 1,
+    emoji: "✨",
+    title: { en: "Say hello in JavaScript", te: "JavaScript లో హలో చెప్పండి", hi: "JavaScript में नमस्ते कहो", ur: "JavaScript میں ہیلو کہیں" },
+    task: {
+      en: "Read a name with prompt() and print Hello, NAME! (for Asha: Hello, Asha!)",
+      te: "prompt() తో ఒక పేరు చదివి Hello, NAME! ముద్రించండి (Asha కి: Hello, Asha!)",
+      hi: "prompt() से एक नाम पढ़ो और Hello, NAME! छापो (Asha के लिए: Hello, Asha!)",
+      ur: "prompt() سے ایک نام پڑھیں اور Hello, NAME! چھاپیں (Asha کے لیے: Hello, Asha!)",
+    },
+    hint: {
+      en: 'let name = prompt();  then  console.log("Hello, " + name + "!");',
+      te: 'let name = prompt();  తర్వాత  console.log("Hello, " + name + "!");',
+      hi: 'let name = prompt();  फिर  console.log("Hello, " + name + "!");',
+      ur: 'let name = prompt();  پھر  console.log("Hello, " + name + "!");',
+    },
+    starter: "// Read a name and greet it\n",
+    tests: [
+      { input: "Asha", expected: "Hello, Asha!" },
+      { input: "Ravi", expected: "Hello, Ravi!" },
+      { input: "Kalam", expected: "Hello, Kalam!" },
+      { input: "Sai Teja", expected: "Hello, Sai Teja!" },
+    ],
+    solution: 'let name = prompt();\nconsole.log("Hello, " + name + "!");\n',
+  },
+  {
+    id: "js-max",
+    lang: "javascript",
+    level: 2,
+    emoji: "🏆",
+    title: { en: "Find the biggest", te: "అతి పెద్దది కనుగొనండి", hi: "सबसे बड़ा ढूँढो", ur: "سب سے بڑا تلاش کریں" },
+    task: {
+      en: "Read numbers separated by spaces on one line and print the biggest one (for 4 9 2: 9).",
+      te: "ఒకే లైన్‌లో ఖాళీలతో వేరు చేసిన సంఖ్యలు చదివి అతి పెద్దది ముద్రించండి (4 9 2 కి: 9).",
+      hi: "एक लाइन में स्पेस से अलग की गई संख्याएँ पढ़ो और सबसे बड़ी छापो (4 9 2 के लिए: 9)।",
+      ur: "ایک سطر میں اسپیس سے الگ اعداد پڑھیں اور سب سے بڑا چھاپیں (4 9 2 کے لیے: 9)۔",
+    },
+    hint: {
+      en: 'prompt().split(" ").map(Number) gives an array; then use Math.max(...nums).',
+      te: 'prompt().split(" ").map(Number) ఒక అరే ఇస్తుంది; తర్వాత Math.max(...nums) వాడండి.',
+      hi: 'prompt().split(" ").map(Number) एक ऐरे देता है; फिर Math.max(...nums) लगाओ।',
+      ur: 'prompt().split(" ").map(Number) ایک ایرے دیتا ہے؛ پھر Math.max(...nums) لگائیں۔',
+    },
+    starter: 'let nums = prompt().split(" ").map(Number);\n\n',
+    tests: [
+      { input: "4 9 2", expected: "9" },
+      { input: "-5 -2 -9", expected: "-2" },
+      { input: "7", expected: "7" },
+      { input: "10 30 20 30", expected: "30" },
+    ],
+    solution: 'let nums = prompt().split(" ").map(Number);\nconsole.log(Math.max(...nums));\n',
+  },
+  {
+    id: "js-palindrome",
+    lang: "javascript",
+    level: 3,
+    emoji: "🪞",
+    title: { en: "Same both ways?", te: "రెండు వైపులా ఒకటేనా?", hi: "दोनों तरफ़ से एक जैसा?", ur: "دونوں طرف سے ایک جیسا؟" },
+    task: {
+      en: "Read a word and print yes if it reads the same backwards (madam, Level), otherwise no. Ignore capital letters.",
+      te: "ఒక పదం చదివి, వెనుక నుండి చదివినా అదే అయితే (madam, Level) yes, లేకపోతే no ముద్రించండి. పెద్ద అక్షరాలను పట్టించుకోవద్దు.",
+      hi: "एक शब्द पढ़ो और अगर वह उल्टा पढ़ने पर भी वही हो (madam, Level) तो yes, नहीं तो no छापो। बड़े अक्षरों को अनदेखा करो।",
+      ur: "ایک لفظ پڑھیں اور اگر وہ الٹا پڑھنے پر بھی وہی ہو (madam، Level) تو yes، ورنہ no چھاپیں۔ بڑے حروف کو نظر انداز کریں۔",
+    },
+    hint: {
+      en: 'word.toLowerCase().split("").reverse().join("") gives the word backwards.',
+      te: 'word.toLowerCase().split("").reverse().join("") పదాన్ని తిప్పి ఇస్తుంది.',
+      hi: 'word.toLowerCase().split("").reverse().join("") शब्द को उल्टा देता है।',
+      ur: 'word.toLowerCase().split("").reverse().join("") لفظ کو الٹا دیتا ہے۔',
+    },
+    starter: "let word = prompt();\n\n",
+    tests: [
+      { input: "madam", expected: "yes" },
+      { input: "robot", expected: "no" },
+      { input: "Level", expected: "yes" },
+      { input: "ab", expected: "no" },
+      { input: "a", expected: "yes" },
+    ],
+    solution:
+      'let word = prompt().toLowerCase();\nlet back = word.split("").reverse().join("");\nconsole.log(word === back ? "yes" : "no");\n',
+  },
 ];
 
 export function findChallenge(id: string | null | undefined): Challenge | null {

@@ -10,6 +10,7 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @codemirror/commands | 6.11.1 | MIT |
 | @codemirror/lang-cpp | 6.0.3 | MIT |
 | @codemirror/lang-java | 6.0.2 | MIT |
+| @codemirror/lang-javascript | 6.2.5 | MIT |
 | @codemirror/lang-python | 6.2.1 | MIT |
 | @codemirror/language | 6.13.1 | MIT |
 | @codemirror/state | 6.7.6 | MIT |
@@ -26,6 +27,7 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @lezer/highlight | 1.2.5 | MIT |
 | @live-codes/java-wasm | 0.1.0 | Apache-2.0 |
 | @yowasp/clang | 22.0.0-git20695-13 | ISC |
+| acorn | 8.18.0 | MIT |
 | blockly | 13.4.0 | Apache-2.0 |
 | i18next | 27.2.4 | MIT |
 | mysql2 | 3.26.1 | MIT |

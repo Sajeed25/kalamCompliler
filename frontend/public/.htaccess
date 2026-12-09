@@ -34,10 +34,17 @@ AddType application/octet-stream .kgz
     Header unset Content-Encoding
     SetEnv no-gzip 1
   </FilesMatch>
-  # The two Java worker scripts run TeaVM's JavaScript glue, which uses new Function():
-  # allow eval for them only (a worker follows the CSP of its own script).
-  <FilesMatch "^java[\w-]*\.worker-[\w-]+\.js$">
+  # The Java worker scripts run TeaVM's JavaScript glue, which uses new Function(), and the
+  # JavaScript runner worker evaluates the student's program: allow eval for them only (a
+  # worker follows the CSP of its own script).
+  <FilesMatch "^(?:java|js)[\w-]*\.worker-[\w-]+\.js$">
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+  </FilesMatch>
+  # The embed widget may be shown inside other websites (school sites, LMS pages).
+  <FilesMatch "^embed\.html$">
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors *; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "^(index\.html|sw\.js|kalam-config\.json|precache-manifest\.json)$">
     Header set Cache-Control "no-cache"

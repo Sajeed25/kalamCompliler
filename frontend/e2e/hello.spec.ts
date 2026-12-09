@@ -7,6 +7,7 @@ for (const [lang, text] of [
   ["c", "Hello, World!"],
   ["cpp", "Hello, World!"],
   ["java", "Hello, World!"],
+  ["javascript", "Hello, World!"],
 ] as const) {
   test(`Hello World runs in ${lang} @tablet`, async ({ page }) => {
     test.setTimeout(180_000); // Java downloads its compiler on the first run
@@ -101,7 +102,7 @@ test("an activity opens its example with the challenge, and runs @tablet", async
 });
 
 test("no AI features are shown anywhere", async ({ page }) => {
-  for (const route of ["/", "/#/code/python", "/#/code/c", "/#/badges"]) {
+  for (const route of ["/", "/#/code/python", "/#/code/c", "/#/code/javascript", "/#/cheatsheet/java", "/#/badges", "/embed.html#lang=python"]) {
     await page.goto(route);
     await page.waitForTimeout(500);
     await expect(page.getByText(/explain my code|\bAI\b/i)).toHaveCount(0);

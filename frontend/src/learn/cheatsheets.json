@@ -1,0 +1,173 @@
+{
+  "python": {
+    "print": {
+      "code": "print(\"Hello!\")\nprint(\"Sum:\", 2 + 3)\nprint(\"No new line\", end=\"\")\nprint(\" — same line\")"
+    },
+    "variables": {
+      "code": "name = \"Asha\"\nage = 12\nheight = 1.45\nis_student = True\nage = age + 1\nprint(name, age, height, is_student)"
+    },
+    "input": {
+      "input": "Asha\n12",
+      "code": "name = input(\"Your name? \")\nage = int(input(\"Your age? \"))\nprint(\"Hi\", name, \"next year you will be\", age + 1)"
+    },
+    "maths": {
+      "code": "print(7 + 2, 7 - 2, 7 * 2)\nprint(7 / 2)   # 3.5\nprint(7 // 2)  # 3 (whole part)\nprint(7 % 2)   # 1 (remainder)\nprint(2 ** 3)  # 8 (power)\nprint(round(3.14159, 2))"
+    },
+    "if": {
+      "code": "marks = 72\nif marks >= 90:\n    print(\"A\")\nelif marks >= 60:\n    print(\"B\")\nelse:\n    print(\"Keep trying\")\nif marks > 50 and marks < 80:\n    print(\"Between 50 and 80\")"
+    },
+    "loops": {
+      "code": "for i in range(1, 6):\n    print(i)\n\ncount = 3\nwhile count > 0:\n    print(\"Countdown\", count)\n    count -= 1"
+    },
+    "lists": {
+      "code": "marks = [90, 75, 60]\nmarks.append(88)\nprint(marks[0], len(marks))\nprint(max(marks), sum(marks))\nfor m in marks:\n    print(m)"
+    },
+    "strings": {
+      "code": "word = \"Robokalam\"\nprint(word.upper(), word.lower())\nprint(len(word), word[0], word[-1])\nprint(word[0:4])\nprint(\"kal\" in word)\nprint(f\"{word} has {len(word)} letters\")"
+    },
+    "functions": {
+      "code": "def area(length, width):\n    return length * width\n\nprint(area(3, 4))\nprint(area(5, 2))"
+    },
+    "comments": {
+      "code": "# This line is a note for people.\nprint(\"Hi\")  # A note after code\n\"\"\"\nA longer note\nover many lines\n\"\"\""
+    }
+  },
+  "c": {
+    "print": {
+      "full": true,
+      "code": "#include <stdio.h>\n\nint main() {\n    printf(\"Hello!\\n\");\n    printf(\"Sum: %d\\n\", 2 + 3);\n    return 0;\n}"
+    },
+    "variables": {
+      "code": "char name[] = \"Asha\";\nint age = 12;\nfloat height = 1.45;\nage = age + 1;\nprintf(\"%s %d %.2f\\n\", name, age, height);"
+    },
+    "input": {
+      "input": "Asha\n12",
+      "code": "char name[50];\nint age;\nprintf(\"Your name? \");\nscanf(\"%49s\", name);\nprintf(\"Your age? \");\nscanf(\"%d\", &age);\nprintf(\"Hi %s, next year you will be %d\\n\", name, age + 1);"
+    },
+    "maths": {
+      "code": "printf(\"%d %d %d\\n\", 7 + 2, 7 - 2, 7 * 2);\nprintf(\"%d\\n\", 7 / 2);      // 3: whole numbers drop the decimals\nprintf(\"%.1f\\n\", 7 / 2.0);  // 3.5\nprintf(\"%d\\n\", 7 % 2);      // 1 (remainder)"
+    },
+    "if": {
+      "code": "int marks = 72;\nif (marks >= 90) {\n    printf(\"A\\n\");\n} else if (marks >= 60) {\n    printf(\"B\\n\");\n} else {\n    printf(\"Keep trying\\n\");\n}\nif (marks > 50 && marks < 80) printf(\"Between 50 and 80\\n\");"
+    },
+    "loops": {
+      "code": "for (int i = 1; i <= 5; i++) {\n    printf(\"%d\\n\", i);\n}\nint count = 3;\nwhile (count > 0) {\n    printf(\"Countdown %d\\n\", count);\n    count--;\n}"
+    },
+    "lists": {
+      "code": "int marks[] = {90, 75, 60, 88};\nint n = 4, total = 0;\nfor (int i = 0; i < n; i++) total += marks[i];\nprintf(\"First: %d, total: %d\\n\", marks[0], total);"
+    },
+    "strings": {
+      "code": "char word[] = \"Robokalam\";\nprintf(\"%s has %zu letters\\n\", word, strlen(word));\nprintf(\"First letter: %c\\n\", word[0]);\nchar copy[20];\nstrcpy(copy, word);\nif (strcmp(copy, word) == 0) printf(\"Same text\\n\");"
+    },
+    "functions": {
+      "full": true,
+      "code": "#include <stdio.h>\n\nint area(int length, int width) {\n    return length * width;\n}\n\nint main() {\n    printf(\"%d\\n\", area(3, 4));\n    printf(\"%d\\n\", area(5, 2));\n    return 0;\n}"
+    },
+    "comments": {
+      "code": "// A note for people\nprintf(\"Hi\\n\");  // A note after code\n/* A longer note\n   over many lines */"
+    }
+  },
+  "cpp": {
+    "print": {
+      "full": true,
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello!\" << endl;\n    cout << \"Sum: \" << 2 + 3 << endl;\n    return 0;\n}"
+    },
+    "variables": {
+      "code": "string name = \"Asha\";\nint age = 12;\ndouble height = 1.45;\nbool isStudent = true;\nage = age + 1;\ncout << name << \" \" << age << \" \" << height << \" \" << isStudent << endl;"
+    },
+    "input": {
+      "input": "Asha\n12",
+      "code": "string name;\nint age;\ncout << \"Your name? \";\ncin >> name;\ncout << \"Your age? \";\ncin >> age;\ncout << \"Hi \" << name << \", next year you will be \" << age + 1 << endl;"
+    },
+    "maths": {
+      "code": "cout << 7 + 2 << \" \" << 7 - 2 << \" \" << 7 * 2 << endl;\ncout << 7 / 2 << endl;    // 3: whole numbers drop the decimals\ncout << 7 / 2.0 << endl;  // 3.5\ncout << 7 % 2 << endl;    // 1 (remainder)"
+    },
+    "if": {
+      "code": "int marks = 72;\nif (marks >= 90) {\n    cout << \"A\" << endl;\n} else if (marks >= 60) {\n    cout << \"B\" << endl;\n} else {\n    cout << \"Keep trying\" << endl;\n}\nif (marks > 50 && marks < 80) cout << \"Between 50 and 80\" << endl;"
+    },
+    "loops": {
+      "code": "for (int i = 1; i <= 5; i++) {\n    cout << i << endl;\n}\nvector<string> names = {\"Asha\", \"Ravi\"};\nfor (string n : names) {\n    cout << \"Hi \" << n << endl;\n}"
+    },
+    "lists": {
+      "code": "vector<int> marks = {90, 75, 60};\nmarks.push_back(88);\nint total = 0;\nfor (int m : marks) total += m;\ncout << marks[0] << \" \" << marks.size() << \" \" << total << endl;"
+    },
+    "strings": {
+      "code": "string word = \"Robokalam\";\ncout << word.length() << \" \" << word[0] << endl;\ncout << word.substr(0, 4) << endl;\ncout << word + \"!\" << endl;\nif (word.find(\"kal\") != string::npos) cout << \"Found kal\" << endl;"
+    },
+    "functions": {
+      "full": true,
+      "code": "#include <iostream>\nusing namespace std;\n\nint area(int length, int width) {\n    return length * width;\n}\n\nint main() {\n    cout << area(3, 4) << endl;\n    cout << area(5, 2) << endl;\n    return 0;\n}"
+    },
+    "comments": {
+      "code": "// A note for people\ncout << \"Hi\" << endl;  // A note after code\n/* A longer note\n   over many lines */"
+    }
+  },
+  "java": {
+    "print": {
+      "full": true,
+      "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello!\");\n        System.out.println(\"Sum: \" + (2 + 3));\n        System.out.print(\"No new line\");\n        System.out.println(\" — same line\");\n    }\n}"
+    },
+    "variables": {
+      "code": "String name = \"Asha\";\nint age = 12;\ndouble height = 1.45;\nboolean isStudent = true;\nage = age + 1;\nSystem.out.println(name + \" \" + age + \" \" + height + \" \" + isStudent);"
+    },
+    "input": {
+      "input": "Asha\n12",
+      "code": "Scanner sc = new Scanner(System.in);\nSystem.out.print(\"Your name? \");\nString name = sc.nextLine();\nSystem.out.print(\"Your age? \");\nint age = sc.nextInt();\nSystem.out.println(\"Hi \" + name + \", next year you will be \" + (age + 1));"
+    },
+    "maths": {
+      "code": "System.out.println(7 + 2);\nSystem.out.println(7 / 2);    // 3: whole numbers drop the decimals\nSystem.out.println(7 / 2.0);  // 3.5\nSystem.out.println(7 % 2);    // 1 (remainder)\nSystem.out.println(Math.pow(2, 3));  // 8.0\nSystem.out.println(Math.max(4, 9));"
+    },
+    "if": {
+      "code": "int marks = 72;\nif (marks >= 90) {\n    System.out.println(\"A\");\n} else if (marks >= 60) {\n    System.out.println(\"B\");\n} else {\n    System.out.println(\"Keep trying\");\n}\nif (marks > 50 && marks < 80) System.out.println(\"Between 50 and 80\");"
+    },
+    "loops": {
+      "code": "for (int i = 1; i <= 5; i++) {\n    System.out.println(i);\n}\nint count = 3;\nwhile (count > 0) {\n    System.out.println(\"Countdown \" + count);\n    count--;\n}"
+    },
+    "lists": {
+      "code": "int[] marks = {90, 75, 60};\nSystem.out.println(marks[0] + \" \" + marks.length);\nArrayList<String> names = new ArrayList<>();\nnames.add(\"Asha\");\nnames.add(\"Ravi\");\nfor (String n : names) System.out.println(\"Hi \" + n);"
+    },
+    "strings": {
+      "code": "String word = \"Robokalam\";\nSystem.out.println(word.length() + \" \" + word.charAt(0));\nSystem.out.println(word.toUpperCase());\nSystem.out.println(word.substring(0, 4));\nSystem.out.println(word.contains(\"kal\"));\nSystem.out.println(word.equals(\"Robokalam\"));  // compare text with equals, not =="
+    },
+    "functions": {
+      "full": true,
+      "code": "public class Main {\n    static int area(int length, int width) {\n        return length * width;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(area(3, 4));\n        System.out.println(area(5, 2));\n    }\n}"
+    },
+    "comments": {
+      "code": "// A note for people\nSystem.out.println(\"Hi\");  // A note after code\n/* A longer note\n   over many lines */"
+    }
+  },
+  "javascript": {
+    "print": {
+      "code": "console.log(\"Hello!\");\nconsole.log(\"Sum:\", 2 + 3);\nlet name = \"Asha\";\nconsole.log(`Hi ${name}!`);"
+    },
+    "variables": {
+      "code": "let age = 12;         // can change\nconst name = \"Asha\";  // can't change\nlet height = 1.45;\nlet isStudent = true;\nage = age + 1;\nconsole.log(name, age, height, isStudent);"
+    },
+    "input": {
+      "input": "Asha\n12",
+      "code": "let name = prompt(\"Your name?\");\nlet age = Number(prompt(\"Your age?\"));\nconsole.log(\"Hi\", name, \"next year you will be\", age + 1);"
+    },
+    "maths": {
+      "code": "console.log(7 + 2, 7 - 2, 7 * 2);\nconsole.log(7 / 2);             // 3.5\nconsole.log(Math.floor(7 / 2)); // 3\nconsole.log(7 % 2);             // 1 (remainder)\nconsole.log(2 ** 3);            // 8 (power)\nconsole.log(Math.round(3.7), Math.max(4, 9));"
+    },
+    "if": {
+      "code": "let marks = 72;\nif (marks >= 90) {\n  console.log(\"A\");\n} else if (marks >= 60) {\n  console.log(\"B\");\n} else {\n  console.log(\"Keep trying\");\n}\nif (marks > 50 && marks < 80) console.log(\"Between 50 and 80\");\nconsole.log(5 === 5, \"5\" === 5); // compare with ==="
+    },
+    "loops": {
+      "code": "for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}\nfor (const name of [\"Asha\", \"Ravi\"]) {\n  console.log(\"Hi \" + name);\n}\nlet count = 3;\nwhile (count > 0) {\n  console.log(\"Countdown\", count);\n  count--;\n}"
+    },
+    "lists": {
+      "code": "let marks = [90, 75, 60];\nmarks.push(88);\nconsole.log(marks[0], marks.length);\nconsole.log(Math.max(...marks));\nconsole.log(marks.map((m) => m + 5));\nconsole.log(marks.filter((m) => m >= 80));"
+    },
+    "strings": {
+      "code": "let word = \"Robokalam\";\nconsole.log(word.toUpperCase(), word.length);\nconsole.log(word[0], word.slice(0, 4));\nconsole.log(word.includes(\"kal\"));\nconsole.log(`${word} has ${word.length} letters`);"
+    },
+    "functions": {
+      "code": "function area(length, width) {\n  return length * width;\n}\nconst double = (n) => n * 2;\n\nconsole.log(area(3, 4));\nconsole.log(double(21));"
+    },
+    "comments": {
+      "code": "// A note for people\nconsole.log(\"Hi\"); // A note after code\n/* A longer note\n   over many lines */"
+    }
+  }
+}

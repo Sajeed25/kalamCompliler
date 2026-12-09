@@ -312,3 +312,44 @@ code {
     width: 100%;
   }
 }
+
+/* Cheatsheets print on A4 portrait, two columns, with their colours. */
+@page cheatsheet {
+  size: A4 portrait;
+  margin: 8mm;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .cheatsheet {
+    page: cheatsheet;
+    max-width: none;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cheatsheet h1 {
+    font-size: 20px;
+  }
+  .cheatsheet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .cheatsheet-card {
+    break-inside: avoid;
+    padding: 6px 8px;
+    box-shadow: none;
+  }
+  .cheatsheet-card h2 {
+    font-size: 13px;
+  }
+  .cheatsheet-code {
+    font-size: 10px;
+    line-height: 1.25;
+    padding: 4px 6px;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+}

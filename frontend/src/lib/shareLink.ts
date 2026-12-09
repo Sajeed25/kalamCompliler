@@ -28,6 +28,11 @@ export async function packCode(code: string): Promise<string> {
   return "u." + toB64url(raw);
 }
 
+/** Like packCode, but at once (no compression): for a click that can't wait. */
+export function packCodeNow(code: string): string {
+  return "u." + toB64url(new TextEncoder().encode(code));
+}
+
 /** Text from a link -> code. Returns null if the link is broken. */
 export async function unpackCode(packed: string): Promise<string | null> {
   try {
@@ -44,4 +49,16 @@ export async function unpackCode(packed: string): Promise<string | null> {
 
 export async function shareLink(lang: string, code: string): Promise<string> {
   return `${location.origin}${location.pathname}#/code/${lang}?code=${await packCode(code)}`;
+}
+
+/** Address of the embed widget (embed.html) showing this code. */
+export async function embedUrl(lang: string, code: string, ui = "en"): Promise<string> {
+  const dir = location.pathname.replace(/[^/]*$/, "");
+  return `${location.origin}${dir}embed.html#lang=${lang}&code=${await packCode(code)}&ui=${ui}`;
+}
+
+/** HTML a teacher pastes into a school website or LMS page. */
+export function embedHtml(url: string, title: string): string {
+  const safeTitle = title.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  return `<iframe src="${url.replace(/"/g, "%22")}" title="${safeTitle}" width="100%" height="420" style="border:2px solid #d0dce6;border-radius:12px" loading="lazy" allow="cross-origin-isolated; clipboard-write"></iframe>`;
 }

@@ -27,6 +27,7 @@ const QuizHome = lazy(() => import("./components/QuizScreen").then((m) => ({ def
 const QuizScreen = lazy(() => import("./components/QuizScreen").then((m) => ({ default: m.QuizScreen })));
 const RobotScreen = lazy(() => import("./components/RobotScreen"));
 const BlocksScreen = lazy(() => import("./components/BlocksScreen"));
+const CheatsheetScreen = lazy(() => import("./components/CheatsheetScreen"));
 const CertificatesScreen = lazy(() => import("./components/CertificatesScreen"));
 const Tour = lazy(() => import("./components/Tour"));
 const AdminScreen = lazy(() => import("./components/TeacherScreens").then((m) => ({ default: m.AdminScreen })));
@@ -87,6 +88,7 @@ function ScreenFor({ r }: { r: string[] }) {
   if (a === "quiz") return b ? <QuizScreen key={b} id={b} /> : <QuizHome />;
   if (a === "robot") return <RobotScreen key={b ?? "1"} id={Number(b ?? 1) || 1} />;
   if (a === "blocks") return <BlocksScreen />;
+  if (a === "cheatsheet") return <CheatsheetScreen key={b} lang={b && isLangId(b) ? b : "python"} />;
   if (a === "certificates") return <CertificatesScreen />;
   if (a === "teacher") {
     if (b === "class" && c) return <TeacherClass key={c} id={+c} />;
