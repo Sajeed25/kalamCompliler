@@ -43,6 +43,7 @@ test("Hostinger-style classroom: setup, class, PIN login, browser-checked assign
   const mk = (data: object) => request.post(`/api/classes/${classId}/assignments`, { headers: auth, data });
   await mk({ title: "Double it", instructions: "Read a number, print double.", language: "python", starter_code: "n = int(input('Number? '))\n", tests: [{ input: "4", expected: "8" }, { input: "10", expected: "20", hidden: true }], match_mode: "exact" });
   await mk({ title: "Add in C", instructions: "Read two numbers, print the sum.", language: "c", tests: [{ input: "2 3", expected: "5" }], match_mode: "contains" });
+  await mk({ title: "Java: twice", instructions: "Read a number, print it twice as big.", language: "java", tests: [{ input: "6", expected: "12" }, { input: "50", expected: "100", hidden: true }], match_mode: "contains" });
   await mk({ title: "Exam: say hi", instructions: "Print hi", language: "python", tests: [{ input: "", expected: "hi" }], match_mode: "exact", exam_minutes: 15, block_paste: true });
 
   // 4. Student: class code -> name -> PIN.
@@ -67,6 +68,14 @@ test("Hostinger-style classroom: setup, class, PIN login, browser-checked assign
   await page.getByTestId("check-button").click();
   await expect(page.getByText("All tests passed! Amazing work!")).toBeVisible();
 
+  // Java, compiled and checked in the browser (Scanner input). The production server's
+  // CSP must let the Java workers start (TeaVM's glue code needs eval).
+  await page.goto("/#/student");
+  await page.getByText("Java: twice").click();
+  await setCode(page, 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Number? ");\n        System.out.println(sc.nextInt() * 2);\n    }\n}\n');
+  await page.getByTestId("check-button").click();
+  await expect(page.getByText("All tests passed! Amazing work!")).toBeVisible({ timeout: 60_000 });
+
   // Exam: start screen, then the timer and a passing check.
   await page.goto("/#/student");
   await page.getByText("Exam: say hi").click();
@@ -88,7 +97,7 @@ test("Hostinger-style classroom: setup, class, PIN login, browser-checked assign
   await page.goto(`/#/teacher/class/${classId}`);
   await page.getByTestId("report-tab").click();
   await expect(page.getByTestId("class-report")).toContainText("Asha");
-  await expect(page.getByTestId("class-report")).toContainText("3/3");
+  await expect(page.getByTestId("class-report")).toContainText("4/4");
   const t2 = { Authorization: `Bearer ${await token(page)}` };
   const list = await (await request.get(`/api/classes/${classId}`, { headers: t2 })).json();
   const csv = await request.get(`/api/assignments/${list.assignments.at(-1).id}/export.csv`, { headers: t2 });

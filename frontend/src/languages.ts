@@ -1,4 +1,4 @@
-export type LangId = "python" | "c" | "cpp";
+export type LangId = "python" | "c" | "cpp" | "java";
 
 export interface LangInfo {
   id: LangId;
@@ -9,7 +9,7 @@ export interface LangInfo {
   /** Extra extensions accepted by "Open file". */
   openExts: string[];
   /** Where the code runs. */
-  engine: "pyodide" | "server";
+  engine: "pyodide" | "server" | "java";
   /** Home card colours (Robokalam brand). */
   card: { bg: string; fg: string };
 }
@@ -41,6 +41,15 @@ export const LANGUAGES: Record<LangId, LangInfo> = {
     openExts: ["cpp", "cc", "cxx", "hpp", "txt"],
     engine: "server",
     card: { bg: "#f9a912", fg: "#023152" },
+  },
+  java: {
+    id: "java",
+    name: "Java",
+    emoji: "☕",
+    ext: "java",
+    openExts: ["java", "txt"],
+    engine: "java",
+    card: { bg: "#024067", fg: "#ffffff" },
   },
 };
 

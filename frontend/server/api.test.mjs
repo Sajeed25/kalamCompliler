@@ -213,7 +213,8 @@ test("shares and admin stats", async () => {
   const slug = (await call("POST", "/api/shares", { language: "python", code: "print(1)", title: "Mine" })).data.slug;
   assert.equal((await call("GET", `/api/shares/${slug}`)).data.code, "print(1)");
   assert.equal((await call("GET", "/api/shares/nope")).status, 404);
-  assert.equal((await call("POST", "/api/shares", { language: "java", code: "x" })).status, 422);
+  assert.equal((await call("POST", "/api/shares", { language: "java", code: "class A {}" })).status, 200);
+  assert.equal((await call("POST", "/api/shares", { language: "ruby", code: "x" })).status, 422);
   const stats = (await call("GET", "/api/admin/stats", undefined, admin)).data;
   assert.equal(stats.totals.teachers, 3);
   assert.equal((await call("GET", "/api/admin/stats", undefined, teacher)).status, 403);

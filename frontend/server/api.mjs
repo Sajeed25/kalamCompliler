@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { openDatabase } from "./db.mjs";
 import { RateLimiter, hashSecret, makeToken, newClassCode, newPin, newSecret, newSlug, readToken, verifySecret } from "./security.mjs";
 
-const LANGS = new Set(["python", "c", "cpp"]);
+const LANGS = new Set(["python", "c", "cpp", "java"]);
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
 const MAX_CODE = 64 * 1024;
 const now = () => new Date().toISOString();
@@ -153,7 +153,7 @@ export async function createApi(env = process.env) {
     }));
   }
   function validAssignment(body) {
-    if (!LANGS.has(body.language)) throw new HttpError(422, "language must be python, c or cpp");
+    if (!LANGS.has(body.language)) throw new HttpError(422, "language must be python, c, cpp or java");
     const exam = body.exam_minutes == null || body.exam_minutes === "" ? null : Number(body.exam_minutes);
     if (exam !== null && !(Number.isInteger(exam) && exam >= 1 && exam <= 300)) throw new HttpError(422, "exam_minutes must be 1–300");
     return {
@@ -470,7 +470,7 @@ export async function createApi(env = process.env) {
   // ---- shares
   route("POST", "/api/shares", async ({ body, ip }) => {
     if (!limiter.allow(`share:${ip}`, 60, 3600)) throw new HttpError(429, { code: "rate_limited", message: "Too many shares" });
-    if (!LANGS.has(body.language)) throw new HttpError(422, "language must be python, c or cpp");
+    if (!LANGS.has(body.language)) throw new HttpError(422, "language must be python, c, cpp or java");
     const code = str(body.code ?? "", MAX_CODE, "code", { trim: false });
     const title = body.title ? str(body.title, 80, "title") || null : null;
     let slug = newSlug();

@@ -153,7 +153,7 @@ def test_shares(client):
     got = client.get(f"/api/shares/{slug}").json()
     assert got["code"] == "print(1)" and got["title"] == "My game"
     assert client.get("/api/shares/doesnotexist").status_code == 404
-    assert client.post("/api/shares", json={"language": "java", "code": "x"}).status_code == 422
+    assert client.post("/api/shares", json={"language": "ruby", "code": "x"}).status_code == 422
 
 
 def test_progress_sync(client):

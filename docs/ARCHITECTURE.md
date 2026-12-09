@@ -55,6 +55,20 @@ random, sleep). Stop and the 5 s run limit terminate that worker. Memory is capp
 linker. Clang's messages use the same `file:line:col: error:` format, and the explainer has rules
 for both gcc and clang wording. `kalam-config.json` can force `"cRunner": "server" | "browser"`.
 
+**Java** always runs in the browser (`JavaRunner`), with or without a backend. A long-lived
+compiler worker (`runners/java/javac.worker.ts`) loads `@live-codes/java-wasm` from `/java/`
+(OpenJDK `javac` + TeaVM in one WebAssembly module, ~4 MB pre-compressed): `javac` makes class
+files, TeaVM turns them into a WasmGC program, and a fresh program worker runs it
+(`runners/java/java-run.worker.ts`; blocking stdin over SharedArrayBuffer like C). The student's
+code is compiled with three small helpers from `runners/java/shared.ts`: `KalamRun` (entry point
+that prints uncaught exceptions after a marker so they can be explained), `KalamX` (stands in for
+`System.exit`, which TeaVM lacks) and `KalamSc` (a line-at-a-time `java.util.Scanner`: TeaVM's
+own reads until the input ends, which would hide prompts). The source is rewritten with
+same-length names, so `javac` lines and columns still match what the student sees. WebAssembly
+traps become `NullPointerException`, `ArrayIndexOutOfBoundsException` and `StackOverflowError`,
+with the line from TeaVM's deobfuscator. `runners/java/java.test.ts` compiles and runs every
+Java example with the real compiler in Node.
+
 **C/C++ with a backend** opens a WebSocket to `/api/run/ws`:
 
 ```

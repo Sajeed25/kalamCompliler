@@ -43,3 +43,14 @@ test("C runs without cross-origin isolation or a backend; input() explains how t
   await run(page);
   await expect(page.getByTestId("error-simple")).toContainText("reload the page");
 });
+
+test("Java runs without cross-origin isolation; Scanner explains how to fix", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/#/code/java");
+  await run(page);
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toContainText("Hello, World!");
+  await setCode(page, "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        int n = new Scanner(System.in).nextInt();\n    }\n}\n");
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toContainText("reload the page");
+});

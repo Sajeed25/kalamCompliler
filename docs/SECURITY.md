@@ -33,7 +33,10 @@ For public deployments use Piston.
 ## Child safety & privacy
 
 * No ads, analytics, trackers, third-party scripts, fonts or iframes. A strict
-  Content-Security-Policy (`default-src 'self'`) enforces this in the browser.
+  Content-Security-Policy (`default-src 'self'`) enforces this in the browser. Only the two Java
+  worker scripts (`/assets/java*.worker-*.js`) are also allowed `'unsafe-eval'`: TeaVM's
+  JavaScript glue builds small functions with `new Function()`. A dedicated worker follows the
+  CSP sent with its own script, so the page and every other script stay without eval.
 * No IP address logging (nginx `access_log off`, uvicorn `--no-access-log`).
 * No leaderboards or comparisons between students; badges are private.
 * Shared programs are read-only links with unguessable 10-character ids. The share dialog

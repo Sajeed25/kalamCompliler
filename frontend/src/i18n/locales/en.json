@@ -25,7 +25,8 @@
     "cards": {
       "python": "Easy words, turtle drawings and games!",
       "c": "Talk to the computer like robots do.",
-      "cpp": "Build fast programs and big projects."
+      "cpp": "Build fast programs and big projects.",
+      "java": "The language of big apps and school exams."
     },
     "start": "Start",
     "myAssignments": "My assignments",
@@ -82,7 +83,8 @@
     "longRunning": "Your program has been running for a while. Maybe a loop never stops?",
     "stoppedNote": "⏹ You stopped the program.",
     "turtleCanvas": "Turtle drawing",
-    "downloadingCompiler": "Getting the C/C++ compiler ready on this computer — only the first time ({{percent}}% of {{mb}} MB)…"
+    "downloadingCompiler": "Getting the C/C++ compiler ready on this computer — only the first time ({{percent}}% of {{mb}} MB)…",
+    "downloadingJava": "Getting Java ready on this computer — only the first time ({{percent}}% of {{mb}} MB)…"
   },
   "status": {
     "idle": "Ready",
@@ -230,7 +232,54 @@
     "w_format_type": "The % code doesn't match the variable type (%d for int, %f for float, %lf for double in scanf, %c for char, %s for text).",
     "w_no_return": "This function might end without giving back a value. Add a return line.",
     "w_uninitialized": "'{{name}}' is used before it gets a value. Give it a starting value, like  int {{name}} = 0;",
-    "w_div_zero": "This line divides by zero."
+    "w_div_zero": "This line divides by zero.",
+    "java_load": "The Java compiler couldn't be downloaded. Check the internet connection and press Run again. (Python works without it!) 📡",
+    "java_no_main": "A Java program starts at main. Add this inside your class:  public static void main(String[] args) { ... }  🏠",
+    "java_missing_semicolon": "A semicolon ; is missing. In Java, most lines must end with ; — check the end of this line (or the line just above). ✏️",
+    "java_unclosed_string": "Your text is missing its closing quote. Every \" needs a partner \" on the same line. 📝",
+    "java_char_quotes": "Single quotes ' ' hold exactly one character, like 'a'. For words, use double quotes \" \". 🔤",
+    "java_missing_brace": "A closing curly bracket } is missing at the end. Every { needs a partner }. 🧩",
+    "java_extra_brace": "There is code outside the class, or an extra } before it. Check that every { has exactly one partner }. 🧩",
+    "java_missing_import": "To use {{name}}, add this line at the very top:  import {{pkg}};  📚",
+    "java_symbol_typo": "Oops! Java doesn't know '{{name}}'. Did you mean '{{suggestion}}'? (Java cares about capital letters.) 🔍",
+    "java_symbol_undefined": "Java doesn't know the variable '{{name}}'. Check the spelling, or create it first, like:  int {{name}} = 0;  📦",
+    "java_method_undefined": "There is no method called '{{name}}' here. Check the spelling and the capital letters. 🔍",
+    "java_unknown_class": "Java doesn't know a class called '{{name}}'. Check the spelling and the capital letters. 🏷️",
+    "java_string_to_number": "You're putting text into a number variable ({{type}}). To read a number use sc.nextInt(), or change text into a number with Integer.parseInt(...). 🔢",
+    "java_string_to_char": "A char holds one character in single quotes, like 'a'. To take a letter from text, use text.charAt(0). 🔤",
+    "java_assign_in_if": "To check if two things are equal, use two equals signs ==. One = is for storing a value. ⚖️",
+    "java_lossy": "A {{from}} value can't fit into {{to}} without losing part of it. Use a {{from}} variable, or write ({{to}}) in front to cut it down on purpose. ✂️",
+    "java_incompatible": "This needs a {{to}}, but it got a {{from}}. Check the types of your variables. 🧪",
+    "java_missing_return": "This method promises to give back a value, but it can reach its end without one. Add a return line. ↩️",
+    "java_uninitialized": "'{{name}}' is used before it gets a value. Give it a starting value, like  int {{name}} = 0;  📦",
+    "java_already_defined": "'{{name}}' was created twice. Give each variable its own name, or leave out the type the second time (just  {{name}} = ...). 🏷️",
+    "java_static_context": "main is static, so it can only use static methods and variables. Add static to '{{name}}', like:  static void {{name}}()  📌",
+    "java_bad_operand": "The sign {{op}} can't be used with these kinds of values (like text and true/false). Check what is on each side. 🧪",
+    "java_method_args": "'{{name}}' was given the wrong number or kind of values inside its brackets. 📦",
+    "java_primitive_dot": "A {{type}} is a simple value, so it has no .methods. For text, use a String instead. 🔍",
+    "java_else_without_if": "This 'else' has no 'if' before it. Check for an extra ; after if (...), or a missing { }. 🔀",
+    "java_unreachable": "This line can never run — there is a return, break or endless loop just before it. Remove it or move it up. 🚧",
+    "java_unreported": "This code can throw a {{type}}. Add  throws Exception  after main(String[] args), or wrap it in try { } catch. 🛡️",
+    "java_two_public": "Only one class can be public in this program. Remove the word public from '{{name}}'. 🏷️",
+    "java_return_type": "A method needs a type before its name, like void or int. (A constructor's name must match the class name exactly.) 🏷️",
+    "java_number_too_large": "This number is too big for an int. Put L at the end to make it a long, like 9000000000L. 🐘",
+    "java_not_statement": "This line doesn't do anything Java understands. Maybe an = or ( ) is missing? 🤔",
+    "java_expected": "Java expected {{sym}} here. Look for a missing bracket, comma or semicolon. 🧩",
+    "java_identifier_expected": "Java expected a name here. Often this means code is outside a method — put it inside main { }. 🔍",
+    "java_illegal_start": "Java got confused at the start of this line. Often a } is missing above, or a method was written inside another method. 🧩",
+    "java_div_zero": "Your program divided by zero — even computers can't do that! Check the number you are dividing by. ➗",
+    "java_string_index": "You asked for a letter position that doesn't exist. A word with 5 letters has positions 0 to 4. 🔤",
+    "java_array_index": "You asked for an array item that isn't there. An array of size 3 has positions 0, 1 and 2. 📋",
+    "java_list_index": "You asked for a list item that isn't there. A list with 3 items has positions 0, 1 and 2. 📋",
+    "java_null": "Something has no value yet (null). Create it with new, or give it a value, before you use it. 🕳️",
+    "java_input_mismatch": "You typed '{{typed}}', but the program wanted a number. Run again and type digits only. 🔢",
+    "java_number_format": "'{{typed}}' couldn't be changed into a number. Check what was typed: digits only, no spaces. 🔢",
+    "java_no_more_input": "The program wanted more typing, but nothing was given. ⌨️",
+    "java_stack_overflow": "A method kept calling itself again and again. Make sure it has a stopping condition. 🔁",
+    "java_class_cast": "An object was used as a type it isn't. Check the (Type) casts on this line. 🧪",
+    "java_exit_code": "Your program finished with System.exit({{code}}). Use System.exit(0) when everything is fine. ↩️",
+    "java_generic_compile": "The Java compiler found a problem on this line. Look carefully for a missing ; or bracket, or a spelling mistake. 🔍",
+    "java_exception": "Your program crashed with {{type}}: {{message}}. Read the full error below to see where. 💥"
   },
   "examples": {
     "title": "Examples",
@@ -324,6 +373,10 @@
         "name": "C++ explorer",
         "how": "Run a C++ program"
       },
+      "explorer_java": {
+        "name": "Java explorer",
+        "how": "Run a Java program"
+      },
       "level1_python": {
         "name": "Python Level 1",
         "how": "Run all Level 1 Python examples"
@@ -359,6 +412,18 @@
       "level3_cpp": {
         "name": "C++ Level 3",
         "how": "Run all Level 3 C++ examples"
+      },
+      "level1_java": {
+        "name": "Java Level 1",
+        "how": "Run all Level 1 Java examples"
+      },
+      "level2_java": {
+        "name": "Java Level 2",
+        "how": "Run all Level 2 Java examples"
+      },
+      "level3_java": {
+        "name": "Java Level 3",
+        "how": "Run all Level 3 Java examples"
       },
       "creator": {
         "name": "Creator",
@@ -611,10 +676,10 @@
   "offline": {
     "button": "Prepare this computer for offline",
     "title": "Use without internet",
-    "text": "Download Python, the C/C++ compiler and the whole app to this computer now (about 40 MB, only once). After that, programs run even when the internet is down.",
+    "text": "Download Python, the C/C++ and Java compilers and the whole app to this computer now (about 45 MB, only once). After that, programs run even when the internet is down.",
     "start": "Download now",
     "downloading": "Downloading… {{percent}}% of {{mb}} MB",
-    "ready": "Ready! This computer can now run Python, C and C++ without internet.",
+    "ready": "Ready! This computer can now run Python, C, C++ and Java without internet.",
     "failed": "The download stopped. Check the internet and try again — finished parts are kept.",
     "unsupported": "This browser can't save the app for offline use. Try the latest Chrome or Edge."
   },
@@ -627,7 +692,7 @@
     "steps": {
       "welcome": {
         "title": "Hi, I'm Kalam!",
-        "text": "This is your coding playground. Write Python, C and C++ right here — nothing to install."
+        "text": "This is your coding playground. Write Python, C, C++ and Java right here — nothing to install."
       },
       "languages": {
         "title": "Pick a language",

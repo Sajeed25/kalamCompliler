@@ -26,12 +26,18 @@ AddType application/octet-stream .kgz
   SetEnvIf Request_URI "^/assets/" KALAM_IMMUTABLE
   SetEnvIf Request_URI "^/pyodide/" KALAM_PYODIDE
   SetEnvIf Request_URI "^/clang/" KALAM_PYODIDE
+  SetEnvIf Request_URI "^/java/" KALAM_PYODIDE
   Header set Cache-Control "public, max-age=31536000, immutable" env=KALAM_IMMUTABLE
   Header set Cache-Control "public, max-age=2592000" env=KALAM_PYODIDE
   # never let the server re-compress or mark the .kgz files as encoded
   <FilesMatch "\.kgz$">
     Header unset Content-Encoding
     SetEnv no-gzip 1
+  </FilesMatch>
+  # The two Java worker scripts run TeaVM's JavaScript glue, which uses new Function():
+  # allow eval for them only (a worker follows the CSP of its own script).
+  <FilesMatch "^java[\w-]*\.worker-[\w-]+\.js$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
   </FilesMatch>
   <FilesMatch "^(index\.html|sw\.js|kalam-config\.json|precache-manifest\.json)$">
     Header set Cache-Control "no-cache"
