@@ -36,7 +36,7 @@ AddType application/octet-stream .kgz
   </FilesMatch>
   # The two Java worker scripts run TeaVM's JavaScript glue, which uses new Function():
   # allow eval for them only (a worker follows the CSP of its own script).
-  <FilesMatch "^java[\w-]*\.worker-[\w-]+\.js$">
+  <FilesMatch "^(?:java|js)[\w-]*\.worker-[\w-]+\.js$">
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
   </FilesMatch>
   <FilesMatch "^(index\.html|sw\.js|kalam-config\.json|precache-manifest\.json)$">

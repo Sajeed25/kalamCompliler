@@ -207,7 +207,7 @@ console.log("Math.max says:", Math.max(a, b, c));
   return result;
 }
 
-const factorialAgain = (n) => (n <= 1 ? 1 : n * factorialAgain(n - 1));
+const factorialAgain = (n) => (n > 1 ? n * factorialAgain(n - 1) : 1);
 
 let n = Number(prompt("Factorial of:"));
 console.log(n + "! =", factorial(n));

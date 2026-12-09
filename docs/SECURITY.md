@@ -34,9 +34,12 @@ For public deployments use Piston.
 
 * No ads, analytics, trackers, third-party scripts, fonts or iframes. A strict
   Content-Security-Policy (`default-src 'self'`) enforces this in the browser. Only the two Java
-  worker scripts (`/assets/java*.worker-*.js`) are also allowed `'unsafe-eval'`: TeaVM's
-  JavaScript glue builds small functions with `new Function()`. A dedicated worker follows the
-  CSP sent with its own script, so the page and every other script stay without eval.
+  worker scripts (`/assets/java*.worker-*.js`) and the JavaScript runner worker
+  (`/assets/js-run.worker-*.js`) are also allowed `'unsafe-eval'`: TeaVM's JavaScript glue builds
+  small functions with `new Function()`, and the JavaScript runner evaluates the student's
+  program. A dedicated worker follows the CSP sent with its own script, so the page and every
+  other script stay without eval. The JavaScript worker is a fresh, isolated worker per run with
+  no access to the page, cookies or storage; it is ended when the program finishes or is stopped.
 * No IP address logging (nginx `access_log off`, uvicorn `--no-access-log`).
 * No leaderboards or comparisons between students; badges are private.
 * Shared programs are read-only links with unguessable 10-character ids. The share dialog

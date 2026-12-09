@@ -7,6 +7,7 @@ for (const [lang, text] of [
   ["c", "Hello, World!"],
   ["cpp", "Hello, World!"],
   ["java", "Hello, World!"],
+  ["javascript", "Hello, World!"],
 ] as const) {
   test(`Hello World runs in ${lang} @tablet`, async ({ page }) => {
     test.setTimeout(180_000); // Java downloads its compiler on the first run

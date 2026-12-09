@@ -75,10 +75,11 @@ const SECURITY_HEADERS = {
 };
 
 // TeaVM's JavaScript glue (in the Java compiler and every compiled Java program) builds small
-// functions with new Function(), so only the two Java worker scripts may use eval. A dedicated
-// worker follows the CSP sent with its own script, so the page itself stays strict.
-const JAVA_WORKER = /^\/assets\/java[\w-]*\.worker-[\w-]+\.js$/;
-const JAVA_WORKER_CSP = SECURITY_HEADERS["Content-Security-Policy"].replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'");
+// functions with new Function(), and the JavaScript runner evaluates the student's program, so
+// only the Java and JavaScript worker scripts may use eval. A dedicated worker follows the CSP
+// sent with its own script, so the page itself stays strict.
+const EVAL_WORKER = /^\/assets\/(?:java|js)[\w-]*\.worker-[\w-]+\.js$/;
+const EVAL_WORKER_CSP = SECURITY_HEADERS["Content-Security-Policy"].replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'");
 
 function cacheControl(urlPath) {
   if (urlPath.startsWith("/assets/")) return "public, max-age=31536000, immutable";
@@ -135,7 +136,7 @@ const server = createServer((req, res) => {
     "Last-Modified": st.mtime.toUTCString(),
     Vary: "Accept-Encoding",
   };
-  if (JAVA_WORKER.test(urlPath)) headers["Content-Security-Policy"] = JAVA_WORKER_CSP;
+  if (EVAL_WORKER.test(urlPath)) headers["Content-Security-Policy"] = EVAL_WORKER_CSP;
   if (req.headers["if-none-match"] === etag) return send(res, 304, headers);
 
   const gzip = COMPRESSIBLE.has(ext) && st.size > 1024 && /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));

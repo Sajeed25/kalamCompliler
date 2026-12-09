@@ -68,3 +68,25 @@ test("Java compiles and runs in the browser: hello, Scanner input, friendly erro
   await run(page);
   await expect(page.getByTestId("error-simple")).toHaveText("Your program ran for too long — maybe a loop never stops? 🔁", { timeout: 30_000 });
 });
+
+test("JavaScript runs in the browser: prompt() input, console.log values, friendly errors", async ({ page }) => {
+  await page.goto("/#/code/javascript");
+  await setCode(page, 'let a = Number(prompt("Number?"));\nconsole.log("Double:", a * 2);\nconsole.log([1, "two"], { ok: true });\n');
+  await run(page);
+  await typeInput(page, "21");
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toHaveText("Number? 21\nDouble: 42\n[ 1, 'two' ] { ok: true }\n");
+
+  await setCode(page, 'let score = 5;\nconsole.log(scroe);\n');
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toContainText("Did you mean 'score'?");
+  await expect(page.locator(".cm-error-line")).toHaveCount(1);
+
+  await setCode(page, 'def add(a, b):\n    return a + b\n');
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toContainText("looks like Python");
+
+  await setCode(page, "while (true) { }\n");
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toHaveText("Your program ran for too long — maybe a loop never stops? 🔁", { timeout: 30_000 });
+});

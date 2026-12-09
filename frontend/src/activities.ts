@@ -143,6 +143,20 @@ export const ACTIVITIES: Activity[] = [
       ur: "دوسرا روبوٹ بنائیں اور ایک میتھڈ شامل کریں جو اس کی بیٹری دوبارہ 100 کر دے۔",
     },
   },
+  {
+    id: "js-guess",
+    emoji: "✨",
+    lang: "javascript",
+    exampleId: "guess",
+    level: 2,
+    title: { en: "A guessing game in JavaScript", te: "JavaScript లో ఊహించే ఆట", hi: "JavaScript में बूझो खेल", ur: "JavaScript میں بوجھو کھیل" },
+    challenge: {
+      en: "Change the game to numbers from 1 to 50, and say “So close!” when the guess is only 1 away.",
+      te: "ఆటను 1 నుండి 50 వరకు సంఖ్యలకు మార్చి, ఊహ 1 దూరంలో ఉన్నప్పుడు “So close!” అని చెప్పండి.",
+      hi: "खेल को 1 से 50 तक की संख्याओं के लिए बदलो, और अंदाज़ा सिर्फ़ 1 दूर हो तो “So close!” कहो।",
+      ur: "کھیل کو 1 سے 50 تک کے نمبروں کے لیے بدلیں، اور اندازہ صرف 1 دور ہو تو “So close!” کہیں۔",
+    },
+  },
 ];
 
 export function findActivity(id: string | null | undefined): Activity | undefined {
