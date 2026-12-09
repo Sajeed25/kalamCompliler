@@ -65,6 +65,7 @@
   --editor-selection: #c6ecf7;
   --editor-bracket: #fde7b4;
   --editor-error-line: #ffe1dc;
+  --editor-step-line: #d8f5fc;
 
   --syn-keyword: #024067;
   --syn-string: #4e7a12;
@@ -112,6 +113,7 @@
   --editor-selection: #17506f;
   --editor-bracket: #4a3b10;
   --editor-error-line: #4a1f1f;
+  --editor-step-line: #0f3a4a;
 
   --syn-keyword: #6ad8f2;
   --syn-string: #b6dc66;

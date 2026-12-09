@@ -1,10 +1,15 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { canSpeak, speak, stopSpeaking } from "../lib/speak";
 import type { Explanation } from "../explainer/explain";
 import { KalamFace } from "./Mascot";
 
 /** Two views of a problem: a simple one for kids and the full error for experts. */
 export default function ErrorCard({ exp, raw, onShowLine }: { exp: Explanation; raw: string; onShowLine?: (line: number) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => () => stopSpeaking(), []);
+  const simple = t(`errors.${exp.id}`, { ...exp.params, defaultValue: t("errors.generic", exp.params) });
   const isSystem = ["offline", "busy", "rate_limited", "python_load", "code_too_long", "server_setup", "compiler_load"].includes(exp.id);
   return (
     <section
@@ -18,13 +23,33 @@ export default function ErrorCard({ exp, raw, onShowLine }: { exp: Explanation; 
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-bold">{t(isSystem ? "error.titleSystem" : "error.title")}</h3>
           <p className="mt-1 text-[17px] leading-relaxed" data-testid="error-simple">
-            {t(`errors.${exp.id}`, { ...exp.params, defaultValue: t("errors.generic", exp.params) })}
+            {simple}
           </p>
-          {exp.line ? (
-            <button className="btn mt-2" onClick={() => onShowLine?.(exp.line!)}>
-              👉 {t("error.lookAtLine", { line: exp.line })}
-            </button>
-          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {exp.line ? (
+              <button className="btn" onClick={() => onShowLine?.(exp.line!)}>
+                👉 {t("error.lookAtLine", { line: exp.line })}
+              </button>
+            ) : null}
+            {canSpeak() && (
+              <button
+                className="btn"
+                data-testid="read-aloud"
+                aria-pressed={speaking}
+                onClick={() => {
+                  if (speaking) {
+                    stopSpeaking();
+                    setSpeaking(false);
+                  } else {
+                    setSpeaking(true);
+                    speak(simple, i18n.language, () => setSpeaking(false));
+                  }
+                }}
+              >
+                {speaking ? "⏹ " + t("error.stopReading") : "🔊 " + t("error.readAloud")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {raw.trim() && (

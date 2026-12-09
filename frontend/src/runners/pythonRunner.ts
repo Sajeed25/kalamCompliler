@@ -1,4 +1,4 @@
-import type { Runner, RunEvent, RunResult } from "./types";
+import type { Runner, RunEvent, RunResult, RunOptions } from "./types";
 import { CLIENT_LIMITS } from "../config";
 
 const INDEX_URL = new URL(`${import.meta.env.BASE_URL}pyodide/`, location.origin).href;
@@ -110,7 +110,7 @@ export class PythonRunner implements Runner {
     this.ready = null;
   }
 
-  async run(code: string, onEvent: (e: RunEvent) => void): Promise<RunResult> {
+  async run(code: string, onEvent: (e: RunEvent) => void, opts?: RunOptions): Promise<RunResult> {
     if (this.current) this.stop();
     onEvent({ type: "status", status: "loading" });
     try {
@@ -127,7 +127,7 @@ export class PythonRunner implements Runner {
     onEvent({ type: "status", status: "running" });
     return new Promise<RunResult>((resolve) => {
       this.current = { onEvent, resolve, started: performance.now() };
-      this.worker!.postMessage({ type: "run", code });
+      this.worker!.postMessage({ type: "run", code, trace: !!opts?.trace });
     });
   }
 

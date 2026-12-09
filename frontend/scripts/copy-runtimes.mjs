@@ -38,3 +38,11 @@ for (const f of ["llvm.core.wasm", "llvm-resources.tar"]) {
   rmSync(raw);
 }
 console.log("[copy-runtimes] compressed clang files to .kgz");
+
+// List of runtime files, for "Prepare this computer for offline" (src/lib/offline.ts).
+const runtimeFiles = [];
+for (const dir of ["pyodide", "clang"]) {
+  const d = join(root, "public", dir);
+  if (existsSync(d)) for (const f of readdirSync(d).sort()) runtimeFiles.push({ path: `${dir}/${f}`, bytes: statSync(join(d, f)).size });
+}
+writeFileSync(join(root, "public", "runtime-files.json"), JSON.stringify(runtimeFiles));

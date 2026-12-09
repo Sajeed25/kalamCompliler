@@ -46,28 +46,36 @@ const editorTheme = EditorView.theme({
   ".cm-activeLineGutter": { backgroundColor: "var(--editor-active-line)" },
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--editor-selection) !important" },
   ".cm-matchingBracket": { backgroundColor: "var(--editor-bracket)", outline: "1px solid var(--editor-caret)" },
+  ".cm-step-line": { backgroundColor: "var(--editor-step-line)", boxShadow: "inset 4px 0 0 var(--brand-sky)" },
   ".cm-error-line": { backgroundColor: "var(--editor-error-line)", boxShadow: "inset 4px 0 0 var(--danger)" },
 });
 
-// ---- error line highlight ----
-const setErrorLine = StateEffect.define<number | null>();
-const errorLineField = StateField.define<DecorationSet>({
-  create: () => Decoration.none,
-  update(deco, tr) {
-    if (tr.docChanged) deco = Decoration.none;
-    for (const e of tr.effects) {
-      if (e.is(setErrorLine)) {
-        if (e.value == null || e.value < 1 || e.value > tr.state.doc.lines) deco = Decoration.none;
-        else {
-          const line = tr.state.doc.line(e.value);
-          deco = Decoration.set([Decoration.line({ class: "cm-error-line" }).range(line.from)]);
+// ---- line highlights: the error line, and the line being shown in "watch it run" ----
+function lineHighlight(className: string) {
+  const set = StateEffect.define<number | null>();
+  const field = StateField.define<DecorationSet>({
+    create: () => Decoration.none,
+    update(deco, tr) {
+      if (tr.docChanged) deco = Decoration.none;
+      for (const e of tr.effects) {
+        if (e.is(set)) {
+          if (e.value == null || e.value < 1 || e.value > tr.state.doc.lines) deco = Decoration.none;
+          else {
+            const line = tr.state.doc.line(e.value);
+            deco = Decoration.set([Decoration.line({ class: className }).range(line.from)]);
+          }
         }
       }
-    }
-    return deco;
-  },
-  provide: (f) => EditorView.decorations.from(f),
-});
+      return deco;
+    },
+    provide: (f) => EditorView.decorations.from(f),
+  });
+  return { set, field };
+}
+const errorHL = lineHighlight("cm-error-line");
+const setErrorLine = errorHL.set;
+const errorLineField = errorHL.field;
+const stepHL = lineHighlight("cm-step-line");
 
 function langExtension(lang: LangId): Extension {
   return lang === "python" ? [python(), indentUnit.of("    ")] : [cpp(), indentUnit.of("    ")];
@@ -83,9 +91,11 @@ interface Props {
   ariaLabel: string;
   /** Exam mode: stop pasting and dropping text into the editor. */
   blockPaste?: boolean;
+  /** "Watch it run": the line to highlight. */
+  stepLine?: number | null;
 }
 
-export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel, blockPaste }: Props) {
+export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel, blockPaste, stepLine }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const langComp = useRef(new Compartment());
@@ -109,6 +119,7 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
         closeBrackets(),
         syntaxHighlighting(kidHighlight),
         errorLineField,
+        stepHL.field,
         EditorState.tabSize.of(4),
         keymap.of([
           {
@@ -169,6 +180,16 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
     }
     v.dispatch({ effects });
   }, [errorLine]);
+
+  useEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    const effects: StateEffect<unknown>[] = [stepHL.set.of(stepLine ?? null)];
+    if (stepLine && stepLine >= 1 && stepLine <= v.state.doc.lines) {
+      effects.push(EditorView.scrollIntoView(v.state.doc.line(stepLine).from, { y: "nearest" }));
+    }
+    v.dispatch({ effects });
+  }, [stepLine]);
 
   return <div ref={host} dir="ltr" className="h-full min-h-0 overflow-hidden" data-testid="code-editor" />;
 }

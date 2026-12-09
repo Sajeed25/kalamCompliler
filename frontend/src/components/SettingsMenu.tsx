@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings, updateSettings, FONT_MAX, FONT_MIN } from "../lib/settings";
 import { UI_LANGUAGES, setUiLanguage } from "../i18n";
+import { startTour } from "../lib/tour";
+
+const OfflineDialog = lazy(() => import("./OfflineDialog"));
 
 export default function SettingsMenu() {
   const { t } = useTranslation();
   const s = useSettings();
   const [open, setOpen] = useState(false);
+  const [offline, setOffline] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,7 +94,34 @@ export default function SettingsMenu() {
             <input type="checkbox" className="h-6 w-6" checked={s.fastTurtle} onChange={(e) => updateSettings({ fastTurtle: e.target.checked })} />
             <span>🐢 {t("settings.fastTurtle")}</span>
           </label>
+          <div className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+            <button
+              className="btn justify-start"
+              data-testid="offline-button"
+              onClick={() => {
+                setOpen(false);
+                setOffline(true);
+              }}
+            >
+              📥 {t("offline.button")}
+            </button>
+            <button
+              className="btn justify-start"
+              data-testid="tour-button"
+              onClick={() => {
+                setOpen(false);
+                startTour();
+              }}
+            >
+              🧭 {t("tour.again")}
+            </button>
+          </div>
         </div>
+      )}
+      {offline && (
+        <Suspense fallback={null}>
+          <OfflineDialog onClose={() => setOffline(false)} />
+        </Suspense>
       )}
     </div>
   );

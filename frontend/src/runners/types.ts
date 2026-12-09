@@ -12,8 +12,24 @@ export interface ProgramError {
   raw: string;
 }
 
+/** One line the program ran ("watch it run"): line number, function, variables before it, output so far. */
+export interface TraceStep {
+  l: number;
+  f: string;
+  v: Record<string, string>;
+  o: number;
+}
+
+export interface RunOptions {
+  /** Python only: record every line with its variables. */
+  trace?: boolean;
+}
+
 export interface RunResult {
   ok: boolean;
+  trace?: TraceStep[];
+  /** The trace stopped early (very long program). */
+  truncated?: boolean;
   stopped?: boolean;
   error?: ProgramError;
   /** Wall-clock milliseconds. */
@@ -32,7 +48,7 @@ export type RunEvent =
 export interface Runner {
   /** Start loading heavy assets early (e.g. Pyodide) so the first Run is fast. */
   preload(): void;
-  run(code: string, onEvent: (e: RunEvent) => void): Promise<RunResult>;
+  run(code: string, onEvent: (e: RunEvent) => void, opts?: RunOptions): Promise<RunResult>;
   /** Send one line typed by the student to a program waiting for input. */
   sendInput(line: string): void;
   stop(): void;

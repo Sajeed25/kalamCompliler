@@ -112,12 +112,12 @@ async function init(msg: { ctrl: SharedArrayBuffer | null; data: SharedArrayBuff
   post({ type: "ready" });
 }
 
-function run(code: string) {
+function run(code: string, trace: boolean) {
   if (!py) throw new Error("Python is not ready");
-  const runFn = py.globals.get("_kalam_run") as (src: string) => string;
+  const runFn = py.globals.get("_kalam_run") as (src: string, trace: boolean) => string;
   let result: string;
   try {
-    result = runFn(code);
+    result = runFn(code, trace);
   } catch (e) {
     flush();
     const text = String((e as Error)?.message ?? e);
@@ -145,7 +145,7 @@ scope.onmessage = async (ev: MessageEvent) => {
   const msg = ev.data;
   try {
     if (msg.type === "init") await init(msg);
-    else if (msg.type === "run") run(msg.code);
+    else if (msg.type === "run") run(msg.code, !!msg.trace);
   } catch (e) {
     post({ type: "fatal", message: String((e as Error)?.message ?? e) });
   }

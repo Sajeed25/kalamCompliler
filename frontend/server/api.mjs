@@ -494,7 +494,12 @@ export async function createApi(env = process.env) {
     const badges = { ...Object.fromEntries(Object.entries(body.badges ?? {}).slice(0, 100).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 40)])), ...(old.badges ?? {}) };
     const counters = {};
     for (const k of ["runs", "fixes"]) counters[k] = Math.max(Number(old.counters?.[k] ?? 0), Math.max(0, Number(body.counters?.[k] ?? 0) || 0));
-    await db.run("UPDATE students SET progress_json = ? WHERE id = ?", [JSON.stringify({ stars, badges, counters }), s.id]);
+    const done = { ...(old.done ?? {}) };
+    for (const [k, v] of Object.entries(body.done ?? {}).slice(0, 1000)) {
+      const key = String(k).slice(0, 60);
+      done[key] = Math.max(Number(done[key] ?? 0), Math.max(0, Math.min(3, Number(v) || 0)));
+    }
+    await db.run("UPDATE students SET progress_json = ? WHERE id = ?", [JSON.stringify({ stars, badges, counters, done }), s.id]);
     return { ok: true };
   });
 

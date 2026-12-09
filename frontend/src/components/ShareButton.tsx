@@ -1,26 +1,71 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import qrcode from "qrcode-generator";
 import Modal from "./Modal";
 import { api, ApiError } from "../lib/api";
+import { shareLink } from "../lib/shareLink";
+import { useServerConfig } from "../lib/serverConfig";
 import type { LangId } from "../languages";
 
+/** QR codes hold up to ~2,900 characters; longer links still work as links. */
+const QR_MAX = 2000;
+
+export function QrImage({ text, label }: { text: string; label: string }) {
+  if (text.length > QR_MAX) return null;
+  const qr = qrcode(0, text.length > 900 ? "L" : "M");
+  qr.addData(text);
+  qr.make();
+  const size = qr.getModuleCount();
+  const cell = Math.max(2, Math.floor(260 / (size + 8)));
+  return (
+    <img
+      src={qr.createDataURL(cell, cell * 4)}
+      alt={label}
+      width={(size + 8) * cell}
+      height={(size + 8) * cell}
+      className="mx-auto rounded-xl bg-white"
+      style={{ imageRendering: "pixelated" }}
+      data-testid="share-qr"
+    />
+  );
+}
+
+/**
+ * Share a program. With a classroom server: a short link stored on the server.
+ * Without one (or if it fails): the code goes inside the link itself. Both come with a QR code
+ * so a phone or tablet can open it with the camera.
+ */
 export default function ShareButton({ lang, code }: { lang: LangId; code: string }) {
   const { t } = useTranslation();
+  const server = useServerConfig();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const useServer = !!server?.share_enabled;
 
   const create = async () => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ slug: string }>("/api/shares", { body: { language: lang, code, title: title.trim() || null } });
-      setLink(`${location.origin}${location.pathname}#/s/${res.slug}`);
-    } catch (e) {
-      setError(e instanceof ApiError && e.status === 429 ? t("share.tooMany") : t("share.failed"));
+      if (useServer) {
+        try {
+          const res = await api<{ slug: string }>("/api/shares", { body: { language: lang, code, title: title.trim() || null } });
+          setLink(`${location.origin}${location.pathname}#/s/${res.slug}`);
+          return;
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 429) {
+            setError(t("share.tooMany"));
+            return;
+          }
+          // Server unavailable: fall back to a link that holds the code.
+        }
+      }
+      setLink(await shareLink(lang, code));
+    } catch {
+      setError(t("share.failed"));
     } finally {
       setBusy(false);
     }
@@ -30,10 +75,13 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
     <>
       <button
         className="btn"
+        data-testid="share-button"
         onClick={() => {
           setOpen(true);
           setLink(null);
           setCopied(false);
+          setError(null);
+          if (!useServer) void create();
         }}
       >
         <span aria-hidden="true">🔗</span> {t("toolbar.share")}
@@ -41,28 +89,39 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
       {open && (
         <Modal title={`🔗 ${t("share.title")}`} onClose={() => setOpen(false)}>
           {!link ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void create();
-              }}
-            >
-              <label className="mb-1 block font-bold" htmlFor="share-title">
-                {t("share.nameLabel")}
-              </label>
-              <input id="share-title" className="field" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
-              <p className="muted mt-3 text-[15px]">{t("share.help")}</p>
-              {error && <p className="mt-2 font-bold" style={{ color: "var(--danger)" }}>{error}</p>}
-              <div className="mt-4 flex justify-end gap-2">
-                <button type="submit" className="btn btn-primary" disabled={busy}>
-                  {busy ? "⏳" : "🔗"} {t("share.create")}
-                </button>
-              </div>
-            </form>
+            useServer ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void create();
+                }}
+              >
+                <label className="mb-1 block font-bold" htmlFor="share-title">
+                  {t("share.nameLabel")}
+                </label>
+                <input id="share-title" className="field" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
+                <p className="muted mt-3 text-[15px]">{t("share.help")}</p>
+                {error && <p className="mt-2 font-bold" style={{ color: "var(--danger)" }}>{error}</p>}
+                <div className="mt-4 flex justify-end gap-2">
+                  <button type="submit" className="btn btn-primary" disabled={busy}>
+                    {busy ? "⏳" : "🔗"} {t("share.create")}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <p role="status">{error ?? "⏳ " + t("common.loading")}</p>
+            )
           ) : (
             <div>
               <p className="mb-2 font-bold">{t("share.ready")}</p>
-              <input className="field" readOnly value={link} onFocus={(e) => e.target.select()} data-testid="share-link" />
+              <input className="field" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} data-testid="share-link" />
+              <div className="mt-3">
+                <QrImage text={link} label={t("share.qr")} />
+                <p className="muted mt-2 text-center text-[15px]">
+                  {link.length > QR_MAX ? t("share.tooLongForQr") : "📱 " + t("share.scan")}
+                </p>
+              </div>
+              {!link.includes("#/s/") && <p className="muted mt-2 text-[15px]">{t("share.inLinkNote")}</p>}
               <div className="mt-4 flex justify-end">
                 <button
                   className="btn btn-primary"
