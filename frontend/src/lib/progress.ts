@@ -14,6 +14,8 @@ export interface Progress {
   stars: Record<string, number>; // "python/hello" -> 1..2
   badges: Record<string, string>; // badge id -> ISO date earned
   counters: { runs: number; fixes: number };
+  /** Learning activities finished: "challenge/py-add", "quiz/py-basics-1", "robot/3" -> best score 1..3. */
+  done: Record<string, number>;
 }
 
 export const BADGES = [
@@ -43,7 +45,7 @@ export const BADGES = [
 export type BadgeId = (typeof BADGES)[number]["id"];
 
 const KEY = "kalam:progress";
-let progress: Progress = { stars: {}, badges: {}, counters: { runs: 0, fixes: 0 }, ...getJSON<Partial<Progress>>(KEY, {}) };
+let progress: Progress = { stars: {}, badges: {}, counters: { runs: 0, fixes: 0 }, done: {}, ...getJSON<Partial<Progress>>(KEY, {}) };
 const listeners = new Set<() => void>();
 let lastNew: BadgeId[] = [];
 
@@ -76,7 +78,9 @@ export function mergeProgress(remote: Partial<Progress> | null | undefined): voi
     runs: Math.max(progress.counters.runs, remote.counters?.runs ?? 0),
     fixes: Math.max(progress.counters.fixes, remote.counters?.fixes ?? 0),
   };
-  progress = { stars, badges, counters };
+  const done = { ...progress.done };
+  for (const [k, v] of Object.entries(remote.done ?? {})) done[k] = Math.max(done[k] ?? 0, Number(v) || 0);
+  progress = { stars, badges, counters, done };
   save();
 }
 
@@ -142,6 +146,17 @@ export function awardBadge(id: BadgeId): boolean {
   award(id);
   save();
   return lastNew.length > 0;
+}
+
+/** Remember a finished challenge / quiz question / robot level (keeps the best score). */
+export function markDone(key: string, score = 1): void {
+  if ((progress.done[key] ?? 0) >= score) return;
+  progress = { ...progress, done: { ...progress.done, [key]: score } };
+  save();
+}
+
+export function doneCount(prefix: string): number {
+  return Object.keys(progress.done).filter((k) => k.startsWith(prefix)).length;
 }
 
 export function starCount(): number {

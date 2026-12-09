@@ -124,6 +124,34 @@ export default function Home() {
           </ul>
         </section>
 
+        <section className="mt-12" aria-labelledby="learn-title">
+          <h2 id="learn-title" className="brand-title text-3xl">
+            🎮 {t("learn.title")}
+          </h2>
+          <p className="muted mb-4">{t("learn.subtitle")}</p>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {(
+              [
+                { id: "challenges", href: "#/challenges", emoji: "🏁", color: "#98BD3A" },
+                { id: "quiz", href: "#/quiz", emoji: "🤔", color: "#F9A912" },
+                { id: "robot", href: "#/robot/1", emoji: "🤖", color: "#01BCE1" },
+                { id: "blocks", href: "#/blocks", emoji: "🧱", color: "#024067" },
+                { id: "certificates", href: "#/certificates", emoji: "📜", color: "#98BD3A" },
+              ] as const
+            ).map((x) => (
+              <li key={x.id}>
+                <a href={x.href} className="card flex h-full flex-col gap-1 p-4 no-underline transition hover:-translate-y-0.5 hover:shadow-lg" style={{ color: "var(--text)", borderTop: `6px solid ${x.color}` }} data-testid={`learn-${x.id}`}>
+                  <span className="text-4xl" aria-hidden="true">
+                    {x.emoji}
+                  </span>
+                  <span className="text-lg font-bold">{t(`learn.${x.id}.title`)}</span>
+                  <span className="muted text-[15px] leading-snug">{t(`learn.${x.id}.text`)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <div className="mx-auto mt-10 flex max-w-2xl flex-wrap justify-center gap-3">
           {session?.role === "student" && (
             <a className="btn btn-primary" href="#/student">

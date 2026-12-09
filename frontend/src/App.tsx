@@ -7,6 +7,7 @@ import { isLangId } from "./languages";
 import { useSession } from "./lib/auth";
 import { api } from "./lib/api";
 import { getProgress, mergeProgress, useProgress, type Progress } from "./lib/progress";
+import { maybeStartTour, useTourOpen } from "./lib/tour";
 
 // Screens are split into separate files so the home page loads instantly.
 const loadEditor = () => import("./components/EditorScreen");
@@ -20,6 +21,14 @@ const TeacherHome = lazy(() => import("./components/TeacherScreens").then((m) =>
 const TeacherClass = lazy(() => import("./components/TeacherScreens").then((m) => ({ default: m.TeacherClass })));
 const AssignmentEditor = lazy(() => import("./components/TeacherScreens").then((m) => ({ default: m.AssignmentEditor })));
 const AssignmentSubmissions = lazy(() => import("./components/TeacherScreens").then((m) => ({ default: m.AssignmentSubmissions })));
+const ChallengesScreen = lazy(() => import("./components/LearnScreens").then((m) => ({ default: m.ChallengesScreen })));
+const ChallengeScreen = lazy(() => import("./components/LearnScreens").then((m) => ({ default: m.ChallengeScreen })));
+const QuizHome = lazy(() => import("./components/QuizScreen").then((m) => ({ default: m.QuizHome })));
+const QuizScreen = lazy(() => import("./components/QuizScreen").then((m) => ({ default: m.QuizScreen })));
+const RobotScreen = lazy(() => import("./components/RobotScreen"));
+const BlocksScreen = lazy(() => import("./components/BlocksScreen"));
+const CertificatesScreen = lazy(() => import("./components/CertificatesScreen"));
+const Tour = lazy(() => import("./components/Tour"));
 const AdminScreen = lazy(() => import("./components/TeacherScreens").then((m) => ({ default: m.AdminScreen })));
 
 /** Warm the editor bundle while the student looks at the home page. */
@@ -73,6 +82,12 @@ function ScreenFor({ r }: { r: string[] }) {
   if (a === "student") return <StudentHome />;
   if (a === "assignment" && b) return <AssignmentScreen key={b} id={+b} />;
   if (a === "admin") return <AdminScreen />;
+  if (a === "challenges") return <ChallengesScreen />;
+  if (a === "challenge" && b) return <ChallengeScreen key={b} id={b} />;
+  if (a === "quiz") return b ? <QuizScreen key={b} id={b} /> : <QuizHome />;
+  if (a === "robot") return <RobotScreen key={b ?? "1"} id={Number(b ?? 1) || 1} />;
+  if (a === "blocks") return <BlocksScreen />;
+  if (a === "certificates") return <CertificatesScreen />;
   if (a === "teacher") {
     if (b === "class" && c) return <TeacherClass key={c} id={+c} />;
     if (b === "assignment" && c === "new") return <AssignmentEditor id={null} classId={+(routeQuery().get("class") ?? 0)} />;
@@ -85,13 +100,16 @@ function ScreenFor({ r }: { r: string[] }) {
 
 export default function App() {
   useProgressSync();
+  const tourOpen = useTourOpen();
   useEffect(() => {
     const id = window.setTimeout(prefetchEditor, 800);
+    maybeStartTour();
     return () => window.clearTimeout(id);
   }, []);
   return (
     <Suspense fallback={<Loading />}>
       <Screen />
+      {tourOpen && <Tour />}
     </Suspense>
   );
 }

@@ -10,7 +10,10 @@ Made in-house by **Robokalam** (Hanamkonda, Telangana) for school coding labs an
 * **Robokalam look**: brand colours (navy, sky blue, light green, orange), the Robokalam logo and wordmark-style headings, light and dark themes.
 * **Activities**: ready-made projects (turtle art, games, patterns, robots, calculators), each with a small challenge.
 * **English, Telugu, Hindi and Urdu** interface (Urdu right-to-left, with code kept left-to-right). 77 graded examples across 3 levels, including **21 CBSE Computer Science (083) Python programs** for Classes 11–12, grouped by chapter. Stars and badges, no leaderboards.
-* **Classrooms** (optional): class code + name + 4-digit PIN for students, auto-checked assignments, a teacher dashboard, CSV export.
+* **Learn and play** (no server needed): 21 self-checking **challenges** with secret tests, **"What will it print?"** quizzes by CBSE chapter, a **robot maze** (8 levels of Python), **block coding** (Blockly → Python, with turtle blocks), **"Watch it run"** (step through Python line by line and see variables), and printable **certificates**.
+* **Share by link or QR code** — the program is packed into the link itself, so sharing works even without a server.
+* **Read errors aloud** 🔊, a **welcome tour**, and **"Prepare this computer for offline"** (downloads Python and the C/C++ compiler once, for labs with poor internet).
+* **Classrooms** (optional, runs on the Hostinger Node.js plan with MySQL): class code + name + 4-digit PIN for students, auto-checked assignments, exam mode, a teacher dashboard with class report, CSV export.
 * No ads, no trackers, no third-party requests. Everything is self-hosted.
 
 ## Run it on your computer (4 commands)
@@ -72,6 +75,7 @@ runs per student, queue size…) and run `docker compose restart backend`.
 | Add a new programming language (e.g. Java) | [docs/EXTENDING.md#add-a-programming-language](docs/EXTENDING.md#add-a-programming-language) |
 | Add a kid-friendly error rule | [docs/EXTENDING.md#add-an-error-explanation](docs/EXTENDING.md#add-an-error-explanation) |
 | Add a home-page activity | [docs/EXTENDING.md#add-an-activity](docs/EXTENDING.md#add-an-activity) |
+| Add a challenge, quiz question or robot level | `frontend/src/learn/*.ts` (each file explains how; `npx vitest run src/learn` checks the answers with real Python/gcc) |
 | Understand the design | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Security model | [docs/SECURITY.md](docs/SECURITY.md) |
 | Teachers: using classes and assignments | [docs/TEACHER_GUIDE.md](docs/TEACHER_GUIDE.md) |

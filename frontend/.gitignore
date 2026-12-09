@@ -4,3 +4,5 @@ dist
 test-results
 playwright-report
 public/clang
+public/runtime-files.json
+public/blockly-media

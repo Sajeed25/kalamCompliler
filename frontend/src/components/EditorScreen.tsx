@@ -9,8 +9,11 @@ import ExamplesDialog from "./ExamplesDialog";
 import Modal from "./Modal";
 import Mascot from "./Mascot";
 import ShareButton from "./ShareButton";
+import StepPlayer from "./StepPlayer";
+import { unpackCode } from "../lib/shareLink";
 import { LANGUAGES, langFromFileName, type LangId } from "../languages";
 import { getRunner, type RunResult } from "../runners";
+import type { TraceStep } from "../runners/types";
 import { explainError, explainWarnings, type Explanation } from "../explainer/explain";
 import { EXAMPLES, getExample, localized, type Example } from "../examples";
 import { getJSON, setJSON } from "../lib/storage";
@@ -20,7 +23,6 @@ import { recordRun, BADGES, type BadgeId } from "../lib/progress";
 import { useSettings } from "../lib/settings";
 import { navigate, routeQuery } from "../lib/router";
 import { findActivity, type Activity } from "../activities";
-import { useServerConfig } from "../lib/serverConfig";
 
 interface Workspace {
   code: string;
@@ -54,7 +56,6 @@ interface Props {
 export default function EditorScreen({ lang, storageKey, starterCode, sidePanel, hideExamples, headerExtra, blockPaste }: Props) {
   const { t, i18n } = useTranslation();
   const settings = useSettings();
-  const serverCfg = useServerConfig();
   const info = LANGUAGES[lang];
   const key = storageKey ?? workspaceKey(lang);
 
@@ -86,6 +87,9 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
   const [mobileTab, setMobileTab] = useState<"code" | "output">("code");
   const [download, setDownload] = useState<{ loaded: number; total: number } | null>(null);
   const [activity, setActivity] = useState<Activity | null>(null);
+  const [trace, setTrace] = useState<{ steps: TraceStep[]; output: string; truncated?: boolean } | null>(null);
+  const [stepLine, setStepLine] = useState<number | null>(null);
+  const [sharedCode, setSharedCode] = useState<string | null>(null);
 
   const turtleRef = useRef<TurtleCanvasHandle>(null);
   const outChars = useRef(0);
@@ -134,6 +138,22 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial]);
 
+  // Opened from a share link that holds the code (#/code/python?code=z....).
+  useEffect(() => {
+    const packed = routeQuery().get("code");
+    if (!packed || storageKey) return;
+    history.replaceState(null, "", `#/code/${lang}`);
+    void unpackCode(packed).then((text) => {
+      if (text == null) return;
+      const ownCode = initial.exampleId === null || EXAMPLES[lang].find((e) => e.id === initial.exampleId)?.code.trim() !== initial.code.trim();
+      if (!ownCode || !initial.code.trim() || initial.code.trim() === text.trim()) {
+        setCode(text);
+        setExampleId(null);
+      } else setSharedCode(text);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
+
   // Autosave (debounced).
   useEffect(() => {
     const id = window.setTimeout(() => saveWorkspace(key, { code, exampleId }), 400);
@@ -154,9 +174,12 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     turtleRef.current?.finishNow();
   }, [runner]);
 
-  const run = useCallback(async () => {
+  const run = useCallback(async (traceMode = false) => {
     if (runningRef.current) return;
     runningRef.current = true;
+    setTrace(null);
+    setStepLine(null);
+    let printed = "";
     setSegments([]);
     setExplanation(null);
     setWarnings([]);
@@ -197,6 +220,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
             }
             return;
           }
+          if (e.type === "stdout") printed += e.text;
           append(e.type === "stdout" ? "out" : "err", e.text);
           setWaiting(false);
           setStatus((s) => (s === "waiting" ? "running" : s));
@@ -220,10 +244,11 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           } else turtleRef.current?.push(e.ops);
           break;
       }
-    });
+    }, traceMode ? { trace: true } : undefined);
 
     window.clearTimeout(longTimer);
     runningRef.current = false;
+    if (traceMode && result.trace?.length) setTrace({ steps: result.trace, output: printed, truncated: result.truncated });
     setDownload(null);
     setWaiting(false);
     setInputAlwaysOpen(false);
@@ -279,6 +304,8 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     setStatus("idle");
     setShowTurtle(false);
     setNewBadges([]);
+    setTrace(null);
+    setStepLine(null);
     turtleRef.current?.reset();
   };
 
@@ -347,6 +374,11 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           <span aria-hidden="true">▶</span> {t("toolbar.run")}
         </button>
       )}
+      {lang === "python" && !blockPaste && (
+        <button className="btn" onClick={() => void run(true)} disabled={running} data-testid="step-button" title={t("step.help")}>
+          <span aria-hidden="true">👣</span> {t("toolbar.step")}
+        </button>
+      )}
       <button className="btn" onClick={clearOutput} disabled={running}>
         <span aria-hidden="true">🧹</span> {t("toolbar.clear")}
       </button>
@@ -377,7 +409,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           <span aria-hidden="true">↺</span> {t(example ? "toolbar.reset" : "toolbar.resetStarter")}
         </button>
       )}
-      {serverCfg?.share_enabled && <ShareButton lang={lang} code={code} />}
+      {!blockPaste && <ShareButton lang={lang} code={code} />}
     </div>
   );
 
@@ -424,6 +456,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
               onRun={() => void run()}
               errorLine={errorLine}
               blockPaste={blockPaste}
+              stepLine={stepLine}
               ariaLabel={t("editor.aria", { lang: info.name })}
             />
           </div>
@@ -462,6 +495,18 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
               longRunning={longRunning}
               onStop={stop}
             >
+              {trace && (
+                <StepPlayer
+                  steps={trace.steps}
+                  output={trace.output}
+                  truncated={trace.truncated}
+                  onLine={setStepLine}
+                  onClose={() => {
+                    setTrace(null);
+                    setStepLine(null);
+                  }}
+                />
+              )}
               {download && status === "loading" && (
                 <div className="mb-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }} role="status" data-testid="download-progress">
                   <div className="mb-2">
@@ -530,6 +575,39 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
               💾 {t("examples.saveThenOpen")}
             </button>
             <button className="btn btn-primary" onClick={() => loadExample(pendingExample)} data-testid="confirm-replace">
+              {t("examples.openAnyway")}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {sharedCode != null && (
+        <Modal title={`🔗 ${t("share.openTitle")}`} onClose={() => setSharedCode(null)}>
+          <p className="mb-4">{t("share.openText")}</p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button className="btn" onClick={() => setSharedCode(null)}>
+              {t("common.cancel")}
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                downloadText(`${cleanFileName(fileName)}.${info.ext}`, code);
+                setCode(sharedCode);
+                setExampleId(null);
+                setSharedCode(null);
+              }}
+            >
+              💾 {t("examples.saveThenOpen")}
+            </button>
+            <button
+              className="btn btn-primary"
+              data-testid="open-shared"
+              onClick={() => {
+                setCode(sharedCode);
+                setExampleId(null);
+                setSharedCode(null);
+              }}
+            >
               {t("examples.openAnyway")}
             </button>
           </div>
