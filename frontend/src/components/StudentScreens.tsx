@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "./Header";
 import EditorScreen from "./EditorScreen";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
+import { useServerConfig } from "../lib/serverConfig";
+import { runTests } from "../lib/grading";
 import { useSession } from "../lib/auth";
 import { LANGUAGES, type LangId } from "../languages";
 import { awardBadge } from "../lib/progress";
@@ -11,6 +13,8 @@ export interface TestCase {
   input: string;
   expected: string;
   hidden: boolean;
+  /** Secret exact-match tests: a fingerprint of the expected output instead of the text. */
+  expected_sha256?: string;
 }
 
 export interface Assignment {
@@ -23,6 +27,10 @@ export interface Assignment {
   tests: TestCase[];
   match_mode: "exact" | "contains";
   created_at: string;
+  /** Timed exam (Node.js classroom server). */
+  exam_minutes?: number | null;
+  block_paste?: boolean;
+  exam?: { minutes: number; block_paste: boolean; started_at: string | null; ends_at: string | null } | null;
 }
 
 interface MyAssignment extends Assignment {
@@ -141,8 +149,12 @@ export function AssignmentScreen({ id }: { id: number }) {
     );
 
   const owner = session.role === "student" ? session.studentId : `t${session.teacherId}`;
+  if (session.role === "student" && a.exam && !a.exam.started_at) return <ExamStart assignment={a} onStarted={setA} />;
+  const blockPaste = session.role === "student" && !!a.block_paste;
   return (
     <EditorScreen
+      key={a.exam?.started_at ?? "open"}
+      blockPaste={blockPaste}
       lang={a.language}
       storageKey={`kalam:assignment:${a.id}:${owner}`}
       starterCode={a.starter_code}
@@ -153,24 +165,88 @@ export function AssignmentScreen({ id }: { id: number }) {
   );
 }
 
+function ExamStart({ assignment: a, onStarted }: { assignment: Assignment; onStarted: (a: Assignment) => void }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <div className="flex min-h-full flex-col">
+      <Header />
+      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10">
+        <section className="card p-6 text-center" data-testid="exam-start">
+          <div className="text-5xl" aria-hidden="true">
+            ⏱️
+          </div>
+          <h1 className="brand-title mt-2 text-2xl">{a.title}</h1>
+          <p className="mt-3 text-lg">{t("exam.intro", { minutes: a.exam!.minutes })}</p>
+          {a.exam!.block_paste && <p className="muted mt-2">{t("exam.noPaste")}</p>}
+          {error && <p className="mt-3 font-bold" style={{ color: "var(--danger)" }} role="alert">{t("login.serverProblem")}</p>}
+          <button
+            className="btn btn-primary mt-5 text-lg"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                onStarted(await api<Assignment>(`/api/assignments/${a.id}/start`, { method: "POST" }));
+              } catch {
+                setError(true);
+                setBusy(false);
+              }
+            }}
+            data-testid="exam-start-button"
+          >
+            ▶ {t("exam.start")}
+          </button>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+/** Minutes and seconds left, updated every second. */
+function useCountdown(endsAt: string | null | undefined): number | null {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!endsAt) return;
+    const tick = () => setLeft(Math.max(0, Math.round((Date.parse(endsAt) - Date.now()) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [endsAt]);
+  return left;
+}
+
 function AssignmentPanel({ assignment: a, code, canSubmit }: { assignment: Assignment; code: string; canSubmit: boolean }) {
   const { t } = useTranslation();
+  const server = useServerConfig();
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const left = useCountdown(a.exam?.ends_at);
+  const timeUp = left !== null && left <= 0;
 
   const check = async () => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ results: TestResult[]; passed: number; total: number }>(`/api/assignments/${a.id}/check`, { body: { code } });
+      let res: { results: TestResult[]; passed: number; total: number };
+      if (server?.grading === "browser") {
+        // This server can't run programs: run each test here, the server compares the outputs.
+        const outputs = await runTests(a.language, code, a.tests, (done, total) => setProgress([done, total]));
+        res = await api(`/api/assignments/${a.id}/submit`, { body: { code, outputs } });
+      } else {
+        res = await api(`/api/assignments/${a.id}/check`, { body: { code } });
+      }
       setResults(res.results);
       if (res.total > 0 && res.passed === res.total) awardBadge("assignment_star");
     } catch (e) {
-      setError(String((e as Error).message) === "offline" ? t("errors.offline") : t("assignment.checkFailed"));
+      const err = e as ApiError;
+      setError(err.message === "offline" ? t("errors.offline") : err.code === "exam_over" ? t("exam.over") : err.status === 429 ? t("errors.rate_limited") : t("assignment.checkFailed"));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -209,9 +285,14 @@ function AssignmentPanel({ assignment: a, code, canSubmit }: { assignment: Assig
           )}
         </>
       )}
+      {left !== null && (
+        <p className="mt-3 rounded-xl p-2 text-center text-lg font-bold" style={{ background: timeUp ? "var(--error-bg)" : "var(--tip-bg)" }} role="timer" aria-live="off" data-testid="exam-timer">
+          ⏱️ {timeUp ? t("exam.over") : t("exam.left", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` })}
+        </p>
+      )}
       {canSubmit ? (
-        <button className="btn btn-primary mt-3 w-full text-lg" onClick={() => void check()} disabled={busy} data-testid="check-button">
-          {busy ? "⏳ " + t("assignment.checking") : "✅ " + t("assignment.check")}
+        <button className="btn btn-primary mt-3 w-full text-lg" onClick={() => void check()} disabled={busy || timeUp} data-testid="check-button">
+          {busy ? "⏳ " + (progress ? t("assignment.checkingN", { n: Math.min(progress[0] + 1, progress[1]), total: progress[1] }) : t("assignment.checking")) : "✅ " + t("assignment.check")}
         </button>
       ) : (
         <p className="muted mt-3">{t("assignment.teacherPreview")}</p>

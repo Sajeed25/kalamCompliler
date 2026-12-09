@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { getJSON, setJSON, safeRemove } from "./storage";
+import { refreshServerConfig } from "./serverConfig";
 
 export interface StudentSession {
   role: "student";
@@ -33,6 +34,7 @@ export function getAuthToken(): string | null {
 
 export function setSession(s: Session | null): void {
   session = s;
+  refreshServerConfig(); // e.g. "first-time setup" is over once a teacher exists
   if (s) setJSON(KEY, s);
   else safeRemove(KEY);
   listeners.forEach((l) => l());

@@ -23,6 +23,7 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @lezer/highlight | 1.2.5 | MIT |
 | @yowasp/clang | 22.0.0-git20695-13 | ISC |
 | i18next | 27.2.4 | MIT |
+| mysql2 | 3.26.1 | MIT |
 | pyodide | 314.0.8 | MPL-2.0 |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |

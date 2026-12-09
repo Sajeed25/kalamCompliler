@@ -33,8 +33,9 @@ packages, copies Python and the C/C++ compiler into the site, and builds the app
 1–2 minutes.
 
 `frontend/server.mjs` is a tiny web server with no dependencies. It sends the headers the app
-needs (COOP/COEP for typed input, the right file types, gzip and caching) and answers `/api/*`
-with "no backend", so the app switches to in-browser C/C++ at once.
+needs (COOP/COEP for typed input, the right file types, gzip and caching). Without a database
+it answers `/api/*` with "no backend" and the site is a pure code runner; with one (below) it also
+runs classes, logins and assignments.
 
 ### Check it works
 
@@ -48,42 +49,44 @@ with "no backend", so the app switches to in-browser C/C++ at once.
 Upload the contents of `frontend/dist/` (or the ready-made `kalam-website.zip`). Delete old files
 first, keep the hidden `.htaccess`, then **Clear cache** in hPanel and press Ctrl+Shift+R.
 
-## Adding classes, assignments and sharing later (needs a VPS)
+## Turning on classes, PIN logins, assignments and the teacher dashboard (same plan)
 
-1. Get a Hostinger **KVM VPS** (Ubuntu 24.04 with Docker). Point `api.compile.robokalam.com`
-   (DNS A record) at it.
-2. On the VPS:
+The classroom features run inside the same Node.js web app. They only need a MySQL database,
+which your Hostinger plan includes. Programs (and assignment checks) still run in each student's
+browser, so the server stays light.
 
-```bash
-git clone https://github.com/Sajeed25/kalamCompliler.git /opt/kalam && cd /opt/kalam
-```
+1. hPanel → **Databases → MySQL Databases** → create a database and a user. Note the
+   database name, user name, password and host (usually `localhost`).
+2. Tell the app where the database is, in **one** of two ways:
+   - hPanel → your Node.js app → **Settings → Environment variables** → add
+     `KALAM_DATABASE_URL` = `mysql://USER:PASSWORD@localhost:3306/DATABASE`
+   - or, if there is no environment-variable setting, create a file named `kalam.env` in the
+     app's root folder (File Manager) with this one line:
+     `KALAM_DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/DATABASE`
 
-```bash
-cp .env.example .env && nano .env
-```
+   If the password has special characters (`@ : / # ?`), write them encoded (`@` → `%40`,
+   `#` → `%23`, `:` → `%3A`, `/` → `%2F`, `?` → `%3F`).
+3. **Redeploy / restart** the app. The tables are created automatically.
+4. Open `https://compile.robokalam.com/#/login`. The page says **First-time setup**: the first
+   teacher who signs up becomes the **admin**. Do this yourself straight away.
+5. As admin (**Admin** in the top bar) you can add teachers yourself, or set a **teacher invite
+   code** so teachers can sign up on their own. With no invite code, only you can add teachers.
 
-   Set the `CHANGE-ME` values, `KALAM_HTTP_PORT=8080` and
-   `KALAM_CORS_ORIGINS=https://compile.robokalam.com`.
+Then, as a teacher: **Classes → New class** gives a class code; add students (each gets a 4-digit
+PIN, printable as login cards); create **assignments** with test cases (hidden ones too), an
+optional **exam mode** (time limit, paste blocked); see each student's work, the class
+**Report**, and **Download CSV**.
 
-```bash
-docker compose up -d --build && docker compose exec backend python -m app.tools.piston_setup
-```
+Optional settings (same place as `KALAM_DATABASE_URL`):
 
-3. HTTPS with Caddy:
+| Name | What it does |
+|---|---|
+| `KALAM_SECRET_KEY` | Signs logins. Made automatically and stored in the database if not set. |
+| `KALAM_ADMIN_EMAIL`, `KALAM_ADMIN_PASSWORD` | Creates this admin on start (instead of first sign-up). |
+| `KALAM_TEACHER_INVITE_CODE` | Starting invite code (the admin can change it in the app). |
 
-```bash
-sudo apt install -y caddy && echo 'api.compile.robokalam.com {
-    reverse_proxy localhost:8080
-}' | sudo tee /etc/caddy/Caddyfile && sudo systemctl reload caddy
-```
-
-4. In the repository, set `frontend/public/kalam-config.json` to
-   `{ "apiBase": "https://api.compile.robokalam.com", "cRunner": "auto" }` and push. The web app
-   redeploys, **Log in** appears, and C/C++ then run on the VPS (with the in-browser compiler as
-   automatic fallback if the VPS is down).
-
-Alternatively run everything on the VPS and point `compile.robokalam.com` itself at it
-(see [DEPLOYMENT.md](DEPLOYMENT.md)).
+If the database can't be reached, the site still works for coding; the log says
+`Classroom features OFF` with the reason.
 
 ## Troubleshooting
 
@@ -93,6 +96,8 @@ Alternatively run everything on the VPS and point `compile.robokalam.com` itself
 | "Getting the C/C++ compiler ready" never finishes | The device's internet blocked a 27 MB download. Try again on a better connection; after one success it's cached. Check `https://compile.robokalam.com/clang/llvm.core.wasm.kgz` downloads. |
 | "The C/C++ compiler couldn't be downloaded" | Same as above; or the build didn't create `frontend/dist/clang/`. Check the build log for `[copy-runtimes]`. |
 | Typing answers says "reload the page" | Press Ctrl+Shift+R once. If it persists, the site isn't sending COOP/COEP headers: make sure the start command is `npm start` (our server), not a generic static host. |
+| No **Log in** button | `KALAM_DATABASE_URL` isn't set or the database can't be reached: check the app log for `Classroom features OFF`. |
+| Forgot the admin password | Set `KALAM_ADMIN_EMAIL` and `KALAM_ADMIN_PASSWORD` and restart: that account is created (or its password reset) and made admin. Remove the two settings afterwards. |
 | C/C++ say "server isn't set up" | `kalam-config.json` has `"cRunner": "server"` or an `apiBase` that's down. Use `"cRunner": "auto"`. |
 
 Test the live site end-to-end from any computer with Node:

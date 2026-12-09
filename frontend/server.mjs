@@ -2,18 +2,44 @@
 // No dependencies. Serves the built site from ./dist with the headers the app needs:
 //   * COOP/COEP so Python and C/C++ can pause for typed input
 //   * correct file types (wasm, mjs), gzip, long caching for hashed files
-//   * /api/* -> 404 JSON: there is no Kalam backend here, so the app compiles C/C++
-//     in the browser. (Set "apiBase" in dist/kalam-config.json to use a backend elsewhere.)
+//   * /api/* -> the classroom API (classes, PIN logins, assignments, teacher dashboard)
+//     when KALAM_DATABASE_URL is set (MySQL on Hostinger, or sqlite: for testing);
+//     otherwise 404, and the app is a pure in-browser compiler.
+//   C/C++ and Python always run in the student's browser with this server.
 //
 //   npm run build && npm start        (PORT defaults to 3000)
 import { createServer } from "node:http";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGzip, constants } from "node:zlib";
+import { createApi } from "./server/api.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("./dist", import.meta.url)));
+// Settings can also come from a "kalam.env" file (KEY=value lines) in the repository root
+// or next to this file — handy where the hosting panel has no environment-variable settings.
+for (const file of [new URL("../kalam.env", import.meta.url), new URL("./kalam.env", import.meta.url)]) {
+  try {
+    for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+      const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
+      if (m && !line.trimStart().startsWith("#") && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+    console.log("Loaded settings from", fileURLToPath(file));
+  } catch {
+    /* no such file */
+  }
+}
+
 const PORT = Number(process.env.PORT) || 3000;
+
+let api = null;
+try {
+  api = await createApi(process.env);
+  console.log(api ? `Classroom features ON (database: ${api.db.kind})` : "Classroom features OFF (set KALAM_DATABASE_URL to turn them on)");
+} catch (e) {
+  // Keep serving the compiler even if the database is unreachable; log why.
+  console.error("Classroom features OFF: could not open the database:", e.message);
+}
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -79,11 +105,16 @@ const server = createServer((req, res) => {
   } catch {
     return send(res, 400, { "Content-Type": "text/plain" }, "Bad request");
   }
-  if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { Allow: "GET, HEAD" }, "");
-
   if (urlPath === "/api" || urlPath.startsWith("/api/")) {
-    return send(res, 404, { "Content-Type": "application/json", "Cache-Control": "no-store" }, JSON.stringify({ detail: "No Kalam backend on this server" }));
+    if (!api) return send(res, 404, { "Content-Type": "application/json", "Cache-Control": "no-store" }, JSON.stringify({ detail: "No Kalam backend on this server" }));
+    const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0].trim();
+    api.handle(req, ip).then(
+      (r) => send(res, r.status, { "Cache-Control": "no-store", ...r.headers }, r.body),
+      () => send(res, 500, { "Content-Type": "application/json" }, JSON.stringify({ detail: "Server error" })),
+    );
+    return;
   }
+  if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { Allow: "GET, HEAD" }, "");
 
   // Unknown paths get the app (it uses #/ routes, so this is only for typos and old links).
   const found = fileFor(urlPath) ?? fileFor("/index.html");

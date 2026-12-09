@@ -398,7 +398,8 @@
     "signIn": "Sign in",
     "createAccount": "Create teacher account",
     "needAccount": "New teacher? Create an account",
-    "haveAccount": "Already have an account? Sign in"
+    "haveAccount": "Already have an account? Sign in",
+    "firstSetup": "First-time setup: create the first teacher account. It becomes the admin of this school."
   },
   "student": {
     "hello": "Hi {{name}}!",
@@ -435,7 +436,8 @@
       "error": "Your program had an error. Press ▶ Run to see what went wrong.",
       "output-limit": "Your program printed too much.",
       "compile": "Your program has a mistake that stops it from running. Press ▶ Run to see it."
-    }
+    },
+    "checkingN": "Checking test {{n}} of {{total}}…"
   },
   "teacher": {
     "hello": "Welcome, {{name}}",
@@ -496,7 +498,26 @@
   },
   "admin": {
     "title": "Admin",
-    "help": "Limits (time, memory, rate limits) are set in backend/config/limits.yaml — change them there and restart the backend."
+    "help": "Limits (time, memory, rate limits) are set in backend/config/limits.yaml — change them there and restart the backend.",
+    "inviteSaved": "Invite code saved. Teachers can now sign up with it.",
+    "inviteOff": "Teacher sign-up is now off.",
+    "totals": {
+      "teachers": "Teachers",
+      "classes": "Classes",
+      "students": "Students",
+      "assignments": "Assignments",
+      "submissions": "Checks",
+      "shares": "Shared programs"
+    },
+    "week": "Checks in the last 7 days",
+    "inviteTitle": "Teacher invite code",
+    "inviteIsOn": "Sign-up is on: teachers need the code you set.",
+    "inviteIsOff": "Sign-up is off: only you can add teachers.",
+    "invitePlaceholder": "e.g. ROBOKALAM-2026 (empty = off)",
+    "inviteSave": "Save code",
+    "addTeacher": "Add a teacher",
+    "teacherAdded": "Teacher account created.",
+    "teachers": "Teachers"
   },
   "crash": {
     "title": "Oops, this page tripped over 🙈",
@@ -532,5 +553,30 @@
       "stack": "Stack"
     },
     "note": "Programs from the CBSE Computer Science (083) Python syllabus."
+  },
+  "exam": {
+    "intro": "This is a timed exam. You have {{minutes}} minutes once you press Start.",
+    "noPaste": "Copy-paste is switched off for this exam.",
+    "start": "Start the exam",
+    "over": "Time is up! Your last check is saved.",
+    "left": "Time left: {{time}}",
+    "badge": "{{minutes}} min exam",
+    "settings": "Exam",
+    "make": "Make this a timed exam",
+    "minutes": "Minutes",
+    "blockPaste": "Switch off copy-paste",
+    "help": "Students see the task only after pressing Start. Checks after the time is up are not accepted."
+  },
+  "report": {
+    "tab": "Report",
+    "active": "{{active}} of {{total}} students have coded",
+    "avgStars": "{{n}} stars on average",
+    "assignments": "{{n}} assignments",
+    "stars": "Stars",
+    "badges": "Badges",
+    "runs": "Runs",
+    "fixes": "Bugs fixed",
+    "done": "Assignments done",
+    "note": "Only you can see this report. Students never see each other's results."
   }
 }

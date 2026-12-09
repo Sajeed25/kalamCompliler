@@ -11,6 +11,8 @@ import { apiUrl } from "../runners/serverRunner";
 import { getAuthToken } from "../lib/auth";
 import { LANGUAGES, LANG_IDS, type LangId } from "../languages";
 import { EXAMPLES } from "../examples";
+import { useServerConfig } from "../lib/serverConfig";
+import { outputMatches, runTests } from "../lib/grading";
 
 interface ClassInfo {
   id: number;
@@ -131,7 +133,7 @@ export function TeacherClass({ id }: { id: number }) {
   const { data, error, reload } = useLoad<{ class: ClassInfo; students: Student[]; assignments: Assignment[] }>(
     session?.role === "teacher" ? `/api/classes/${id}` : null,
   );
-  const [tab, setTab] = useState<"assignments" | "students">("assignments");
+  const [tab, setTab] = useState<"assignments" | "students" | "report">("assignments");
   const [names, setNames] = useState("");
   const [cards, setCards] = useState<NewStudent[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -186,6 +188,9 @@ export function TeacherClass({ id }: { id: number }) {
         <button role="tab" aria-selected={tab === "students"} className={`btn ${tab === "students" ? "btn-primary" : ""}`} onClick={() => setTab("students")}>
           🎒 {t("teacher.students")} ({data.students.length})
         </button>
+        <button role="tab" aria-selected={tab === "report"} className={`btn ${tab === "report" ? "btn-primary" : ""}`} onClick={() => setTab("report")} data-testid="report-tab">
+          📈 {t("report.tab")}
+        </button>
       </div>
 
       {tab === "assignments" && (
@@ -198,6 +203,7 @@ export function TeacherClass({ id }: { id: number }) {
               <li key={a.id} className="card flex flex-wrap items-center gap-3 p-3">
                 <span className="flex-1 text-lg font-bold">
                   {LANGUAGES[a.language].emoji} {a.title}
+                  {a.exam_minutes ? <span className="ms-2 rounded-full px-2 py-0.5 text-sm" style={{ background: "var(--tip-bg)" }}>⏱️ {t("exam.badge", { minutes: a.exam_minutes })}</span> : null}
                 </span>
                 <a className="btn" href={`#/teacher/assignment/${a.id}`}>
                   📊 {t("teacher.submissions")}
@@ -211,6 +217,8 @@ export function TeacherClass({ id }: { id: number }) {
           {data.assignments.length === 0 && <p className="muted">{t("teacher.noAssignments")}</p>}
         </section>
       )}
+
+      {tab === "report" && <ClassReport classId={id} />}
 
       {tab === "students" && (
         <section className="grid gap-6 lg:grid-cols-2">
@@ -298,6 +306,7 @@ export function AssignmentEditor({ id, classId }: { id: number | null; classId: 
   const [form, setForm] = useState<Omit<Assignment, "id" | "created_at"> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<TestResult[] | null>(null);
+  const server = useServerConfig();
 
   useEffect(() => {
     if (session?.role !== "teacher") return;
@@ -312,6 +321,8 @@ export function AssignmentEditor({ id, classId }: { id: number | null; classId: 
         starter_code: "",
         tests: [emptyTest()],
         match_mode: "exact",
+        exam_minutes: null,
+        block_paste: false,
       });
     }
   }, [id, classId, session]);
@@ -337,6 +348,19 @@ export function AssignmentEditor({ id, classId }: { id: number | null; classId: 
     setPreview(null);
     setError(null);
     try {
+      if (server?.grading === "browser") {
+        const outputs = await runTests(form.language, form.starter_code, form.tests);
+        setPreview(
+          outputs.map((o) => ({
+            index: o.index,
+            hidden: false,
+            passed: !o.problem && outputMatches(o.actual, form.tests[o.index].expected, form.match_mode),
+            actual: o.actual,
+            ...(o.problem ? { problem: o.problem } : {}),
+          })),
+        );
+        return;
+      }
       const res = await api<{ results: TestResult[] }>(`/api/assignments/try`, {
         body: { language: form.language, code: form.starter_code, tests: form.tests, match_mode: form.match_mode },
       });
@@ -408,6 +432,33 @@ export function AssignmentEditor({ id, classId }: { id: number | null; classId: 
             <CodeEditor value={form.starter_code} lang={form.language} onChange={(c) => set("starter_code", c)} ariaLabel={t("teacher.aStarter")} />
           </div>
         </div>
+
+        <fieldset className="card p-4">
+          <legend className="px-2 text-lg font-bold">⏱️ {t("exam.settings")}</legend>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              className="h-6 w-6"
+              checked={!!form.exam_minutes}
+              onChange={(e) => setForm({ ...form, exam_minutes: e.target.checked ? 30 : null, block_paste: e.target.checked ? form.block_paste : false })}
+              data-testid="exam-toggle"
+            />
+            <span className="font-bold">{t("exam.make")}</span>
+          </label>
+          {!!form.exam_minutes && (
+            <div className="mt-2 flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2">
+                {t("exam.minutes")}
+                <input type="number" min={1} max={300} className="field w-24" value={form.exam_minutes} onChange={(e) => set("exam_minutes", Math.max(1, Math.min(300, Number(e.target.value) || 1)))} />
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input type="checkbox" className="h-6 w-6" checked={!!form.block_paste} onChange={(e) => set("block_paste", e.target.checked)} />
+                {t("exam.blockPaste")}
+              </label>
+            </div>
+          )}
+          <p className="muted mt-2 text-[15px]">{t("exam.help")}</p>
+        </fieldset>
 
         <fieldset className="card p-4">
           <legend className="px-2 text-lg font-bold">✅ {t("teacher.tests")}</legend>
@@ -592,24 +643,178 @@ export function AssignmentSubmissions({ id }: { id: number }) {
 
 // ------------------------------------------------------------------ admin (Phase 3)
 
+interface ReportRow {
+  id: number;
+  name: string;
+  stars: number;
+  badges: number;
+  runs: number;
+  fixes: number;
+  assignments_tried: number;
+  assignments_passed: number;
+}
+
+/** Class report for the teacher: how each student is doing (never shown to students). */
+function ClassReport({ classId }: { classId: number }) {
+  const { t } = useTranslation();
+  const { data, error } = useLoad<{ assignment_count: number; students: ReportRow[] }>(`/api/classes/${classId}/report`);
+  if (error) return <p role="alert">{error}</p>;
+  if (!data) return <p>⏳ {t("common.loading")}</p>;
+  const total = data.students.length || 1;
+  const active = data.students.filter((s) => s.runs > 0).length;
+  const avgStars = Math.round(data.students.reduce((n, s) => n + s.stars, 0) / total);
+  return (
+    <section data-testid="class-report">
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        {[
+          ["👥", t("report.active", { active, total: data.students.length })],
+          ["⭐", t("report.avgStars", { n: avgStars })],
+          ["📝", t("report.assignments", { n: data.assignment_count })],
+        ].map(([icon, text]) => (
+          <div key={text} className="card p-4 text-lg font-bold">
+            <span aria-hidden="true">{icon}</span> {text}
+          </div>
+        ))}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] border-separate border-spacing-y-2">
+          <thead>
+            <tr className="text-start">
+              <th className="px-3 text-start">{t("teacher.student")}</th>
+              <th className="px-3 text-start">⭐ {t("report.stars")}</th>
+              <th className="px-3 text-start">🏅 {t("report.badges")}</th>
+              <th className="px-3 text-start">▶ {t("report.runs")}</th>
+              <th className="px-3 text-start">🐞 {t("report.fixes")}</th>
+              <th className="px-3 text-start">📝 {t("report.done")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.students.map((s) => (
+              <tr key={s.id} style={{ background: "var(--surface)" }}>
+                <td className="rounded-s-xl px-3 py-2 font-bold">{s.name}</td>
+                <td className="px-3 py-2">{s.stars}</td>
+                <td className="px-3 py-2">{s.badges}</td>
+                <td className="px-3 py-2">{s.runs}</td>
+                <td className="px-3 py-2">{s.fixes}</td>
+                <td className="rounded-e-xl px-3 py-2">
+                  {s.assignments_passed}/{data.assignment_count}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted mt-3 text-sm">{t("report.note")}</p>
+    </section>
+  );
+}
+
+interface AdminStats {
+  totals: Record<string, number>;
+  last_7_days?: { submissions: number };
+  teacher_invite_code_set?: boolean;
+}
+
 export function AdminScreen() {
   const { t } = useTranslation();
   const session = useSession();
-  const { data, error, reload } = useLoad<Record<string, unknown>>(session?.role === "teacher" && session.isAdmin ? "/api/admin/stats" : null);
-  if (session?.role !== "teacher" || !session.isAdmin) return <NeedLogin />;
+  const isAdmin = session?.role === "teacher" && session.isAdmin;
+  const { data, error, reload } = useLoad<AdminStats>(isAdmin ? "/api/admin/stats" : null);
+  const teachers = useLoad<{ id: number; name: string; email: string; is_admin: boolean }[]>(isAdmin ? "/api/admin/teachers" : null);
+  const [invite, setInvite] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [nt, setNt] = useState({ name: "", email: "", password: "" });
+  if (!isAdmin) return <NeedLogin />;
+
+  const saveInvite = async () => {
+    await api("/api/admin/invite-code", { method: "PUT", body: { invite_code: invite } });
+    setMsg(invite ? t("admin.inviteSaved") : t("admin.inviteOff"));
+    reload();
+  };
+  const addTeacher = async () => {
+    try {
+      await api("/api/admin/teachers", { body: nt });
+      setNt({ name: "", email: "", password: "" });
+      setMsg(t("admin.teacherAdded"));
+      teachers.reload();
+      reload();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+
   return (
     <Shell title={t("admin.title")}>
       <h1 className="mb-4 brand-title text-2xl">🛠️ {t("admin.title")}</h1>
-      <button className="btn mb-4" onClick={reload}>
-        🔄 {t("teacher.refresh")}
-      </button>
       {error && <p role="alert">{error}</p>}
-      {data && (
-        <pre dir="ltr" className="card overflow-auto p-4 text-sm" style={{ fontFamily: "var(--code-font)" }}>
-          {JSON.stringify(data, null, 2)}
-        </pre>
+      {msg && (
+        <p className="mb-4 rounded-xl p-3 font-bold" style={{ background: "var(--success-bg)" }} role="status">
+          {msg}
+        </p>
       )}
-      <p className="muted mt-4">{t("admin.help")}</p>
+      {data && (
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Object.entries(data.totals).map(([k, v]) => (
+            <div key={k} className="card p-4">
+              <div className="text-2xl font-bold">{v}</div>
+              <div className="muted">{t(`admin.totals.${k}`, { defaultValue: k })}</div>
+            </div>
+          ))}
+          {data.last_7_days && (
+            <div className="card p-4">
+              <div className="text-2xl font-bold">{data.last_7_days.submissions}</div>
+              <div className="muted">{t("admin.week")}</div>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <form
+          className="card space-y-3 p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveInvite();
+          }}
+        >
+          <h2 className="text-lg font-bold">🔑 {t("admin.inviteTitle")}</h2>
+          <p className="muted text-[15px]">{data?.teacher_invite_code_set ? t("admin.inviteIsOn") : t("admin.inviteIsOff")}</p>
+          <input className="field" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder={t("admin.invitePlaceholder")} maxLength={60} data-testid="invite-input" />
+          <button className="btn btn-primary" type="submit">
+            💾 {t("admin.inviteSave")}
+          </button>
+        </form>
+        <form
+          className="card space-y-3 p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addTeacher();
+          }}
+        >
+          <h2 className="text-lg font-bold">➕ {t("admin.addTeacher")}</h2>
+          <input className="field" required placeholder={t("login.yourName")} value={nt.name} onChange={(e) => setNt({ ...nt, name: e.target.value })} />
+          <input className="field" required type="email" placeholder={t("login.email")} value={nt.email} onChange={(e) => setNt({ ...nt, email: e.target.value })} />
+          <input className="field" required minLength={8} type="password" placeholder={t("login.password")} value={nt.password} onChange={(e) => setNt({ ...nt, password: e.target.value })} />
+          <button className="btn btn-primary" type="submit">
+            ➕ {t("admin.addTeacher")}
+          </button>
+        </form>
+      </div>
+      {teachers.data && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-lg font-bold">🧑‍🏫 {t("admin.teachers")}</h2>
+          <ul className="space-y-2">
+            {teachers.data.map((x) => (
+              <li key={x.id} className="card flex flex-wrap items-center gap-3 p-3">
+                <span className="flex-1 font-bold">{x.name}</span>
+                <span className="muted" dir="ltr">
+                  {x.email}
+                </span>
+                {x.is_admin && <span className="rounded-full px-2 py-0.5 text-sm" style={{ background: "var(--info-bg)" }}>{t("admin.title")}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Shell>
   );
 }

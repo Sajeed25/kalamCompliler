@@ -81,9 +81,11 @@ interface Props {
   errorLine?: number | null;
   readOnly?: boolean;
   ariaLabel: string;
+  /** Exam mode: stop pasting and dropping text into the editor. */
+  blockPaste?: boolean;
 }
 
-export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel }: Props) {
+export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel, blockPaste }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const langComp = useRef(new Compartment());
@@ -125,6 +127,7 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
         roComp.current.of(EditorState.readOnly.of(!!readOnly)),
         editorTheme,
         EditorView.lineWrapping,
+        ...(blockPaste ? [EditorView.domEventHandlers({ paste: () => true, drop: () => true })] : []),
         EditorView.contentAttributes.of({
           "aria-label": ariaLabel,
           autocapitalize: "off",

@@ -26,7 +26,9 @@ class AutoCRunner implements Runner {
     const mode = getRuntimeConfig().cRunner;
     if (mode === "browser") return this.browser;
     if (mode === "server") return this.server;
-    return (await loadServerConfig()) ? this.server : this.browser;
+    // Only use the server when it can actually run programs (Piston or the local sandbox).
+    const cfg = await loadServerConfig();
+    return cfg && (cfg.executor === "piston" || cfg.executor === "local") ? this.server : this.browser;
   }
 
   preload(): void {
