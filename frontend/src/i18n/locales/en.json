@@ -26,7 +26,8 @@
       "python": "Easy words, turtle drawings and games!",
       "c": "Talk to the computer like robots do.",
       "cpp": "Build fast programs and big projects.",
-      "java": "The language of big apps and school exams."
+      "java": "The language of big apps and school exams.",
+      "javascript": "The language of websites and games."
     },
     "start": "Start",
     "myAssignments": "My assignments",
@@ -62,7 +63,9 @@
     "reset": "Reset example",
     "resetStarter": "Start again",
     "share": "Share",
-    "step": "Watch it run"
+    "step": "Watch it run",
+    "projects": "My programs",
+    "cheatsheet": "Cheatsheet"
   },
   "layout": {
     "code": "Code",
@@ -279,7 +282,34 @@
     "java_class_cast": "An object was used as a type it isn't. Check the (Type) casts on this line. 🧪",
     "java_exit_code": "Your program finished with System.exit({{code}}). Use System.exit(0) when everything is fine. ↩️",
     "java_generic_compile": "The Java compiler found a problem on this line. Look carefully for a missing ; or bracket, or a spelling mistake. 🔍",
-    "java_exception": "Your program crashed with {{type}}: {{message}}. Read the full error below to see where. 💥"
+    "java_exception": "Your program crashed with {{type}}: {{message}}. Read the full error below to see where. 💥",
+    "js_start": "JavaScript couldn't start in this browser. Reload the page and try again. 🔄",
+    "js_python_keyword": "That looks like Python! JavaScript uses curly brackets: write  function  instead of def,  else if  instead of elif, and  if (x > 3) { ... }  without the colon. 🐍➡️✨",
+    "js_unclosed_string": "Your text is missing its closing quote. Every \" or ' needs a partner on the same line. 📝",
+    "js_already_declared": "'{{name}}' was made twice with let or const. Use a different name, or drop the let the second time (just  {{name}} = ...). 🏷️",
+    "js_await_outside": "await only works inside an async function. You don't need it here: prompt() already waits for the answer. ⏳",
+    "js_return_outside": "return only works inside a function. To stop the program early, put your code in a function. ↩️",
+    "js_assign_to_value": "The left side of = must be a variable, like  total = 5. To compare two things, use === instead. ⚖️",
+    "js_missing_paren": "A bracket ( is never closed. Check that every ( has a ) on this line or near it. 🧩",
+    "js_missing_brace": "A curly bracket { is never closed. Add the missing } at the end of the block. 🧩",
+    "js_extra_brace": "There's an extra } or ) here that doesn't close anything. Remove it, or add the bracket it should match. 🧩",
+    "js_reserved_word": "'{{word}}' is a special JavaScript word, so it can't be used here (or a bracket before it is missing). Try another name. 🏷️",
+    "js_syntax": "JavaScript couldn't understand this line. Look for a missing bracket, comma or quote. 🔍",
+    "js_print": "JavaScript uses console.log(...) to show text, not print(...). ✨",
+    "js_no_dom": "'{{name}}' only exists in a web page or in Node.js. Here, show text with console.log() and ask questions with prompt(). 🌐",
+    "js_before_init": "'{{name}}' is used before the line that makes it. Move the let/const line above where you use it. ⬆️",
+    "js_not_defined_typo": "Oops! JavaScript doesn't know '{{name}}'. Did you mean '{{suggestion}}'? (JavaScript cares about capital letters.) 🔍",
+    "js_not_defined": "JavaScript doesn't know '{{name}}'. Check the spelling, or make it first:  let {{name}} = 0;  📦",
+    "js_not_function_typo": "'{{name}}' is not something you can call. Did you mean '{{suggestion}}'? 🔍",
+    "js_not_function": "'{{name}}' is not a function, so you can't put ( ) after it. Check the spelling and capital letters. 🔍",
+    "js_read_null": "Something is null (empty) here, so it has no '{{prop}}'. If it came from prompt(), maybe Cancel was pressed. 🕳️",
+    "js_read_undefined": "Something here is undefined (has no value yet), so it has no '{{prop}}'. Check the name, or the position in your array. 🕳️",
+    "js_const_assign": "A const can't be changed. Use let instead of const if the value needs to change. 🔒",
+    "js_not_iterable": "for...of needs a list or text to go through. Check what comes after of. 🔁",
+    "js_not_constructor": "'{{name}}' can't be used with new. Only classes (and some built-ins like Date) can. 🏗️",
+    "js_stack_overflow": "A function kept calling itself again and again. Make sure it has a condition that stops it. 🔁",
+    "js_bad_number": "A number here is out of range (for example a negative array size or too many decimals). 🔢",
+    "js_exception": "Your program stopped with {{type}}: {{message}}. Read the full error below to see where. 💥"
   },
   "examples": {
     "title": "Examples",
@@ -377,6 +407,10 @@
         "name": "Java explorer",
         "how": "Run a Java program"
       },
+      "explorer_javascript": {
+        "name": "JavaScript explorer",
+        "how": "Run a JavaScript program"
+      },
       "level1_python": {
         "name": "Python Level 1",
         "how": "Run all Level 1 Python examples"
@@ -424,6 +458,18 @@
       "level3_java": {
         "name": "Java Level 3",
         "how": "Run all Level 3 Java examples"
+      },
+      "level1_javascript": {
+        "name": "JavaScript level 1",
+        "how": "Run every level 1 JavaScript example"
+      },
+      "level2_javascript": {
+        "name": "JavaScript level 2",
+        "how": "Run every level 2 JavaScript example"
+      },
+      "level3_javascript": {
+        "name": "JavaScript level 3",
+        "how": "Run every level 3 JavaScript example"
       },
       "creator": {
         "name": "Creator",
@@ -692,7 +738,7 @@
     "steps": {
       "welcome": {
         "title": "Hi, I'm Kalam!",
-        "text": "This is your coding playground. Write Python, C, C++ and Java right here — nothing to install."
+        "text": "This is your coding playground. Write Python, C, C++, Java and JavaScript right here — nothing to install."
       },
       "languages": {
         "title": "Pick a language",
@@ -738,6 +784,10 @@
     "certificates": {
       "title": "Certificates",
       "text": "Earn printable certificates for what you finish."
+    },
+    "cheatsheets": {
+      "title": "Cheatsheets",
+      "text": "The most useful code for each language on one printable page."
     }
   },
   "challenges": {
@@ -864,5 +914,51 @@
       "cbse_11": "The CBSE Computer Science Class 11 Python programs.",
       "cbse_12": "The CBSE Computer Science Class 12 Python programs."
     }
+  },
+  "projects": {
+    "title": "My programs",
+    "help": "Programs are kept in this browser on this computer. Download them to keep a copy.",
+    "current": "Now open",
+    "untitled": "Untitled program",
+    "new": "New program",
+    "saveAs": "Keep this program",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. My calculator",
+    "open": "Open",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{{name}}”? This can't be undone.",
+    "empty": "No saved {{lang}} programs yet. Give this one a name to keep it.",
+    "saved": "Saved {{when}}",
+    "full": "You have {{max}} programs. Delete one to keep another.",
+    "kept": "Saved as “{{name}}”"
+  },
+  "cheatsheet": {
+    "title": "{{lang}} cheatsheet",
+    "intro": "The most useful {{lang}} on one page. Press Try it to run any box in the editor.",
+    "print": "Print",
+    "tryIt": "Try it",
+    "other": "Other languages",
+    "sections": {
+      "print": "Show text on the screen",
+      "variables": "Store values in variables",
+      "input": "Ask a question and read the answer",
+      "maths": "Maths",
+      "if": "Make choices with if / else",
+      "loops": "Repeat with loops",
+      "lists": "Lists (arrays) of values",
+      "strings": "Work with text (strings)",
+      "functions": "Make your own functions",
+      "comments": "Comments: notes the computer skips"
+    }
+  },
+  "embed": {
+    "title": "Put it on a website",
+    "help": "Paste this HTML into your school website, blog or LMS page. Visitors can run the program right there.",
+    "copy": "Copy embed code",
+    "copied": "Embed code copied!",
+    "openFull": "Open in Kalam Compiler",
+    "noInput": "To type answers, open this program in Kalam Compiler ↗",
+    "label": "{{lang}} program you can run"
   }
 }
