@@ -15,6 +15,7 @@ const PY = has("python3");
 const GCC = has("gcc");
 const GPP = has("g++");
 const JAVA = spawnSync("java", ["-version"]).status === 0;
+const NODE = has("node");
 const dir = mkdtempSync(join(tmpdir(), "kalam-learn-"));
 
 function runPython(code: string, input = ""): { out: string; ok: boolean } {
@@ -38,6 +39,14 @@ function javaSource(code: string, name: string): string {
   return src;
 }
 
+/** JavaScript the way Kalam runs it: prompt() reads one line of input (here in Node). */
+function runJs(code: string, input: string): string {
+  const prelude = `const __lines = ${JSON.stringify(input.split("\n"))};
+globalThis.prompt = (q) => { if (q) process.stdout.write(String(q) + " "); return __lines.length ? __lines.shift() : null; };
+`;
+  return spawnSync("node", ["-e", prelude + code], { encoding: "utf8", timeout: 10_000 }).stdout;
+}
+
 describe("challenges", () => {
   it("have unique ids, enough tests and texts", () => {
     expect(new Set(CHALLENGES.map((c) => c.id)).size).toBe(CHALLENGES.length);
@@ -52,11 +61,13 @@ describe("challenges", () => {
   });
 
   for (const c of CHALLENGES) {
-    const can = c.lang === "python" ? PY : c.lang === "c" ? GCC : c.lang === "java" ? JAVA : GPP;
+    const can = c.lang === "python" ? PY : c.lang === "c" ? GCC : c.lang === "java" ? JAVA : c.lang === "javascript" ? NODE : GPP;
     it.skipIf(!can)(`solution passes every test: ${c.id}`, () => {
-      const exe = c.lang === "python" ? null : c.lang === "java" ? javaSource(c.solution, c.id) : compile(c.lang, c.solution, c.id);
+      const exe = c.lang === "python" || c.lang === "javascript" ? null : c.lang === "java" ? javaSource(c.solution, c.id) : compile(c.lang, c.solution, c.id);
       for (const t of c.tests) {
-        const out = exe
+        const out = c.lang === "javascript"
+          ? runJs(c.solution, t.input)
+          : exe
           ? c.lang === "java"
             ? spawnSync("java", [exe], { input: t.input + "\n", encoding: "utf8", timeout: 20_000 }).stdout
             : spawnSync(exe, [], { input: t.input + "\n", encoding: "utf8", timeout: 10_000 }).stdout

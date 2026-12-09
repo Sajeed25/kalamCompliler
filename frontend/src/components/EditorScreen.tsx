@@ -397,7 +397,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         ref={fileInput}
         type="file"
         className="hidden"
-        accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp,.java"}
+        accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp,.java,.js"}
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) void openFile(f);
