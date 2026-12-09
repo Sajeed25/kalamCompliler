@@ -5,6 +5,10 @@ import en from "../i18n/locales/en.json";
 import te from "../i18n/locales/te.json";
 import hi from "../i18n/locales/hi.json";
 import ur from "../i18n/locales/ur.json";
+import { UI_LANGUAGES } from "../i18n";
+import kn from "../i18n/locales/kn.json";
+import ta from "../i18n/locales/ta.json";
+import mr from "../i18n/locales/mr.json";
 
 const py = (type: string, message: string, extra: Partial<ProgramError> = {}, code = "") =>
   explainError("python", { kind: type.includes("Syntax") || type.includes("Indent") ? "compile" : "runtime", type, message, raw: `${type}: ${message}`, ...extra }, code);
@@ -249,7 +253,7 @@ describe("closest()", () => {
 });
 
 describe("translations", () => {
-  const locales = { en, te, hi, ur } as Record<string, { errors: Record<string, string> }>;
+  const locales = { en, te, hi, ur, kn, ta, mr } as Record<string, { errors: Record<string, string> }>;
   for (const [code, loc] of Object.entries(locales)) {
     it(`${code} has a message for every explainer id`, () => {
       const missing = ALL_IDS.filter((id) => !loc.errors[id]);
@@ -267,8 +271,10 @@ describe("translations", () => {
     const keys = (o: object, p = ""): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
     const base = keys(en).sort();
-    expect(keys(te).sort()).toEqual(base);
-    expect(keys(hi).sort()).toEqual(base);
-    expect(keys(ur).sort()).toEqual(base);
+    for (const loc of [te, hi, ur, kn, ta, mr]) expect(keys(loc).sort()).toEqual(base);
+  });
+  it("every UI language has a locale file, and none mentions AI", () => {
+    for (const { code } of UI_LANGUAGES) expect(Object.keys(locales)).toContain(code);
+    for (const [code, loc] of Object.entries(locales)) expect(JSON.stringify(loc), code).not.toMatch(/\bAI\b|\bA\.I\./);
   });
 });

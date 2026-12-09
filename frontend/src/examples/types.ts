@@ -3,7 +3,7 @@ import type { LangId } from "../languages";
 export type Level = 1 | 2 | 3;
 
 /** Text in each UI language. English is required; others fall back to English. */
-export type Localized = { en: string; te?: string; hi?: string; ur?: string };
+export type Localized = { en: string; te?: string; hi?: string; ur?: string; kn?: string; ta?: string; mr?: string };
 
 /** CBSE Computer Science (083) Python chapters, Class 11 and Class 12. */
 export type CbseChapter =

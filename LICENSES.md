@@ -18,6 +18,8 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @fontsource/marcellus | 5.3.0 | OFL-1.1 |
 | @fontsource/noto-nastaliq-urdu | 5.3.0 | OFL-1.1 |
 | @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
+| @fontsource/noto-sans-kannada | 5.3.0 | OFL-1.1 |
+| @fontsource/noto-sans-tamil | 5.3.0 | OFL-1.1 |
 | @fontsource/noto-sans-telugu | 5.3.0 | OFL-1.1 |
 | @fontsource/opendyslexic | 5.3.0 | OFL-1.1 |
 | @lezer/highlight | 1.2.5 | MIT |
