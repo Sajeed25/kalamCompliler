@@ -2,6 +2,8 @@
 // self-hosted (no CDN, no third-party requests, works on school intranets):
 //   public/pyodide/  Python (Pyodide, MPL-2.0)
 //   public/clang/    C/C++ compiler (YoWASP Clang/LLD, ISC + LLVM Apache-2.0 WITH LLVM-exception)
+//   public/java/     Java compiler (OpenJDK javac GPL-2.0 WITH Classpath-exception + TeaVM Apache-2.0,
+//                    built by @live-codes/java-wasm, Apache-2.0)
 import { cpSync, mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
 import { gzipSync, constants } from "node:zlib";
 import { dirname, join } from "node:path";
@@ -40,9 +42,24 @@ for (const f of ["llvm.core.wasm", "llvm-resources.tar"]) {
 }
 console.log("[copy-runtimes] compressed clang files to .kgz");
 
+// Java: javac + TeaVM compiled to WebAssembly (~8 MB raw, ~3.5 MB compressed the same way).
+copy(
+  "@live-codes/java-wasm",
+  () => ["dist/teavm/compiler.wasm", "dist/teavm/compiler.wasm-runtime.js", "dist/teavm/compiler.wasm-deobfuscator.wasm", "dist/teavm/compile-classlib-teavm.bin", "dist/teavm/runtime-classlib-teavm.bin", "THIRD-PARTY-NOTICES.md", "LICENSE"],
+  "java",
+);
+const javaDir = join(root, "public", "java");
+for (const f of ["compiler.wasm", "runtime-classlib-teavm.bin"]) {
+  const raw = join(javaDir, f);
+  const packed = raw + ".kgz";
+  if (!existsSync(raw)) continue;
+  writeFileSync(packed, gzipSync(readFileSync(raw), { level: constants.Z_BEST_COMPRESSION }));
+  rmSync(raw);
+}
+
 // List of runtime files, for "Prepare this computer for offline" (src/lib/offline.ts).
 const runtimeFiles = [];
-for (const dir of ["pyodide", "clang"]) {
+for (const dir of ["pyodide", "clang", "java"]) {
   const d = join(root, "public", dir);
   if (existsSync(d)) for (const f of readdirSync(d).sort()) runtimeFiles.push({ path: `${dir}/${f}`, bytes: statSync(join(d, f)).size });
 }

@@ -397,7 +397,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         ref={fileInput}
         type="file"
         className="hidden"
-        accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp"}
+        accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp,.java"}
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) void openFile(f);
@@ -510,7 +510,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
               {download && status === "loading" && (
                 <div className="mb-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }} role="status" data-testid="download-progress">
                   <div className="mb-2">
-                    📦 {t("output.downloadingCompiler", { percent: Math.min(100, Math.round((download.loaded / Math.max(1, download.total)) * 100)), mb: Math.round(download.total / 1e6) })}
+                    📦 {t(lang === "java" ? "output.downloadingJava" : "output.downloadingCompiler", { percent: Math.min(100, Math.round((download.loaded / Math.max(1, download.total)) * 100)), mb: Math.round(download.total / 1e6) })}
                   </div>
                   <div className="h-3 overflow-hidden rounded-full" style={{ background: "var(--surface-2)" }}>
                     <div className="h-full rounded-full transition-all"  style={{ background: "var(--brand-sky)", width: `${Math.min(100, (download.loaded / Math.max(1, download.total)) * 100)}%` }} />

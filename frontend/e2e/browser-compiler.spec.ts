@@ -39,3 +39,32 @@ test("C++ runs in the browser without a backend @tablet", async ({ page }) => {
   await expectStatus(page, /Finished/);
   await expect(page.getByTestId("output-text")).toHaveText("Name? Asha\nHi Asha\n");
 });
+
+test("Java compiles and runs in the browser: hello, Scanner input, friendly errors", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/");
+  await page.getByTestId("lang-card-java").click();
+  await run(page);
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toContainText("Hello, World!");
+
+  await setCode(page, 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Number? ");\n        int a = sc.nextInt();\n        System.out.println("Double: " + (a * 2));\n    }\n}\n');
+  await run(page);
+  await typeInput(page, "21");
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toHaveText("Number? 21\nDouble: 42\n");
+
+  await setCode(page, 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("hi")\n    }\n}\n');
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toContainText("semicolon");
+  await expect(page.locator(".cm-error-line")).toHaveCount(1);
+
+  await setCode(page, 'public class Main {\n    public static void main(String[] args) {\n        int[] marks = {90, 80, 70};\n        System.out.println(marks[3]);\n    }\n}\n');
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toContainText("positions 0, 1 and 2");
+  await expect(page.locator(".cm-error-line")).toHaveCount(1);
+
+  await setCode(page, "public class Main {\n    public static void main(String[] args) {\n        while (true) { }\n    }\n}\n");
+  await run(page);
+  await expect(page.getByTestId("error-simple")).toHaveText("Your program ran for too long — maybe a loop never stops? 🔁", { timeout: 30_000 });
+});

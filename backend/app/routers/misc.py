@@ -44,7 +44,7 @@ async def public_config():
 
 # ------------------------------------------------------------------ shares
 class ShareIn(BaseModel):
-    language: Literal["python", "c", "cpp"]
+    language: Literal["python", "c", "cpp", "java"]
     code: str = Field(max_length=64 * 1024)
     title: str | None = Field(default=None, max_length=80)
 

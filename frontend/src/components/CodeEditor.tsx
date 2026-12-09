@@ -21,6 +21,7 @@ import {
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
+import { java } from "@codemirror/lang-java";
 import { tags as t } from "@lezer/highlight";
 import type { LangId } from "../languages";
 
@@ -78,7 +79,7 @@ const errorLineField = errorHL.field;
 const stepHL = lineHighlight("cm-step-line");
 
 function langExtension(lang: LangId): Extension {
-  return lang === "python" ? [python(), indentUnit.of("    ")] : [cpp(), indentUnit.of("    ")];
+  return [lang === "python" ? python() : lang === "java" ? java() : cpp(), indentUnit.of("    ")];
 }
 
 interface Props {

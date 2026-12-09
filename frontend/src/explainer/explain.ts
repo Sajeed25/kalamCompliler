@@ -693,6 +693,230 @@ function cRules(lang: LangId): Rule[] {
   ];
 }
 
+
+// ---------------------------------------------------------------- Java
+
+/** Where common classes live, for "add import ..." hints. */
+const JAVA_IMPORT_FOR: Record<string, string> = {
+  Scanner: "java.util.Scanner", ArrayList: "java.util.ArrayList", List: "java.util.List", Arrays: "java.util.Arrays",
+  HashMap: "java.util.HashMap", Map: "java.util.Map", HashSet: "java.util.HashSet", Set: "java.util.Set",
+  Random: "java.util.Random", Collections: "java.util.Collections", LinkedList: "java.util.LinkedList",
+  TreeMap: "java.util.TreeMap", TreeSet: "java.util.TreeSet", Stack: "java.util.Stack", Queue: "java.util.Queue",
+  ArrayDeque: "java.util.ArrayDeque", Iterator: "java.util.Iterator", BufferedReader: "java.io.BufferedReader",
+  InputStreamReader: "java.io.InputStreamReader", IOException: "java.io.IOException", LocalDate: "java.time.LocalDate",
+};
+const JAVA_KNOWN = [
+  "System", "String", "Scanner", "Math", "Integer", "Double", "Character", "Boolean", "Long", "Float", "Object",
+  "ArrayList", "Arrays", "HashMap", "Random", "StringBuilder", "out", "in", "println", "print", "printf", "main",
+  "nextInt", "nextLine", "nextDouble", "next", "nextBoolean", "hasNextInt", "length", "charAt", "equals",
+  "equalsIgnoreCase", "substring", "indexOf", "toUpperCase", "toLowerCase", "trim", "split", "contains", "parseInt",
+  "parseDouble", "valueOf", "toString", "size", "add", "get", "set", "remove", "sqrt", "pow", "max", "min", "abs",
+  "random", "round", "int", "double", "char", "boolean", "long", "float", "void", "static", "public", "class", "return",
+  "true", "false", "null", "new", "args", "sort",
+];
+
+/** Simple name of a type in a javac message: "java.lang.String" -> "String". */
+function jt(t: string | undefined): string {
+  return (t ?? "").replace(/\b(?:java\.(?:lang|util|io|time)\.)/g, "").trim();
+}
+
+function javaSymbol(msg: string): { kind: string; name: string } | null {
+  if (!/cannot find symbol/.test(msg)) return null;
+  const m = /symbol:\s*(class|variable|method)\s+([\w$]+)/.exec(msg);
+  return m ? { kind: m[1], name: m[2] } : null;
+}
+
+const JAVA_RULES: Rule[] = [
+  { id: "java_load", match: ({ err }) => err.type === "java_load" },
+  { id: "java_no_main", match: ({ err }) => err.type === "nomain" },
+  // --- compile errors: specific first
+  { id: "java_missing_semicolon", match: ({ err, msg }) => err.kind === "compile" && /^';' expected/.test(msg) },
+  { id: "java_unclosed_string", match: ({ err, msg }) => err.kind === "compile" && /unclosed string literal|unclosed text block/.test(msg) },
+  {
+    id: "java_char_quotes",
+    match: ({ err, msg }) => err.kind === "compile" && /unclosed character literal|empty character literal|illegal line end in character literal/.test(msg),
+  },
+  { id: "java_missing_brace", match: ({ err, msg }) => err.kind === "compile" && /reached end of file while parsing/.test(msg) },
+  { id: "java_extra_brace", match: ({ err, msg }) => err.kind === "compile" && /class, interface, enum, or record expected/.test(msg) },
+  {
+    id: "java_missing_import",
+    match: ({ err, msg, code }) => {
+      const s = err.kind === "compile" ? javaSymbol(msg) : null;
+      if (!s || s.kind !== "class" || !JAVA_IMPORT_FOR[s.name]) return null;
+      return new RegExp(`import\\s+${JAVA_IMPORT_FOR[s.name].replace(/\./g, "\\.")}\\s*;|import\\s+${JAVA_IMPORT_FOR[s.name].replace(/\.\w+$/, "").replace(/\./g, "\\.")}\\.\\*`).test(code)
+        ? null
+        : { name: s.name, pkg: JAVA_IMPORT_FOR[s.name] };
+    },
+  },
+  {
+    id: "java_symbol_typo",
+    match: ({ err, msg, code }) => {
+      const s = err.kind === "compile" ? javaSymbol(msg) : null;
+      if (!s) return null;
+      const ids = identifiers(codeWithoutText(code));
+      ids.delete(s.name);
+      const suggestion = closest(s.name, [...JAVA_KNOWN, ...Object.keys(JAVA_IMPORT_FOR), ...ids]);
+      return suggestion ? { name: s.name, suggestion } : null;
+    },
+  },
+  {
+    id: "java_symbol_undefined",
+    match: ({ err, msg }) => {
+      const s = err.kind === "compile" ? javaSymbol(msg) : null;
+      return s && s.kind === "variable" ? { name: s.name } : null;
+    },
+  },
+  {
+    id: "java_method_undefined",
+    match: ({ err, msg }) => {
+      const s = err.kind === "compile" ? javaSymbol(msg) : null;
+      return s && s.kind === "method" ? { name: s.name } : null;
+    },
+  },
+  {
+    id: "java_unknown_class",
+    match: ({ err, msg }) => {
+      const s = err.kind === "compile" ? javaSymbol(msg) : null;
+      return s && s.kind === "class" ? { name: s.name } : null;
+    },
+  },
+  {
+    id: "java_string_to_number",
+    match: ({ err, msg }) => {
+      const m = /incompatible types: (?:java\.lang\.)?String cannot be converted to (int|double|long|float|short|byte)\b/.exec(msg);
+      return err.kind === "compile" && m ? { type: m[1] } : null;
+    },
+  },
+  {
+    id: "java_string_to_char",
+    match: ({ err, msg }) => err.kind === "compile" && /incompatible types: (?:java\.lang\.)?String cannot be converted to char\b/.test(msg),
+  },
+  {
+    id: "java_assign_in_if",
+    match: ({ err, msg, lineText }) =>
+      err.kind === "compile" && /cannot be converted to boolean/.test(msg) && /\b(if|while)\s*\(.*[^=!<>]=[^=]/.test(lineText),
+  },
+  {
+    id: "java_lossy",
+    match: ({ err, msg }) => {
+      const m = /possible lossy conversion from (\w+) to (\w+)/.exec(msg);
+      return err.kind === "compile" && m ? { from: m[1], to: m[2] } : null;
+    },
+  },
+  {
+    id: "java_incompatible",
+    match: ({ err, msg }) => {
+      const m = /incompatible types: ([\w.$<>\[\]]+) cannot be converted to ([\w.$<>\[\]]+)/.exec(msg);
+      return err.kind === "compile" && m ? { from: jt(m[1]), to: jt(m[2]) } : null;
+    },
+  },
+  { id: "java_missing_return", match: ({ err, msg }) => err.kind === "compile" && /missing return statement/.test(msg) },
+  {
+    id: "java_uninitialized",
+    match: ({ err, msg }) => {
+      const m = /variable (\w+) might not have been initialized/.exec(msg);
+      return err.kind === "compile" && m ? { name: m[1] } : null;
+    },
+  },
+  {
+    id: "java_already_defined",
+    match: ({ err, msg }) => {
+      const m = /(?:variable|method|class) (\w+)(?:\([^)]*\))? is already defined/.exec(msg);
+      return err.kind === "compile" && m ? { name: m[1] } : null;
+    },
+  },
+  {
+    id: "java_static_context",
+    match: ({ err, msg }) => {
+      const m = /non-static (?:method|variable) (\w+)(?:\([^)]*\))? cannot be referenced from a static context/.exec(msg);
+      return err.kind === "compile" && m ? { name: m[1] } : null;
+    },
+  },
+  {
+    id: "java_bad_operand",
+    match: ({ err, msg }) => {
+      const m = /bad operand types? for (?:binary|unary) operator '([^']+)'/.exec(msg);
+      return err.kind === "compile" && m ? { op: m[1] } : null;
+    },
+  },
+  {
+    id: "java_method_args",
+    match: ({ err, msg }) => {
+      const m = /(?:method|constructor) (\w+) in (?:class|enum|record) [\w.$]+ cannot be applied to given types/.exec(msg);
+      return err.kind === "compile" && m ? { name: m[1] } : null;
+    },
+  },
+  {
+    id: "java_primitive_dot",
+    match: ({ err, msg }) => {
+      const m = /(int|char|double|long|boolean|float) cannot be dereferenced/.exec(msg);
+      return err.kind === "compile" && m ? { type: m[1] } : null;
+    },
+  },
+  { id: "java_else_without_if", match: ({ err, msg }) => err.kind === "compile" && /'else' without 'if'/.test(msg) },
+  { id: "java_unreachable", match: ({ err, msg }) => err.kind === "compile" && /unreachable statement/.test(msg) },
+  {
+    id: "java_unreported",
+    match: ({ err, msg }) => {
+      const m = /unreported exception ([\w.$]+); must be caught or declared to be thrown/.exec(msg);
+      return err.kind === "compile" && m ? { type: jt(m[1]) } : null;
+    },
+  },
+  {
+    id: "java_two_public",
+    match: ({ err, msg }) => {
+      const m = /class (\w+) is public, should be declared in a file named/.exec(msg);
+      return err.kind === "compile" && m ? { name: m[1] } : null;
+    },
+  },
+  { id: "java_return_type", match: ({ err, msg }) => err.kind === "compile" && /invalid method declaration; return type required/.test(msg) },
+  { id: "java_number_too_large", match: ({ err, msg }) => err.kind === "compile" && /integer number too large/.test(msg) },
+  { id: "java_not_statement", match: ({ err, msg }) => err.kind === "compile" && /not a statement/.test(msg) },
+  {
+    id: "java_expected",
+    match: ({ err, msg }) => {
+      const m = /^'(.{1,3})' expected/.exec(msg);
+      return err.kind === "compile" && m ? { sym: m[1] } : null;
+    },
+  },
+  { id: "java_identifier_expected", match: ({ err, msg }) => err.kind === "compile" && /<identifier> expected/.test(msg) },
+  { id: "java_illegal_start", match: ({ err, msg }) => err.kind === "compile" && /illegal start of (expression|type|statement)/.test(msg) },
+  // --- crashes while running
+  { id: "java_div_zero", match: ({ err }) => err.type === "ArithmeticException" },
+  { id: "java_string_index", match: ({ err }) => err.type === "StringIndexOutOfBoundsException" },
+  { id: "java_array_index", match: ({ err }) => err.type === "ArrayIndexOutOfBoundsException" },
+  { id: "java_list_index", match: ({ err }) => err.type === "IndexOutOfBoundsException" },
+  { id: "java_null", match: ({ err }) => err.type === "NullPointerException" },
+  {
+    id: "java_input_mismatch",
+    match: ({ err, msg }) =>
+      err.type === "InputMismatchException" ? { typed: (/For input string: "([^"]*)"/.exec(msg)?.[1] ?? /:\s*(.*)$/.exec(msg)?.[1] ?? "").trim() } : null,
+  },
+  {
+    id: "java_number_format",
+    match: ({ err, msg }) => {
+      if (err.type !== "NumberFormatException") return null;
+      const typed = /For input string: "([^"]*)"/.exec(msg)?.[1] ?? /:\s*(.*)$/.exec(msg)?.[1] ?? msg;
+      return { typed: typed.trim() };
+    },
+  },
+  { id: "java_no_more_input", match: ({ err }) => err.type === "NoSuchElementException" },
+  { id: "java_stack_overflow", match: ({ err }) => err.type === "StackOverflowError" },
+  { id: "memory", match: ({ err }) => err.type === "OutOfMemoryError" },
+  { id: "java_class_cast", match: ({ err }) => err.type === "ClassCastException" },
+  { id: "java_exit_code", match: ({ err }) => (err.type === "exit" ? { code: /(-?\d+)/.exec(err.message)?.[1] ?? "?" } : null) },
+  { id: "java_generic_compile", match: ({ err }) => err.kind === "compile" },
+  {
+    id: "java_exception",
+    match: ({ err }) => (err.kind === "runtime" && err.type ? { type: err.type, message: err.message || "—" } : null),
+  },
+];
+
+/** Blank out Java strings and comments so their words aren't suggested as names. */
+function codeWithoutText(code: string): string {
+  return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+}
+
 // ---------------------------------------------------------------- shared
 
 const SHARED_RULES: Rule[] = [
@@ -714,7 +938,7 @@ export function explainError(lang: LangId, err: ProgramError, code: string): Exp
   let column = err.column;
   let msg = err.message ?? "";
   let lineText = "";
-  if (lang !== "python" && err.kind === "compile") {
+  if ((lang === "c" || lang === "cpp") && err.kind === "compile") {
     // gcc uses curly quotes in UTF-8 locales: ‘x’ -> 'x'
     const g = parseGccError(err.raw.replace(/[‘’]/g, "'"));
     line = g.line ?? line;
@@ -724,7 +948,7 @@ export function explainError(lang: LangId, err: ProgramError, code: string): Exp
   }
   if (!lineText && line) lineText = code.split("\n")[line - 1] ?? "";
   const ctx: Ctx = { err, code, lineText, msg, raw: err.raw ?? "" };
-  const rules = [...SHARED_RULES, ...(lang === "python" ? PY_RULES : cRules(lang))];
+  const rules = [...SHARED_RULES, ...(lang === "python" ? PY_RULES : lang === "java" ? JAVA_RULES : cRules(lang))];
   for (const r of rules) {
     const res = r.match(ctx);
     if (res) {
@@ -763,7 +987,7 @@ export function explainWarnings(rawText: string): Explanation[] {
 /** Every message id the explainer can return (used by tests to check translations exist). */
 export const ALL_IDS = (() => {
   const ids = new Set<string>(["generic"]);
-  for (const r of [...SHARED_RULES, ...PY_RULES, ...cRules("c"), ...cRules("cpp")]) ids.add(r.id);
+  for (const r of [...SHARED_RULES, ...PY_RULES, ...cRules("c"), ...cRules("cpp"), ...JAVA_RULES]) ids.add(r.id);
   for (const w of ["w_scanf_ampersand", "w_assign_in_if", "w_format_type", "w_no_return", "w_uninitialized", "w_div_zero"]) ids.add(w);
   return [...ids];
 })();

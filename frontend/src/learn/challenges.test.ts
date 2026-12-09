@@ -14,6 +14,7 @@ function has(cmd: string): boolean {
 const PY = has("python3");
 const GCC = has("gcc");
 const GPP = has("g++");
+const JAVA = spawnSync("java", ["-version"]).status === 0;
 const dir = mkdtempSync(join(tmpdir(), "kalam-learn-"));
 
 function runPython(code: string, input = ""): { out: string; ok: boolean } {
@@ -27,6 +28,14 @@ function compile(lang: "c" | "cpp", code: string, name: string): string {
   writeFileSync(src, code);
   execFileSync(lang === "c" ? "gcc" : "g++", [src, "-o", exe]);
   return exe;
+}
+
+/** Java 11+ runs a single source file directly: java Main.java */
+function javaSource(code: string, name: string): string {
+  const d = mkdtempSync(join(dir, `${name}-`));
+  const src = join(d, "Main.java");
+  writeFileSync(src, code);
+  return src;
 }
 
 describe("challenges", () => {
@@ -43,12 +52,14 @@ describe("challenges", () => {
   });
 
   for (const c of CHALLENGES) {
-    const can = c.lang === "python" ? PY : c.lang === "c" ? GCC : GPP;
+    const can = c.lang === "python" ? PY : c.lang === "c" ? GCC : c.lang === "java" ? JAVA : GPP;
     it.skipIf(!can)(`solution passes every test: ${c.id}`, () => {
-      const exe = c.lang === "python" ? null : compile(c.lang, c.solution, c.id);
+      const exe = c.lang === "python" ? null : c.lang === "java" ? javaSource(c.solution, c.id) : compile(c.lang, c.solution, c.id);
       for (const t of c.tests) {
         const out = exe
-          ? spawnSync(exe, [], { input: t.input + "\n", encoding: "utf8", timeout: 10_000 }).stdout
+          ? c.lang === "java"
+            ? spawnSync("java", [exe], { input: t.input + "\n", encoding: "utf8", timeout: 20_000 }).stdout
+            : spawnSync(exe, [], { input: t.input + "\n", encoding: "utf8", timeout: 10_000 }).stdout
           : runPython('import builtins\n_i = builtins.input\nbuiltins.input = lambda p="": _i()\n' + c.solution, t.input + "\n").out;
         expect(normalizeOutput(out), `${c.id} input ${JSON.stringify(t.input)}`).toBe(normalizeOutput(t.expected));
       }

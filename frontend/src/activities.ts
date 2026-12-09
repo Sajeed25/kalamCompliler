@@ -129,6 +129,20 @@ export const ACTIVITIES: Activity[] = [
       ur: "نیا نشان شامل کریں: کسی نمبر کو خود سے ضرب دینے کے لیے ^۔",
     },
   },
+  {
+    id: "java-robot",
+    emoji: "☕",
+    lang: "java",
+    exampleId: "robot_class",
+    level: 3,
+    title: { en: "Build a robot in Java", te: "Java లో రోబో తయారు చేయండి", hi: "Java में रोबोट बनाओ", ur: "Java میں روبوٹ بنائیں" },
+    challenge: {
+      en: "Make a second robot and add a method that charges its battery back to 100.",
+      te: "రెండో రోబో తయారు చేసి, దాని బ్యాటరీని మళ్లీ 100 కి ఛార్జ్ చేసే మెథడ్ జోడించండి.",
+      hi: "दूसरा रोबोट बनाओ और एक मेथड जोड़ो जो उसकी बैटरी फिर से 100 कर दे।",
+      ur: "دوسرا روبوٹ بنائیں اور ایک میتھڈ شامل کریں جو اس کی بیٹری دوبارہ 100 کر دے۔",
+    },
+  },
 ];
 
 export function findActivity(id: string | null | undefined): Activity | undefined {

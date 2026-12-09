@@ -618,6 +618,119 @@ export const CHALLENGES: Challenge[] = [
     solution:
       '#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    int t = a;\n    a = b;\n    b = t;\n    cout << a << " " << b << endl;\n    return 0;\n}\n',
   },
+  // ------------------------------------------------------------ Java
+  {
+    id: "java-greet",
+    lang: "java",
+    level: 1,
+    emoji: "☕",
+    title: { en: "Say hello in Java", te: "Java లో హలో చెప్పండి", hi: "Java में नमस्ते कहो", ur: "Java میں ہیلو کہیں" },
+    task: {
+      en: "Read a name with Scanner and print Hello, NAME! (for Asha: Hello, Asha!)",
+      te: "Scanner తో ఒక పేరు చదివి Hello, NAME! ముద్రించండి (Asha కి: Hello, Asha!)",
+      hi: "Scanner से एक नाम पढ़ो और Hello, NAME! छापो (Asha के लिए: Hello, Asha!)",
+      ur: "Scanner سے ایک نام پڑھیں اور Hello, NAME! چھاپیں (Asha کے لیے: Hello, Asha!)",
+    },
+    hint: {
+      en: 'String name = sc.nextLine();  then  System.out.println("Hello, " + name + "!");',
+      te: 'String name = sc.nextLine();  తర్వాత  System.out.println("Hello, " + name + "!");',
+      hi: 'String name = sc.nextLine();  फिर  System.out.println("Hello, " + name + "!");',
+      ur: 'String name = sc.nextLine();  پھر  System.out.println("Hello, " + name + "!");',
+    },
+    starter: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        \n    }\n}\n",
+    tests: [
+      { input: "Asha", expected: "Hello, Asha!" },
+      { input: "Ravi", expected: "Hello, Ravi!" },
+      { input: "Kalam", expected: "Hello, Kalam!" },
+      { input: "Sai Teja", expected: "Hello, Sai Teja!" },
+    ],
+    solution:
+      'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String name = sc.nextLine();\n        System.out.println("Hello, " + name + "!");\n    }\n}\n',
+  },
+  {
+    id: "java-even-sum",
+    lang: "java",
+    level: 2,
+    emoji: "➕",
+    title: { en: "Add the even numbers", te: "సరి సంఖ్యలను కూడండి", hi: "सम संख्याएँ जोड़ो", ur: "جفت اعداد جمع کریں" },
+    task: {
+      en: "Read n and print the sum of all even numbers from 1 to n (for 10: 2+4+6+8+10 = 30).",
+      te: "n చదివి 1 నుండి n వరకు ఉన్న సరి సంఖ్యల మొత్తం ముద్రించండి (10 కి: 2+4+6+8+10 = 30).",
+      hi: "n पढ़ो और 1 से n तक की सभी सम संख्याओं का योग छापो (10 के लिए: 2+4+6+8+10 = 30)।",
+      ur: "n پڑھیں اور 1 سے n تک تمام جفت اعداد کا جمع چھاپیں (10 کے لیے: 2+4+6+8+10 = 30)۔",
+    },
+    hint: {
+      en: "Use a for loop and if (i % 2 == 0) sum += i;",
+      te: "for లూప్, if (i % 2 == 0) sum += i; వాడండి.",
+      hi: "for लूप और if (i % 2 == 0) sum += i; इस्तेमाल करो।",
+      ur: "for لوپ اور if (i % 2 == 0) sum += i; استعمال کریں۔",
+    },
+    starter: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int sum = 0;\n        \n        System.out.println(sum);\n    }\n}\n",
+    tests: [
+      { input: "10", expected: "30" },
+      { input: "5", expected: "6" },
+      { input: "1", expected: "0" },
+      { input: "100", expected: "2550" },
+    ],
+    solution:
+      "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int sum = 0;\n        for (int i = 1; i <= n; i++) {\n            if (i % 2 == 0) sum += i;\n        }\n        System.out.println(sum);\n    }\n}\n",
+  },
+  {
+    id: "java-reverse",
+    lang: "java",
+    level: 2,
+    emoji: "🔄",
+    title: { en: "Reverse a number", te: "సంఖ్యను తిప్పండి", hi: "संख्या उलटो", ur: "عدد الٹا کریں" },
+    task: {
+      en: "Read a positive number and print it backwards (1234 → 4321).",
+      te: "ఒక ధన సంఖ్య చదివి దాన్ని తిప్పి ముద్రించండి (1234 → 4321).",
+      hi: "एक धनात्मक संख्या पढ़ो और उसे उल्टा छापो (1234 → 4321)।",
+      ur: "ایک مثبت عدد پڑھیں اور اسے الٹا چھاپیں (1234 → 4321)۔",
+    },
+    hint: {
+      en: "Take the last digit with n % 10, add it to rev * 10, then n = n / 10.",
+      te: "n % 10 తో చివరి అంకె తీసి rev * 10 కి కలపండి, తర్వాత n = n / 10.",
+      hi: "n % 10 से आख़िरी अंक लो, उसे rev * 10 में जोड़ो, फिर n = n / 10।",
+      ur: "n % 10 سے آخری ہندسہ لیں، اسے rev * 10 میں جوڑیں، پھر n = n / 10۔",
+    },
+    starter: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int rev = 0;\n        \n        System.out.println(rev);\n    }\n}\n",
+    tests: [
+      { input: "1234", expected: "4321" },
+      { input: "7", expected: "7" },
+      { input: "120", expected: "21" },
+      { input: "90817", expected: "71809" },
+    ],
+    solution:
+      "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int rev = 0;\n        while (n > 0) {\n            rev = rev * 10 + n % 10;\n            n = n / 10;\n        }\n        System.out.println(rev);\n    }\n}\n",
+  },
+  {
+    id: "java-vowels",
+    lang: "java",
+    level: 3,
+    emoji: "🔤",
+    title: { en: "Count the vowels", te: "అచ్చులను లెక్కించండి", hi: "स्वर गिनो", ur: "حروفِ علت گنیں" },
+    task: {
+      en: "Read a line of text and print how many vowels (a e i o u, small or capital) it has.",
+      te: "ఒక వాక్యం చదివి దానిలో ఎన్ని అచ్చులు (a e i o u, చిన్నవి లేదా పెద్దవి) ఉన్నాయో ముద్రించండి.",
+      hi: "एक पंक्ति पढ़ो और छापो उसमें कितने स्वर (a e i o u, छोटे या बड़े) हैं।",
+      ur: "ایک سطر پڑھیں اور چھاپیں اس میں کتنے حروفِ علت (a e i o u، چھوٹے یا بڑے) ہیں۔",
+    },
+    hint: {
+      en: 'Loop over line.toLowerCase() with charAt(i) and check "aeiou".indexOf(ch) >= 0.',
+      te: 'line.toLowerCase() పై charAt(i) తో లూప్ చేసి "aeiou".indexOf(ch) >= 0 చూడండి.',
+      hi: 'line.toLowerCase() पर charAt(i) से लूप करो और "aeiou".indexOf(ch) >= 0 जाँचो।',
+      ur: 'line.toLowerCase() پر charAt(i) سے لوپ کریں اور "aeiou".indexOf(ch) >= 0 جانچیں۔',
+    },
+    starter: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String line = sc.nextLine();\n        int count = 0;\n        \n        System.out.println(count);\n    }\n}\n",
+    tests: [
+      { input: "Hello World", expected: "3" },
+      { input: "Robokalam", expected: "4" },
+      { input: "rhythm", expected: "0" },
+      { input: "AEIOU aeiou", expected: "10" },
+    ],
+    solution:
+      'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String line = sc.nextLine().toLowerCase();\n        int count = 0;\n        for (int i = 0; i < line.length(); i++) {\n            if ("aeiou".indexOf(line.charAt(i)) >= 0) count++;\n        }\n        System.out.println(count);\n    }\n}\n',
+  },
 ];
 
 export function findChallenge(id: string | null | undefined): Challenge | null {

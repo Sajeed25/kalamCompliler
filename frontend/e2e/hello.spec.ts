@@ -6,8 +6,10 @@ for (const [lang, text] of [
   ["python", "Hello, World!"],
   ["c", "Hello, World!"],
   ["cpp", "Hello, World!"],
+  ["java", "Hello, World!"],
 ] as const) {
   test(`Hello World runs in ${lang} @tablet`, async ({ page }) => {
+    test.setTimeout(180_000); // Java downloads its compiler on the first run
     await page.goto("/");
     await page.getByTestId(`lang-card-${lang}`).click();
     await run(page);

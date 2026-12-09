@@ -4,6 +4,7 @@ import type { Runner } from "./types";
 import { PythonRunner } from "./pythonRunner";
 import { ServerRunner } from "./serverRunner";
 import { BrowserCRunner } from "./browserCRunner";
+import { JavaRunner } from "./javaRunner";
 import { getRuntimeConfig } from "../lib/runtimeConfig";
 import { loadServerConfig } from "../lib/serverConfig";
 import type { RunEvent, RunResult } from "./types";
@@ -61,7 +62,8 @@ const cache = new Map<LangId, Runner>();
 export function getRunner(lang: LangId): Runner {
   let r = cache.get(lang);
   if (!r) {
-    r = LANGUAGES[lang].engine === "pyodide" ? new PythonRunner() : new AutoCRunner(lang as "c" | "cpp");
+    const engine = LANGUAGES[lang].engine;
+    r = engine === "pyodide" ? new PythonRunner() : engine === "java" ? new JavaRunner() : new AutoCRunner(lang as "c" | "cpp");
     cache.set(lang, r);
   }
   return r;

@@ -9,6 +9,7 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @codemirror/autocomplete | 6.20.4 | MIT |
 | @codemirror/commands | 6.11.1 | MIT |
 | @codemirror/lang-cpp | 6.0.3 | MIT |
+| @codemirror/lang-java | 6.0.2 | MIT |
 | @codemirror/lang-python | 6.2.1 | MIT |
 | @codemirror/language | 6.13.1 | MIT |
 | @codemirror/state | 6.7.6 | MIT |
@@ -23,6 +24,7 @@ Every dependency allows commercial use. Regenerate with `backend/.venv/bin/pytho
 | @fontsource/noto-sans-telugu | 5.3.0 | OFL-1.1 |
 | @fontsource/opendyslexic | 5.3.0 | OFL-1.1 |
 | @lezer/highlight | 1.2.5 | MIT |
+| @live-codes/java-wasm | 0.1.0 | Apache-2.0 |
 | @yowasp/clang | 22.0.0-git20695-13 | ISC |
 | blockly | 13.4.0 | Apache-2.0 |
 | i18next | 27.2.4 | MIT |
@@ -87,6 +89,11 @@ OpenDyslexic are all under the SIL Open Font Licence 1.1 (see the `@fontsource/*
 * **@yowasp/clang (ISC)** packages LLVM/Clang/LLD, which are under **Apache-2.0 WITH LLVM-exception**,
   and wasi-libc / libc++ (Apache-2.0 WITH LLVM-exception, MIT, CC0 parts). All allow commercial use.
   Programs compiled with it are not covered by these licences (the LLVM exception).
+* **@live-codes/java-wasm (Apache-2.0)** bundles TeaVM (Apache-2.0) and OpenJDK's `javac` and
+  class library (**GPL-2.0 WITH Classpath-exception-2.0**), compiled to WebAssembly. We ship these
+  files unmodified, with their notices, under `/java/` (`LICENSE`, `THIRD-PARTY-NOTICES.md`); their
+  source is public (OpenJDK and the java-wasm repository). The Classpath Exception means students'
+  compiled programs, and Kalam's own code, are not covered by the GPL. Commercial use is fine.
 * **Pyodide (MPL-2.0)** is file-level copyleft: commercial use is fine. If you modify Pyodide's
   own files you must publish those modified files. We ship it unmodified.
 * The **turtle** module in `frontend/src/runners/python/turtle.py` is our own implementation
