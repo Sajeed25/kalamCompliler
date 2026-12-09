@@ -23,6 +23,8 @@ import { recordRun, BADGES, type BadgeId } from "../lib/progress";
 import { useSettings } from "../lib/settings";
 import { navigate, routeQuery } from "../lib/router";
 import { findActivity, type Activity } from "../activities";
+import ProjectsDialog from "./ProjectsDialog";
+import { createProject, currentProject, projectKey, projectName, setCurrentProject } from "../lib/projects";
 
 interface Workspace {
   code: string;
@@ -57,7 +59,19 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
   const { t, i18n } = useTranslation();
   const settings = useSettings();
   const info = LANGUAGES[lang];
-  const key = storageKey ?? workspaceKey(lang);
+  // Named program open from "My programs" (null = the unnamed program). Opening an activity or
+  // a link with code goes back to the unnamed program so a saved one is never overwritten.
+  const [projectId, setProjectId] = useState<string | null>(() => {
+    if (storageKey) return null;
+    const q = routeQuery();
+    if (q.has("activity") || q.has("code")) {
+      setCurrentProject(lang, null);
+      return null;
+    }
+    return currentProject(lang);
+  });
+  const key = storageKey ?? (projectId ? projectKey(projectId) : workspaceKey(lang));
+  const openProjectName = projectName(lang, projectId);
 
   const initial = useMemo<Workspace>(() => {
     const saved = getJSON<Workspace | null>(key, null);
@@ -79,10 +93,10 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
   const [timeMs, setTimeMs] = useState<number | undefined>();
   const [showTurtle, setShowTurtle] = useState(false);
   const [longRunning, setLongRunning] = useState(false);
-  const [dialog, setDialog] = useState<null | "examples" | "save" | "reset" | "replace">(null);
+  const [dialog, setDialog] = useState<null | "examples" | "save" | "reset" | "replace" | "projects">(null);
   const [pendingExample, setPendingExample] = useState<Example | null>(null);
   const [fileName, setFileName] = useState("my_program");
-  const [savedFlash, setSavedFlash] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
   const [newBadges, setNewBadges] = useState<BadgeId[]>([]);
   const [mobileTab, setMobileTab] = useState<"code" | "output">("code");
   const [download, setDownload] = useState<{ loaded: number; total: number } | null>(null);
@@ -159,6 +173,20 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     const id = window.setTimeout(() => saveWorkspace(key, { code, exampleId }), 400);
     return () => window.clearTimeout(id);
   }, [code, exampleId, key]);
+
+  const showFlash = (text: string) => {
+    setFlash(text);
+    window.setTimeout(() => setFlash(null), 2500);
+  };
+
+  /** Saves what is in the editor now, then opens another program (null = the unnamed one). */
+  const switchProject = (id: string | null) => {
+    saveWorkspace(key, { code, exampleId });
+    setCurrentProject(lang, id);
+    setProjectId(id);
+    setActivity(null);
+    setDialog(null);
+  };
 
   const append = useCallback((k: Segment["k"], text: string) => {
     if (!text) return;
@@ -387,6 +415,11 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           <span aria-hidden="true">📚</span> {t("toolbar.examples")}
         </button>
       )}
+      {!storageKey && (
+        <button className="btn" onClick={() => setDialog("projects")} data-testid="projects-button">
+          <span aria-hidden="true">📁</span> {t("toolbar.projects")}
+        </button>
+      )}
       <button className="btn" onClick={() => setDialog("save")}>
         <span aria-hidden="true">💾</span> {t("toolbar.save")}
       </button>
@@ -410,6 +443,11 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         </button>
       )}
       {!blockPaste && <ShareButton lang={lang} code={code} />}
+      {!blockPaste && (
+        <a className="btn" href={`#/cheatsheet/${lang}`} data-testid="cheatsheet-button">
+          <span aria-hidden="true">🧾</span> {t("toolbar.cheatsheet")}
+        </a>
+      )}
     </div>
   );
 
@@ -420,7 +458,12 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           <span aria-hidden="true">{info.emoji}</span>
           <span dir="ltr">{info.name}</span>
         </span>
-        {example && !storageKey && (
+        {openProjectName && (
+          <span className="truncate font-bold" data-testid="project-title">
+            📁 {openProjectName}
+          </span>
+        )}
+        {example && !storageKey && !openProjectName && (
           <span className="muted hidden truncate md:inline" data-testid="example-title">
             📄 {localized(example.title, i18n.language)}
           </span>
@@ -556,6 +599,27 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         </div>
       </main>
 
+      {dialog === "projects" && (
+        <ProjectsDialog
+          lang={lang}
+          current={projectId}
+          onOpen={switchProject}
+          onKeep={(name) => {
+            const p = createProject(lang, name, code, exampleId);
+            if (p) {
+              switchProject(p.id);
+              showFlash(t("projects.kept", { name: p.name }));
+            }
+          }}
+          onNew={(name) => {
+            const ex = EXAMPLES[lang][0];
+            const p = createProject(lang, name, ex.code, ex.id);
+            if (p) switchProject(p.id);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
       {dialog === "examples" && <ExamplesDialog lang={lang} currentId={exampleId} onPick={pickExample} onClose={() => setDialog(null)} />}
 
       {dialog === "replace" && pendingExample && (
@@ -644,8 +708,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
             onSubmit={(e) => {
               e.preventDefault();
               downloadText(`${cleanFileName(fileName)}.${info.ext}`, code);
-              setSavedFlash(true);
-              setTimeout(() => setSavedFlash(false), 2500);
+              showFlash(t("files.saved"));
               setDialog(null);
             }}
           >
@@ -668,9 +731,9 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
           </form>
         </Modal>
       )}
-      {savedFlash && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-3 font-bold shadow-lg" style={{ background: "var(--success-bg)" }} role="status">
-          ✅ {t("files.saved")}
+      {flash && (
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-3 font-bold shadow-lg" style={{ background: "var(--success-bg)" }} role="status" data-testid="flash">
+          ✅ {flash}
         </div>
       )}
     </div>
