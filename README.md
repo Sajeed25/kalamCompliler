@@ -9,7 +9,7 @@ Made in-house by **Robokalam** (Hanamkonda, Telangana) for school coding labs an
 * **Errors explained like a teacher would**: *"Oops! The computer doesn't know the word 'pritn'. Did you mean 'print'? 🔍"*, with the line highlighted. The full compiler error is one click away.
 * **Robokalam look**: brand colours (navy, sky blue, light green, orange), the Robokalam logo and wordmark-style headings, light and dark themes.
 * **Activities**: ready-made projects (turtle art, games, patterns, robots, calculators), each with a small challenge.
-* **English, Telugu, Hindi and Urdu** interface (Urdu right-to-left, with code kept left-to-right). 77 graded examples across 3 levels, including **21 CBSE Computer Science (083) Python programs** for Classes 11–12, grouped by chapter. Stars and badges, no leaderboards.
+* **English, Telugu, Hindi, Urdu, Kannada, Tamil and Marathi** interface (Urdu right-to-left, with code kept left-to-right). 77 graded examples across 3 levels, including **21 CBSE Computer Science (083) Python programs** for Classes 11–12, grouped by chapter. Stars and badges, no leaderboards.
 * **Learn and play** (no server needed): 21 self-checking **challenges** with secret tests, **"What will it print?"** quizzes by CBSE chapter, a **robot maze** (8 levels of Python), **block coding** (Blockly → Python, with turtle blocks), **"Watch it run"** (step through Python line by line and see variables), and printable **certificates**.
 * **Share by link or QR code** — the program is packed into the link itself, so sharing works even without a server.
 * **Read errors aloud** 🔊, a **welcome tour**, and **"Prepare this computer for offline"** (downloads Python and the C/C++ compiler once, for labs with poor internet).
@@ -71,7 +71,7 @@ runs per student, queue size…) and run `docker compose restart backend`.
 | Task | Where |
 |---|---|
 | Add a new example | [docs/EXTENDING.md#add-an-example](docs/EXTENDING.md#add-an-example) |
-| Add a new UI language (e.g. Kannada) | [docs/EXTENDING.md#add-a-ui-language](docs/EXTENDING.md#add-a-ui-language) |
+| Add a new UI language (e.g. Bengali) | [docs/EXTENDING.md#add-a-ui-language](docs/EXTENDING.md#add-a-ui-language) |
 | Add a new programming language (e.g. Java) | [docs/EXTENDING.md#add-a-programming-language](docs/EXTENDING.md#add-a-programming-language) |
 | Add a kid-friendly error rule | [docs/EXTENDING.md#add-an-error-explanation](docs/EXTENDING.md#add-an-error-explanation) |
 | Add a home-page activity | [docs/EXTENDING.md#add-an-activity](docs/EXTENDING.md#add-an-activity) |

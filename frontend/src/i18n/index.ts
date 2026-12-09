@@ -16,6 +16,9 @@ export const UI_LANGUAGES = [
   { code: "te", label: "తెలుగు" },
   { code: "hi", label: "हिन्दी" },
   { code: "ur", label: "اردو" },
+  { code: "kn", label: "ಕನ್ನಡ" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "mr", label: "मराठी" },
 ] as const;
 
 /** Languages written right-to-left: the page mirrors, code stays left-to-right. */
@@ -25,6 +28,9 @@ const LOADERS: Record<string, () => Promise<{ default: object }>> = {
   te: () => import("./locales/te.json"),
   hi: () => import("./locales/hi.json"),
   ur: () => import("./locales/ur.json"),
+  kn: () => import("./locales/kn.json"),
+  ta: () => import("./locales/ta.json"),
+  mr: () => import("./locales/mr.json"),
 };
 
 void i18n.use(initReactI18next).init({

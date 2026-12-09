@@ -54,15 +54,15 @@ existing example and adds a challenge:
 
 ## Add a UI language
 
-Example: Kannada (`kn`).
+Example: Bengali (`bn`).
 
-1. Copy `frontend/src/i18n/locales/en.json` to `kn.json` and translate the **values** only.
+1. Copy `frontend/src/i18n/locales/en.json` to `bn.json` and translate the **values** only.
    Keep keys, `{{placeholders}}` and emoji. Code words (`print`, `int`, `#include`) stay in English.
-2. In `frontend/src/i18n/index.ts`, add `kn: () => import("./locales/kn.json")` to `LOADERS`
-   and `{ code: "kn", label: "ಕನ್ನಡ" }` to `UI_LANGUAGES`.
-3. In `frontend/src/lib/settings.ts`, add `"kn"` to the `uiLang` type and to `detectLang()`.
-4. Add a font if the script needs one: `npm i @fontsource/noto-sans-kannada`, import its
-   `400.css`/`700.css` in `src/index.css`, and add an `html[lang="kn"] { --ui-font: ... }` rule.
+2. In `frontend/src/i18n/index.ts`, add `bn: () => import("./locales/bn.json")` to `LOADERS`
+   and `{ code: "bn", label: "বাংলা" }` to `UI_LANGUAGES`.
+3. In `frontend/src/lib/settings.ts`, add `"bn"` to the `uiLang` type and to `detectLang()`.
+4. Add a font if the script needs one: `npm i @fontsource/noto-sans-bengali`, import its
+   `400.css`/`700.css` in `src/index.css`, and add an `html[lang="bn"] { --ui-font: ... }` rule.
 5. Add the locale to the `translations` tests in `src/explainer/explain.test.ts` and the example/activity
    language checks in `src/brand.test.ts`. They check that every key and placeholder exists. Run `npx vitest run`.
 6. **Right-to-left languages** (like Urdu, Arabic): add the code to `RTL_LANGUAGES` in `i18n/index.ts`
@@ -70,7 +70,7 @@ Example: Kannada (`kn`).
    `text-start`) instead of left/right. Code areas already carry `dir="ltr"`. In translations, put an
    invisible left-to-right mark (U+200E) after code words such as `C++` or `input()` so they don't flip.
 
-Example titles can get a `kn` field (`Localized` type in `examples/types.ts`).
+Example titles can get a `bn` field (`Localized` type in `examples/types.ts`).
 
 ## Add an error explanation
 

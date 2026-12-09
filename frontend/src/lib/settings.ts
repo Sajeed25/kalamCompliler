@@ -5,7 +5,7 @@ export interface Settings {
   fontSize: number;
   theme: "light" | "dark";
   dyslexicFont: boolean;
-  uiLang: "en" | "te" | "hi" | "ur";
+  uiLang: "en" | "te" | "hi" | "ur" | "kn" | "ta" | "mr";
   /** Draw turtle pictures instantly instead of animating (for slow computers). */
   fastTurtle: boolean;
 }
@@ -21,7 +21,7 @@ const defaults: Settings = {
 
 function detectLang(): Settings["uiLang"] {
   const l = (navigator.language || "en").slice(0, 2);
-  return l === "te" || l === "hi" || l === "ur" ? l : "en";
+  return (["te", "hi", "ur", "kn", "ta", "mr"] as const).find((c) => c === l) ?? "en";
 }
 
 let settings: Settings = { ...defaults, ...getJSON<Partial<Settings>>(KEY, {}) };

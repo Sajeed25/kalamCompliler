@@ -71,6 +71,24 @@ test("UI switches to Telugu", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ఈరోజు ఏం కోడ్ చేద్దాం?");
 });
 
+for (const [code, heading, done] of [
+  ["kn", "ಇಂದು ನೀವು ಏನು ಕೋಡ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?", "ಮುಗಿಯಿತು"],
+  ["ta", "இன்று என்ன கோடு எழுதப் போகிறாய்?", "முடிந்தது"],
+  ["mr", "आज तुला काय कोड करायचे आहे?", "पूर्ण झाले"],
+] as const) {
+  test(`UI switches to ${code}, font loads and a program runs`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Settings/ }).click();
+    await page.locator("#ui-lang").selectOption(code);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe(code);
+    await page.keyboard.press("Escape");
+    await page.getByTestId("lang-card-python").click();
+    await run(page);
+    if (done) await expectStatus(page, new RegExp(done));
+  });
+}
+
 test("an activity opens its example with the challenge, and runs @tablet", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("activity-turtle-star").click();
