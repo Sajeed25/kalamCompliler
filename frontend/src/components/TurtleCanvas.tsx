@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { TurtleOp } from "../runners/turtleTypes";
+import { playNote, playSfx } from "../lib/stageSound";
 import { CHARACTER_SCALE, CHARACTER_TOP, drawBackdrop, drawBubble, drawCharacter, isCharacter, turnsWithHeading } from "../lib/characters";
 
 /** World coordinates go from -WORLD/2 to +WORLD/2 on both axes, (0,0) in the middle, y up. */
@@ -24,7 +25,21 @@ interface Sprite {
   size: number;
   say: string;
   sayKind: "say" | "think";
+  colourFx: number;
+  ghost: number;
 }
+
+interface Confetti {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  spin: number;
+  c: string;
+  life: number;
+}
+const CONFETTI_COLOURS = ["#4C97FF", "#FFBF00", "#FF6680", "#59C059", "#9966FF", "#FF8C1A", "#0FBD8C"];
 
 type MoveOp = Extract<TurtleOp, { o: "move" }> & { from?: [number, number] };
 
@@ -51,6 +66,7 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
     sprites: new Map<number, Sprite>(),
     bg: "white",
     raf: 0,
+    confetti: [] as Confetti[],
     // Each turtle's own strokes so turtle.clear() only clears its drawings.
     strokes: new Map<number, ((ctx: CanvasRenderingContext2D) => void)[]>(),
   });
@@ -59,7 +75,7 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
     const s = state.current.sprites;
     let sp = s.get(id);
     if (!sp) {
-      sp = { x: 0, y: 0, h: 0, visible: true, speed: 3, pc: "black", fc: "black", shape: "classic", size: 100, say: "", sayKind: "say" };
+      sp = { x: 0, y: 0, h: 0, visible: true, speed: 3, pc: "black", fc: "black", shape: "classic", size: 100, say: "", sayKind: "say", colourFx: 0, ghost: 0 };
       s.set(id, sp);
     }
     return sp;
@@ -112,6 +128,15 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.restore();
     for (const sp of state.current.sprites.values()) if (sp.visible) drawShape(ctx, sp);
+    for (const p of state.current.confetti) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin);
+      ctx.globalAlpha = Math.min(1, p.life / 30);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    }
     for (const sp of state.current.sprites.values()) {
       if (!sp.visible || !sp.say) continue;
       const top = isCharacter(sp.shape) ? (CHARACTER_TOP * sp.size) / 100 : 12;
@@ -127,6 +152,8 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
     ctx.translate(sp.x, sp.y);
     if (isCharacter(sp.shape)) {
       ctx.scale((sp.size / 100) * CHARACTER_SCALE, (sp.size / 100) * CHARACTER_SCALE);
+      if (sp.ghost) ctx.globalAlpha = Math.max(0, 1 - sp.ghost / 100);
+      if (sp.colourFx) ctx.filter = `hue-rotate(${(sp.colourFx * 1.8) % 360}deg)`;
       if (turnsWithHeading(sp.shape)) ctx.rotate((sp.h * Math.PI) / 180);
       else if (Math.cos((sp.h * Math.PI) / 180) < -0.01) ctx.scale(-1, 1); // face left
       drawCharacter(ctx, sp.shape);
@@ -230,6 +257,30 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
       case "size":
         sprite(op.t).size = op.v;
         break;
+      case "fx":
+        Object.assign(sprite(op.t), { colourFx: op.c, ghost: op.g });
+        break;
+      case "note":
+        playNote(op.n, op.d);
+        break;
+      case "sfx":
+        playSfx(op.x);
+        break;
+      case "party":
+        for (let i = 0; i < 120; i++) {
+          const a = Math.random() * Math.PI - Math.PI;
+          st.confetti.push({
+            x: (Math.random() - 0.5) * 120,
+            y: -WORLD / 2 + 10,
+            vx: Math.cos(a) * 3 + (Math.random() - 0.5) * 4,
+            vy: 9 + Math.random() * 8,
+            r: 4 + Math.random() * 4,
+            spin: Math.random() * 6,
+            c: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+            life: 120 + Math.random() * 60,
+          });
+        }
+        break;
       case "scene": {
         const c = bgRef.current;
         const ctx = c?.getContext("2d");
@@ -290,8 +341,19 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
         applyOp(op);
       }
     }
+    if (st.confetti.length) {
+      for (const p of st.confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy -= 0.3;
+        p.vx *= 0.99;
+        p.spin += 0.2;
+        p.life -= 1;
+      }
+      st.confetti = st.confetti.filter((p) => p.life > 0 && p.y > -WORLD / 2 - 20);
+    }
     drawSprites();
-    if (st.queue.length) st.raf = requestAnimationFrame(tick);
+    if (st.queue.length || st.confetti.length) st.raf = requestAnimationFrame(tick);
   };
 
   const schedule = () => {
@@ -309,6 +371,7 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
       st.raf = 0;
       st.queue = [];
       st.progress = 0;
+      st.confetti = [];
       st.sprites.clear();
       st.strokes.clear();
       st.bg = "white";
@@ -326,8 +389,9 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas
       st.progress = 0;
       const q = st.queue;
       st.queue = [];
-      for (const op of q) applyOp(op);
+      for (const op of q) if (op.o !== "note" && op.o !== "sfx") applyOp(op); // don't play every sound at once
       drawSprites();
+      if (st.confetti.length) schedule();
     },
   }));
 

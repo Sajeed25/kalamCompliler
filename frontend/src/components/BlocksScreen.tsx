@@ -17,6 +17,9 @@ import { LangIcon } from "./Icon";
 import { RTL_LANGUAGES } from "../i18n";
 import { setupScratchLook, defineStartBlock, workspaceToPython, FLAG_SVG, type Family } from "../lib/blocklyScratch";
 import Icon from "./Icon";
+import { BACKDROPS, CHARACTER_SHAPES } from "../lib/characters";
+import { SOUND_NAMES } from "../lib/stageSound";
+import { BLOCK_PROJECTS, chain, N, T } from "../lib/blockProjects";
 
 const KEY = "kalam:blocks";
 const BLOCKLY_MSG: Record<string, () => Promise<{ [k: string]: unknown }>> = {
@@ -29,8 +32,8 @@ const BLOCKLY_MSG: Record<string, () => Promise<{ [k: string]: unknown }>> = {
 
 const COLOURS = ["red", "orange", "gold", "green", "skyblue", "blue", "purple", "pink", "black", "brown"];
 
-const COSTUMES = ["robo", "robo-wave", "rocket", "rocket-fly", "ball"];
-const BACKDROP_NAMES = ["plain", "grid", "sky", "space", "grass"];
+const COSTUMES = CHARACTER_SHAPES as readonly string[];
+const BACKDROP_NAMES = BACKDROPS as readonly string[];
 
 type L = (k: string) => string;
 const S = (name: string, check?: string) => ({ type: "input_value", name, ...(check ? { check } : {}) });
@@ -64,6 +67,7 @@ function blockJson(label: L) {
     ),
     stmt("kalam_change_xy", label("changeBy"), [drop("AXIS", [["x", "x"], ["y", "y"]]), S("N", "Number")], "motion_blocks"),
     stmt("kalam_bounce", label("bounce"), [], "motion_blocks"),
+    stmt("kalam_random_pos", label("randomPos"), [], "motion_blocks"),
     stmt("kalam_circle", `${label("circle")} %1`, [S("N", "Number")], "motion_blocks"),
     {
       type: "kalam_position",
@@ -83,6 +87,14 @@ function blockJson(label: L) {
     stmt("kalam_set_size", label("setSize"), [S("N", "Number")], "text_blocks"),
     stmt("kalam_show", label("show"), [], "text_blocks"),
     stmt("kalam_hide", label("hide"), [], "text_blocks"),
+    stmt("kalam_set_effect", label("setEffect"), [drop("E", [[label("fxColour"), "colour"], [label("fxGhost"), "ghost"]]), S("N", "Number")], "text_blocks"),
+    stmt("kalam_change_effect", label("changeEffect"), [drop("E", [[label("fxColour"), "colour"], [label("fxGhost"), "ghost"]]), S("N", "Number")], "text_blocks"),
+    stmt("kalam_clear_effects", label("clearEffects"), [], "text_blocks"),
+    stmt("kalam_celebrate", label("celebrate"), [], "text_blocks"),
+    // Sound
+    stmt("kalam_play_sound", label("playSound"), [drop("S", SOUND_NAMES.map((n) => [label(`sounds.${n}`), n] as [string, string]))], "sound_blocks"),
+    stmt("kalam_start_sound", label("startSound"), [drop("S", SOUND_NAMES.map((n) => [label(`sounds.${n}`), n] as [string, string]))], "sound_blocks"),
+    stmt("kalam_play_note", label("playNote"), [S("N", "Number"), S("B", "Number")], "sound_blocks"),
     stmt("kalam_backdrop", label("backdrop"), [drop("B", BACKDROP_NAMES.map((b) => [label(`backdrops.${b}`), b] as [string, string]))], "text_blocks"),
     // Control
     stmt("kalam_wait", label("wait"), [S("S", "Number")], "control_blocks"),
@@ -97,6 +109,7 @@ function blockJson(label: L) {
     stmt("kalam_pen", `${label("pen")} %1`, [drop("P", [[label("penDown"), "pendown"], [label("penUp"), "penup"]])], "pen_blocks"),
     stmt("kalam_colour", `${label("colour")} %1`, [drop("C", COLOURS.map((c) => [c, c] as [string, string]))], "pen_blocks"),
     stmt("kalam_pen_size", label("penSize"), [S("N", "Number")], "pen_blocks"),
+    stmt("kalam_rainbow", label("rainbow"), [], "pen_blocks"),
     stmt("kalam_stamp", label("stamp"), [], "pen_blocks"),
     stmt("kalam_erase", label("eraseAll"), [], "pen_blocks"),
   ];
@@ -134,6 +147,15 @@ function defineTurtleBlocks(label: L) {
     return `t.set${a}(t.${a}cor() + ${v(b, g, "N")})`;
   });
   f["kalam_bounce"] = robo(() => "t.bounce()");
+  f["kalam_random_pos"] = robo(() => "t.random_position()");
+  f["kalam_set_effect"] = robo((b, g) => `t.set_effect(${JSON.stringify(b.getFieldValue("E"))}, ${v(b, g, "N")})`);
+  f["kalam_change_effect"] = robo((b, g) => `t.change_effect(${JSON.stringify(b.getFieldValue("E"))}, ${v(b, g, "N")})`);
+  f["kalam_clear_effects"] = robo(() => "t.clear_effects()");
+  f["kalam_celebrate"] = robo(() => "turtle.celebrate()");
+  f["kalam_play_sound"] = robo((b) => `t.play_sound(${JSON.stringify(b.getFieldValue("S"))})`);
+  f["kalam_start_sound"] = robo((b) => `t.start_sound(${JSON.stringify(b.getFieldValue("S"))})`);
+  f["kalam_play_note"] = robo((b, g) => `t.play_note(${v(b, g, "N", "60")}, ${v(b, g, "B", "0.5")})`);
+  f["kalam_rainbow"] = robo(() => "t.rainbow()");
   f["kalam_circle"] = robo((b, g) => `t.circle(${v(b, g, "N")})`);
   f["kalam_position"] = (block, gen) => {
     useRobo(gen as G);
@@ -186,6 +208,7 @@ function toolbox(t: (k: string) => string) {
         { kind: "block", type: "kalam_point" },
         { kind: "block", type: "kalam_change_xy", inputs: { N: num(10) } },
         { kind: "block", type: "kalam_bounce" },
+        { kind: "block", type: "kalam_random_pos" },
         { kind: "block", type: "kalam_circle", inputs: { N: num(50) } },
         { kind: "block", type: "kalam_position" },
       ]),
@@ -201,17 +224,27 @@ function toolbox(t: (k: string) => string) {
         { kind: "block", type: "kalam_show" },
         { kind: "block", type: "kalam_hide" },
         { kind: "block", type: "kalam_backdrop" },
+        { kind: "block", type: "kalam_set_effect", inputs: { N: num(50) } },
+        { kind: "block", type: "kalam_change_effect", inputs: { N: num(25) } },
+        { kind: "block", type: "kalam_clear_effects" },
+        { kind: "block", type: "kalam_celebrate" },
         { kind: "block", type: "text_print", inputs: { TEXT: text("Hello!") } },
         { kind: "block", type: "text_prompt_ext", inputs: { TEXT: text("?") } },
         { kind: "block", type: "text" },
         { kind: "block", type: "text_join" },
         { kind: "block", type: "text_length" },
       ]),
+      cat(t("blocks.cat.sound"), "sound", [
+        { kind: "block", type: "kalam_play_sound" },
+        { kind: "block", type: "kalam_start_sound" },
+        { kind: "block", type: "kalam_play_note", inputs: { N: num(60), B: num(0.5) } },
+      ]),
       cat(t("blocks.cat.pen"), "pen", [
         { kind: "block", type: "kalam_erase" },
         { kind: "block", type: "kalam_stamp" },
         { kind: "block", type: "kalam_pen" },
         { kind: "block", type: "kalam_colour" },
+        { kind: "block", type: "kalam_rainbow" },
         { kind: "block", type: "kalam_pen_size", inputs: { N: num(3) } },
       ]),
       cat(t("blocks.cat.control"), "control", [
@@ -246,13 +279,6 @@ function toolbox(t: (k: string) => string) {
     ],
   };
 }
-
-/** Builds a stack of blocks from a list (each block's "next" is the following one). */
-function chain(blocks: object[]): object {
-  return blocks.reduceRight<object | null>((next, b) => (next ? { ...b, next: { block: next } } : b), null)!;
-}
-const N = (n: number) => ({ shadow: { type: "math_number", fields: { NUM: n } } });
-const T = (v: string) => ({ shadow: { type: "text", fields: { TEXT: v } } });
 
 /** A first program: Robo says hello, draws a square and waves. */
 const STARTER = {
@@ -295,6 +321,7 @@ export default function BlocksScreen() {
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<{ exp: Explanation; raw: string } | null>(null);
   const [tab, setTab] = useState<"blocks" | "run">("blocks");
+  const [ideasOpen, setIdeasOpen] = useState(false);
   const runner = getRunner("python");
 
   // (Re)build the workspace when the UI language changes, keeping the blocks.
@@ -418,6 +445,9 @@ export default function BlocksScreen() {
         </span>
       </Header>
       <div className="scratch-menubar flex flex-wrap items-center gap-2 px-3 py-2 sm:px-4">
+        <button className="scratch-menu-btn scratch-ideas-btn" data-testid="blocks-ideas" onClick={() => setIdeasOpen(true)}>
+          <Icon name="rocket" size={22} /> {t("blocks.ideas.button")}
+        </button>
         <button
           className="scratch-menu-btn"
           data-testid="blocks-to-python"
@@ -489,6 +519,46 @@ export default function BlocksScreen() {
           </details>
         </div>
       </main>
+      {ideasOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3" role="dialog" aria-modal="true" aria-labelledby="ideas-title" onClick={() => setIdeasOpen(false)}>
+          <div className="card max-h-[90vh] w-full max-w-3xl overflow-auto p-5" onClick={(e) => e.stopPropagation()} data-testid="ideas-dialog">
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <h2 id="ideas-title" className="text-2xl font-bold">
+                {t("blocks.ideas.title")}
+              </h2>
+              <button className="btn" onClick={() => setIdeasOpen(false)} aria-label={t("blocks.ideas.close")}>
+                ✕
+              </button>
+            </div>
+            <p className="mb-4 text-[var(--muted)]">{t("blocks.ideas.subtitle")}</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {BLOCK_PROJECTS.map((p) => (
+                <button
+                  key={p.id}
+                  className="idea-card"
+                  style={{ "--idea": p.colour } as React.CSSProperties}
+                  data-testid={`idea-${p.id}`}
+                  onClick={() => {
+                    const w = ws.current;
+                    if (!w) return;
+                    if (w.getAllBlocks(false).length > 1 && !confirm(t("blocks.ideas.replace"))) return;
+                    w.clear();
+                    Blockly.serialization.workspaces.load(p.workspace, w);
+                    setIdeasOpen(false);
+                    setTab("blocks");
+                  }}
+                >
+                  <span className="idea-emoji" aria-hidden="true">
+                    {p.emoji}
+                  </span>
+                  <span className="idea-name">{t(`blocks.ideas.${p.id}.name`)}</span>
+                  <span className="idea-text">{t(`blocks.ideas.${p.id}.text`)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

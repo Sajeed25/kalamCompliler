@@ -15,6 +15,10 @@ export type TurtleOp =
   // Kalam extras for block-coding characters:
   | { o: "say"; t: number; x: string; k: "say" | "think" }
   | { o: "size"; t: number; v: number }
-  | { o: "scene"; c: string };
+  | { o: "scene"; c: string }
+  | { o: "fx"; t: number; c: number; g: number }
+  | { o: "note"; n: number; d: number }
+  | { o: "sfx"; x: string }
+  | { o: "party" };
 
 export type TurtleLine = Extract<TurtleOp, { o: "line" }>;

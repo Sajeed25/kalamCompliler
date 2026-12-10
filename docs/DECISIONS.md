@@ -58,6 +58,10 @@ need someone at Robokalam to confirm.**
   `backdrop`). A turtle created with a character shape waits while it moves, so speech, waits and
   glides stay in step with the stage, and its pen starts up as in Scratch. A *forever* loop pauses
   1/30 s each time round, like a Scratch frame, so animations are smooth and Stop always works.
+  Characters (Robo, Dino, Fish, Butterfly, Rocket, Ball), backdrops, sound effects and notes
+  (Web Audio, `frontend/src/lib/stageSound.ts`) and confetti are all generated in code, so there are
+  no image or sound files to license or download. "Project ideas" are plain block workspaces
+  (`frontend/src/lib/blockProjects.ts`).
 - **Log in and Sign up are always in the header.** If the server has no database yet, the login
   page shows a friendly "accounts are almost ready" card for learners plus a setup check for the
   admin (`/api/health`), instead of hiding the buttons.

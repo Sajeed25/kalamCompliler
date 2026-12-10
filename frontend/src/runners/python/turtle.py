@@ -16,7 +16,16 @@ _COLOR_MODE = [1.0]
 # Kalam characters for block coding (drawn by the web page). A turtle made with
 # one of these shapes behaves like a stage character: it waits while it moves,
 # so speech, waits and glides stay in step with what learners see.
-_COSTUMES = {"robo": ["robo", "robo-wave"], "rocket": ["rocket", "rocket-fly"], "ball": ["ball"]}
+_COSTUMES = {
+    "robo": ["robo", "robo-wave", "robo-jump"],
+    "rocket": ["rocket", "rocket-fly"],
+    "ball": ["ball"],
+    "dino": ["dino", "dino-step"],
+    "fish": ["fish", "fish-swim"],
+    "butterfly": ["butterfly", "butterfly-flap"],
+}
+_RAINBOW = ["red", "orange", "gold", "limegreen", "deepskyblue", "royalblue", "mediumpurple", "hotpink"]
+_SOUNDS = {"pop": 0.15, "boing": 0.45, "laser": 0.35, "drum": 0.2, "coin": 0.3, "win": 0.9, "magic": 0.8}
 _COSTUME_GROUP = {c: g for g in _COSTUMES.values() for c in g}
 _PX_PER_SEC = [0, 120, 180, 240, 360, 480, 660, 900, 1320, 2040, 3600]
 _EDGE = 300.0
@@ -84,6 +93,10 @@ class Screen:
         if cmode not in (1, 1.0, 255):
             raise TurtleGraphicsError("colormode must be 1.0 or 255")
         _COLOR_MODE[0] = 255 if cmode == 255 else 1.0
+
+    def celebrate(self):
+        """Kalam extra: a burst of confetti on the stage."""
+        _emit({"o": "party"})
 
     def backdrop(self, name="plain"):
         """Kalam extra: switch the stage picture (plain, grid, sky, space, grass)."""
@@ -182,6 +195,8 @@ class Turtle:
         self._fill_points = []
         self._fill_lines = []
         self._size = 100.0
+        self._effects = {"colour": 0.0, "ghost": 0.0}
+        self._rainbow = -1
         self._debt = 0.0
         self._sync = str(shape) in _COSTUME_GROUP
         _all_turtles.append(self)
@@ -264,6 +279,51 @@ class Turtle:
 
     def size(self):
         return self._size
+
+    def set_effect(self, effect, value):
+        """Kalam extra: "colour" shifts the character's colours, "ghost" fades it (0 to 100)."""
+        effect = "colour" if str(effect).startswith("col") else "ghost"
+        value = float(value)
+        if effect == "ghost":
+            value = max(0.0, min(100.0, value))
+        self._effects[effect] = value
+        _emit({"o": "fx", "t": self._id, "c": _r(self._effects["colour"]), "g": _r(self._effects["ghost"])})
+
+    def change_effect(self, effect, by):
+        effect = "colour" if str(effect).startswith("col") else "ghost"
+        self.set_effect(effect, self._effects[effect] + float(by))
+
+    def clear_effects(self):
+        self._effects = {"colour": 0.0, "ghost": 0.0}
+        _emit({"o": "fx", "t": self._id, "c": 0, "g": 0})
+
+    def rainbow(self):
+        """Kalam extra: switch the pen to the next colour of the rainbow."""
+        self._rainbow = (self._rainbow + 1) % len(_RAINBOW)
+        self.color(_RAINBOW[self._rainbow])
+
+    def random_position(self):
+        import random
+
+        edge = _EDGE - 40.0 * self._size / 100.0
+        self._goto(random.uniform(-edge, edge), random.uniform(-edge, edge))
+
+    def play_note(self, note=60, beats=0.5):
+        """Kalam extra: play a musical note (60 is middle C) and wait while it plays."""
+        secs = max(float(beats), 0) * 0.5
+        self._wait(0, now=True)
+        _emit({"o": "note", "n": _r(note), "d": int(secs * 1000)})
+        self._wait(secs, now=True)
+
+    def start_sound(self, name="pop"):
+        """Kalam extra: start a sound effect and carry on straight away."""
+        self._wait(0, now=True)
+        _emit({"o": "sfx", "x": str(name)})
+
+    def play_sound(self, name="pop"):
+        """Kalam extra: play a sound effect and wait until it ends."""
+        self.start_sound(name)
+        self._wait(_SOUNDS.get(str(name), 0.3), now=True)
 
     def bounce(self):
         """If touching the edge of the stage, turn around (like a ball)."""
@@ -558,12 +618,14 @@ _TURTLE_FUNCS = [
     "begin_fill", "end_fill", "filling", "hideturtle", "ht", "showturtle", "st", "isvisible", "shape",
     "shapesize", "turtlesize", "clear", "reset", "degrees",
     "say", "think", "glide", "next_costume", "set_size", "change_size", "bounce",
+    "set_effect", "change_effect", "clear_effects", "rainbow", "random_position", "play_note",
+    "start_sound", "play_sound",
 ]
 _SCREEN_FUNCS = [
     "bgcolor", "colormode", "title", "setup", "screensize", "tracer", "update", "delay", "mode",
     "listen", "onkey", "onkeypress", "onkeyrelease", "onclick", "onscreenclick", "ontimer", "done",
     "mainloop", "exitonclick", "bye", "clearscreen", "resetscreen", "turtles", "window_width",
-    "window_height", "backdrop",
+    "window_height", "backdrop", "celebrate",
 ]
 
 for _n in _TURTLE_FUNCS:
