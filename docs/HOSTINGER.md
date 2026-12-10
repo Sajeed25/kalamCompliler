@@ -43,6 +43,10 @@ runs classes, logins and assignments.
    "Getting the C/C++ compiler ready… only the first time". Then *Hello, World!* appears.
 2. Try a program with `scanf`/`cin`: the input box appears inside the output screen.
 3. Open the same page on a second device to check the download also works on school internet.
+4. Open `https://compile.robokalam.com/api/health`. It should show `"server":"kalam-node"` and
+   `"database":"connected"`. If the page is Hostinger's *This Page Does Not Exist*, the Node.js
+   server is not running (see Troubleshooting). The same check is built into the site: **Log in →
+   "For the website admin: setup check"**, which tells you in plain words what is missing.
 
 ## If you uploaded files instead (static / `public_html`)
 
@@ -97,6 +101,8 @@ If the database can't be reached, the site still works for coding; the log says
 | "Getting the C/C++ compiler ready" never finishes | The device's internet blocked a 27 MB download. Try again on a better connection; after one success it's cached. Check `https://compile.robokalam.com/clang/llvm.core.wasm.kgz` downloads. |
 | "The C/C++ compiler couldn't be downloaded" | Same as above; or the build didn't create `frontend/dist/clang/`. Check the build log for `[copy-runtimes]`. |
 | Typing answers says "reload the page" | Press Ctrl+Shift+R once. If it persists, the site isn't sending COOP/COEP headers: make sure the start command is `npm start` (our server), not a generic static host. |
+| `/api/health` says `"database":"error"` with a code such as `ER_ACCESS_DENIED_ERROR` or `ECONNREFUSED` | `KALAM_DATABASE_URL` is wrong: check the user, password, database name and use `localhost:3306` (hPanel → Databases → MySQL). Special characters in the password must be URL-encoded (`@` → `%40`). The server retries every 30 seconds, so a later fix needs no redeploy, but a changed variable does. |
+| Build fails or the site never starts | Choose **Node.js 22** (20.19 at minimum) in the app settings: the build tool needs it. |
 | `https://compile.robokalam.com/api/config` shows Hostinger's *This Page Does Not Exist* page, and there is no **Log in** button | The site is being served as **plain files**, so `frontend/server.mjs` (logins, database) never runs. In hPanel open the Node.js app → **Settings / Deployments → settings**: Framework **Express** (or **Other**), Root directory `/`, Build command `npm run build`, Entry file `frontend/server.mjs` (start command `npm start`), Output directory **empty**, then **Redeploy**. Old files in `public_html` (from an earlier upload) can also hide the app: remove them. When it works, `/api/config` shows text starting with `{"accounts_enabled":true`. |
 | No **Log in** button | `KALAM_DATABASE_URL` isn't set or the database can't be reached: check the app log for `Classroom features OFF`. |
 | Forgot the admin password | Set `KALAM_ADMIN_EMAIL` and `KALAM_ADMIN_PASSWORD` and restart: that account is created (or its password reset) and made admin. Remove the two settings afterwards. |

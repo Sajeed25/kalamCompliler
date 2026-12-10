@@ -43,7 +43,13 @@ export function refreshServerConfig(): void {
 }
 
 export function useServerConfig(): ServerConfig | null {
+  return useServerConfigState()[0];
+}
+
+/** The config and whether asking the server has finished (null + true = no Kalam backend). */
+export function useServerConfigState(): [ServerConfig | null, boolean] {
   const [cfg, setCfg] = useState<ServerConfig | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const l = () => setVersion((v) => v + 1);
@@ -54,10 +60,14 @@ export function useServerConfig(): ServerConfig | null {
   }, []);
   useEffect(() => {
     let alive = true;
-    void loadServerConfig().then((c) => alive && setCfg(c));
+    void loadServerConfig().then((c) => {
+      if (!alive) return;
+      setCfg(c);
+      setLoaded(true);
+    });
     return () => {
       alive = false;
     };
   }, [version]);
-  return cfg;
+  return [cfg, loaded];
 }

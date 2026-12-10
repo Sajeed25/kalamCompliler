@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "./Header";
 import { api, ApiError } from "../lib/api";
-import { useServerConfig } from "../lib/serverConfig";
+import { useServerConfig, useServerConfigState } from "../lib/serverConfig";
+import AccountsOff from "./AccountsOff";
 import {
   setSession,
   type LearnerSession,
@@ -22,7 +23,8 @@ interface Roster {
 
 export default function LoginScreen() {
   const { t } = useTranslation();
-  const server = useServerConfig();
+  const [server, loaded] = useServerConfigState();
+  const accountsOff = loaded && !server?.accounts_enabled;
   // Own accounts exist only where the server says so (the Node.js server sends learner_signup).
   const ownAccounts = typeof server?.learner_signup === "boolean";
   const as = routeQuery().get("as");
@@ -56,6 +58,10 @@ export default function LoginScreen() {
           </ul>
         </aside>
         <div>
+          {accountsOff ? (
+            <AccountsOff />
+          ) : (
+            <>
           <div className="mb-5 grid gap-2" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="tablist">
             {tabs.map((x) => (
               <button
@@ -73,6 +79,8 @@ export default function LoginScreen() {
             ))}
           </div>
           {who === "student" ? <StudentLogin /> : who === "learner" ? <LearnerLogin startWith={as === "signup" ? "register" : "login"} /> : <TeacherLogin />}
+            </>
+          )}
           <p className="muted mt-6 text-center">{t("login.noLoginNeeded")}</p>
         </div>
       </main>
