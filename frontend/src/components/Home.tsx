@@ -9,6 +9,7 @@ import { useServerConfig } from "../lib/serverConfig";
 import { ACTIVITIES } from "../activities";
 import { localized } from "../examples";
 import { useProgress } from "../lib/progress";
+import Journey from "./Journey";
 
 /** Binary digits, like the Robokalam globe, used as a soft card pattern. */
 const BINARY = "10110 01011 10010 11101 00110 10101 01101 11010";
@@ -32,7 +33,61 @@ export default function Home() {
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">
         <h1 className="brand-title mb-2 text-center text-3xl sm:text-5xl">{t("home.title")}</h1>
-        <p className="muted mb-8 text-center text-lg">{t("home.subtitle")}</p>
+        <p className="muted mb-4 text-center text-lg">{t("home.subtitle")}</p>
+        <ul className="mb-8 flex flex-wrap justify-center gap-2" aria-label={t("home.promise")}>
+          {(["free", "noAds", "focus", "safe"] as const).map((k, i) => (
+            <li key={k} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: "var(--surface-2)" }}>
+              <span aria-hidden="true">{["💚", "🚫", "🎯", "🔒"][i]}</span> {t(`home.promises.${k}`)}
+            </li>
+          ))}
+        </ul>
+
+        {session?.role === "learner" && (
+          <section className="mb-8 grid gap-4 lg:grid-cols-[2fr_3fr]" data-testid="welcome-back">
+            <div className="card flex flex-col justify-center gap-3 p-5">
+              <div className="flex items-center gap-3">
+                <span className="text-5xl" aria-hidden="true">
+                  {progress.profile?.avatar ?? "👤"}
+                </span>
+                <h2 className="brand-title text-2xl">{t("home.welcomeBack", { name: session.name })}</h2>
+              </div>
+              {progress.profile?.welcomed ? (
+                <a className="btn btn-primary justify-center text-lg" href={progress.profile.goal === "blocks" ? "#/blocks" : `#/code/${progress.profile.goal ?? "python"}`}>
+                  ▶ {t("home.continue")}
+                </a>
+              ) : (
+                <a className="btn btn-primary justify-center text-lg" href="#/welcome" data-testid="finish-setup">
+                  ✨ {t("home.finishSetup")}
+                </a>
+              )}
+            </div>
+            <Journey compact />
+          </section>
+        )}
+
+        {!session && server?.learner_signup === true && (
+          <section
+            className="relative mb-8 flex flex-col items-center gap-4 overflow-hidden rounded-3xl p-6 text-center text-white shadow-lg sm:flex-row sm:text-start"
+            style={{ background: "linear-gradient(120deg, #024067 0%, #035a8f 60%, #01BCE1 140%)" }}
+            data-testid="signup-banner"
+          >
+            <span className="text-6xl" aria-hidden="true">
+              🎒
+            </span>
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold">{t("home.signupTitle")}</h2>
+              <p className="opacity-90">{t("home.signupText")}</p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <a className="btn text-lg" style={{ background: "var(--brand-orange)", color: "#1b1b1b", borderColor: "transparent" }} href="#/login?as=signup">
+                ✨ {t("home.signupButton")}
+              </a>
+              <a className="btn text-lg" href="#/login?as=account">
+                {t("account.signIn")}
+              </a>
+            </div>
+          </section>
+        )}
 
         <ul className="grid gap-5 sm:grid-cols-3" aria-label={t("home.chooseLanguage")}>
           {LANG_IDS.map((id) => {
@@ -176,12 +231,15 @@ export default function Home() {
       </main>
       <footer className="px-4 pb-6 pt-8 text-center">
         <div className="brand-stripe mx-auto mb-4 max-w-xs rounded-full" aria-hidden="true" />
-        <p className="brand-title text-lg">Robokalam</p>
+        <p className="brand-title text-lg">Kalam Compiler · Robokalam</p>
         <p className="font-bold" style={{ color: "var(--syn-string)" }}>
           literature of technologies
         </p>
         <p className="muted mt-2 text-sm">
-          {t("footer.madeBy")} · {t("footer.privacy")}
+          {t("footer.privacy")}
+        </p>
+        <p className="mt-1 text-sm font-bold" data-testid="made-in">
+          🌍 {t("footer.madeBy")}
         </p>
       </footer>
     </div>

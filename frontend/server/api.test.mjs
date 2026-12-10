@@ -299,3 +299,17 @@ test("class students can keep programs on the server too", async () => {
   assert.equal((await call("PUT", "/api/programs/cpp-1", { language: "cpp", name: "Hello", code: "int main(){}" }, t)).status, 200);
   assert.equal((await call("GET", "/api/programs", undefined, t)).data[0].name, "Hello");
 });
+
+test("own-account profile: avatar and start choice sync, newer wins, unknown values dropped", async () => {
+  const { data } = await call("POST", "/api/auth/learner/register", { username: "profile.kid", password: "rocket99" });
+  const tok = data.token;
+  const put = (profile) => call("PUT", "/api/progress", { stars: {}, badges: {}, counters: {}, done: {}, profile }, tok);
+  await put({ avatar: "🦉", goal: "python", welcomed: true, at: "2026-01-02T00:00:00Z" });
+  assert.deepEqual((await call("GET", "/api/progress", undefined, tok)).data.profile, { at: "2026-01-02T00:00:00Z", welcomed: true, avatar: "🦉", goal: "python" });
+  await put({ avatar: "🐼", at: "2026-01-01T00:00:00Z" }); // older: ignored
+  assert.equal((await call("GET", "/api/progress", undefined, tok)).data.profile.avatar, "🦉");
+  await put({ avatar: "<img>", goal: "cobol", at: "2026-01-03T00:00:00Z" }); // newer but invalid values
+  const p = (await call("GET", "/api/progress", undefined, tok)).data.profile;
+  assert.equal(p.avatar, undefined);
+  assert.equal(p.goal, undefined);
+});

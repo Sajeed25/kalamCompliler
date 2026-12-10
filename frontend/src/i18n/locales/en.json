@@ -3,7 +3,8 @@
     "label": "Main menu",
     "badges": "My badges",
     "logout": "Log out",
-    "login": "Log in"
+    "login": "Log in",
+    "signup": "Sign up free"
   },
   "settings": {
     "title": "Settings",
@@ -31,8 +32,21 @@
     },
     "start": "Start",
     "myAssignments": "My assignments",
-    "teacherDashboard": "Teacher dashboard",
-    "loginHint": "Have a class code? Log in"
+    "teacherDashboard": "Facilitator dashboard",
+    "loginHint": "Have a class code? Log in",
+    "promise": "Our promise",
+    "promises": {
+      "free": "Free",
+      "noAds": "Zero ads",
+      "focus": "Zero distractions",
+      "safe": "Safe for kids"
+    },
+    "welcomeBack": "Welcome back, {{name}}!",
+    "continue": "Continue coding",
+    "finishSetup": "Finish setting up (1 minute)",
+    "signupTitle": "New here? Make your free account",
+    "signupText": "Only a username and password. Your programs, stars and badges come with you to every computer.",
+    "signupButton": "Sign up free"
   },
   "tips": [
     "Hi, I'm Kalam! Press ▶ Run to start any program. You can change the code and run it again!",
@@ -43,8 +57,8 @@
     "Change one small thing at a time, then press Run. That's how real programmers work! 🧑‍💻"
   ],
   "footer": {
-    "madeBy": "Made with ❤️ by Robokalam, Hanamkonda",
-    "privacy": "No ads. No trackers. Safe for kids."
+    "madeBy": "Built for learners everywhere · Made with ❤️ in Hyderabad, India",
+    "privacy": "Zero ads. Zero distractions. Safe for kids."
   },
   "common": {
     "loading": "Loading…",
@@ -495,8 +509,8 @@
   },
   "login": {
     "title": "Log in",
-    "student": "I'm a student",
-    "teacher": "I'm a teacher",
+    "student": "Class code",
+    "teacher": "Facilitator",
     "noLoginNeeded": "You don't need to log in to code. Log in to keep your programs on every computer, or for class assignments.",
     "classCode": "Type your class code",
     "next": "Next",
@@ -517,10 +531,21 @@
     "inviteCode": "School invite code",
     "inviteHelp": "Get this code from your school's Kalam admin.",
     "signIn": "Sign in",
-    "createAccount": "Create teacher account",
-    "needAccount": "New teacher? Create an account",
+    "createAccount": "Create facilitator account",
+    "needAccount": "New facilitator? Create an account",
     "haveAccount": "Already have an account? Sign in",
-    "firstSetup": "First-time setup: create the first teacher account. It becomes the admin of this school."
+    "firstSetup": "First-time setup: create the first facilitator account. It becomes the admin of this school.",
+    "studentHint": "Join your class",
+    "learnerHint": "Learn on your own",
+    "teacherHint": "Teacher · trainer · tutor",
+    "heroTitle": "Learn to code, your way",
+    "heroText": "Make your free account in 30 seconds and start coding. Your programs, stars and badges follow you to any computer.",
+    "perks": {
+      "free": "Free to use",
+      "noAds": "Zero ads",
+      "focus": "Zero distractions",
+      "private": "No email, phone or real name"
+    }
   },
   "student": {
     "hello": "Hi {{name}}!",
@@ -620,10 +645,10 @@
   "admin": {
     "title": "Admin",
     "help": "Limits (time, memory, rate limits) are set in backend/config/limits.yaml — change them there and restart the backend.",
-    "inviteSaved": "Invite code saved. Teachers can now sign up with it.",
-    "inviteOff": "Teacher sign-up is now off.",
+    "inviteSaved": "Invite code saved. Facilitators can now sign up with it.",
+    "inviteOff": "Facilitator sign-up is now off.",
     "totals": {
-      "teachers": "Teachers",
+      "teachers": "Facilitators",
       "classes": "Classes",
       "students": "Students",
       "assignments": "Assignments",
@@ -633,14 +658,14 @@
       "programs": "Saved programs"
     },
     "week": "Checks in the last 7 days",
-    "inviteTitle": "Teacher invite code",
-    "inviteIsOn": "Sign-up is on: teachers need the code you set.",
-    "inviteIsOff": "Sign-up is off: only you can add teachers.",
+    "inviteTitle": "Facilitator invite code",
+    "inviteIsOn": "Sign-up is on: facilitators need the code you set.",
+    "inviteIsOff": "Sign-up is off: only you can add facilitators.",
     "invitePlaceholder": "e.g. ROBOKALAM-2026 (empty = off)",
     "inviteSave": "Save code",
-    "addTeacher": "Add a teacher",
-    "teacherAdded": "Teacher account created.",
-    "teachers": "Teachers",
+    "addTeacher": "Add a facilitator",
+    "teacherAdded": "Facilitator account created.",
+    "teachers": "Facilitators",
     "resetTitle": "Reset an own-account password",
     "resetHelp": "For students who made their own account and forgot the password. Type their username and a new password, then tell them.",
     "resetButton": "Reset password",
@@ -970,14 +995,14 @@
     "label": "{{lang}} program you can run"
   },
   "account": {
-    "tab": "My own account",
+    "tab": "My account",
     "intro": "Make your own account to keep your programs, stars and badges on every computer. No email needed.",
     "username": "Username",
     "usernameHelp": "3–20 letters or numbers, like ravi.k7. Don't use your full name.",
     "passwordHelp": "At least 6 characters. Don't share it with friends.",
     "again": "Type the password again",
     "signIn": "Sign in",
-    "create": "Create my account",
+    "create": "Create my free account",
     "needAccount": "New here? Create an account",
     "haveAccount": "Already have an account? Sign in",
     "mismatch": "The two passwords are not the same.",
@@ -1000,6 +1025,73 @@
     "deleteTitle": "Delete my account",
     "deleteHelp": "This removes your account and every program saved in it. It can't be undone.",
     "deleteConfirm": "Really delete your account and all its programs?",
-    "deleteButton": "Delete account forever"
+    "deleteButton": "Delete account forever",
+    "newHere": "New here",
+    "haveOne": "I have an account",
+    "createTitle": "Make your free account",
+    "welcomeBack": "Welcome back!",
+    "loginIntro": "Type your username and password.",
+    "dice": "Pick a fun username for me",
+    "show": "Show password",
+    "hide": "Hide password",
+    "checks": {
+      "username": "Username: 3–20 letters or numbers",
+      "password": "Password: 6 or more characters",
+      "match": "Both passwords are the same"
+    },
+    "privacy": "We never ask for your email, phone or real name.",
+    "changeBuddy": "Change my buddy"
+  },
+  "welcome": {
+    "skip": "Skip",
+    "stepOf": "Step {{step}} of {{total}}",
+    "hi": "Welcome, {{name}}! 🎉",
+    "pickAvatar": "Pick a buddy to show next to your name.",
+    "next": "Next",
+    "back": "Back",
+    "whereStart": "Where do you want to start?",
+    "whereHelp": "Never coded before? Start with Blocks or Python. You can try every language any time.",
+    "blocks": "Blocks",
+    "beginner": "Great first step",
+    "goals": {
+      "blocks": "Snap blocks together, no typing",
+      "python": "Easy words, drawings and games",
+      "javascript": "The language of websites",
+      "java": "Big apps and school exams",
+      "c": "Talk to the computer like robots do",
+      "cpp": "Fast programs and big projects"
+    },
+    "howTitle": "How Kalam Compiler works",
+    "how": {
+      "run": {
+        "title": "Press ▶ Run",
+        "text": "Every language starts with a ready program. Run it, then change it."
+      },
+      "oops": {
+        "title": "Mistakes are OK",
+        "text": "If something goes wrong, Kalam explains it in simple words."
+      },
+      "keep": {
+        "title": "Keep your work",
+        "text": "Give a program a name in 📁 My programs. It's saved to your account."
+      }
+    },
+    "safe": "Zero ads, zero distractions. Just you and your code.",
+    "start": "Start my first program"
+  },
+  "journey": {
+    "title": "Your first steps",
+    "count": "{{done}} of {{total}} done",
+    "allDone": "You finished your first steps. You're a real coder now!",
+    "next": "Next",
+    "doneLabel": "done",
+    "steps": {
+      "run": "Run your first program",
+      "change": "Change a program and run it again",
+      "keep": "Keep a program in 📁 My programs",
+      "fix": "Fix a mistake in your code",
+      "robot": "Guide the robot in the maze",
+      "challenge": "Finish a challenge"
+    }
   }
 }

@@ -24,55 +24,58 @@ export default function LoginScreen() {
   const server = useServerConfig();
   // Own accounts exist only where the server says so (the Node.js server sends learner_signup).
   const ownAccounts = typeof server?.learner_signup === "boolean";
-  const [picked, setWho] = useState<"student" | "learner" | "teacher">(() =>
-    routeQuery().get("as") === "account" ? "learner" : "student",
+  const as = routeQuery().get("as");
+  const [picked, setWho] = useState<"student" | "learner" | "teacher" | null>(() =>
+    as === "account" || as === "signup" ? "learner" : as === "class" ? "student" : as === "facilitator" ? "teacher" : null,
   );
-  const who = picked === "learner" && !ownAccounts ? "student" : picked;
+  const wanted = picked ?? (ownAccounts ? "learner" : "student");
+  const who = wanted === "learner" && !ownAccounts ? "student" : wanted;
+  const tabs = [
+    ...(ownAccounts ? [{ id: "learner" as const, emoji: "👤", label: t("account.tab"), hint: t("login.learnerHint"), testid: "tab-account" }] : []),
+    { id: "student" as const, emoji: "🎒", label: t("login.student"), hint: t("login.studentHint"), testid: "tab-class" },
+    { id: "teacher" as const, emoji: "🧑‍🏫", label: t("login.teacher"), hint: t("login.teacherHint"), testid: "tab-facilitator" },
+  ];
   return (
     <div className="flex min-h-full flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-        <div className="mb-6 flex items-center justify-center gap-3">
-          <KalamFace size={64} />
-          <h1 className="brand-title text-3xl">{t("login.title")}</h1>
+      <main className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-6 px-4 py-8 lg:grid-cols-[2fr_3fr]">
+        <aside className="relative overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-8" style={{ background: "linear-gradient(150deg, #024067 0%, #035a8f 55%, #01BCE1 130%)" }}>
+          <div className="brand-stripe absolute inset-x-0 top-0" aria-hidden="true" />
+          <span className="hidden lg:block">
+            <KalamFace size={72} mood="party" />
+          </span>
+          <h1 className="brand-title text-2xl text-white sm:text-4xl lg:mt-3">{t("login.heroTitle")}</h1>
+          <p className="mt-2 hidden text-lg opacity-90 sm:block">{t("login.heroText")}</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-bold lg:mt-5 lg:block lg:space-y-2 lg:text-[17px]">
+            {(["free", "noAds", "focus", "private"] as const).map((k, i) => (
+              <li key={k} className="flex items-center gap-2">
+                <span aria-hidden="true">{["✅", "🚫", "🎯", "🔒"][i]}</span> {t(`login.perks.${k}`)}
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <div>
+          <div className="mb-5 grid gap-2" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="tablist">
+            {tabs.map((x) => (
+              <button
+                key={x.id}
+                role="tab"
+                aria-selected={who === x.id}
+                className={`btn flex h-full flex-col items-center gap-0.5 px-2 py-3 text-center ${who === x.id ? "btn-primary" : ""}`}
+                onClick={() => setWho(x.id)}
+                data-testid={x.testid}
+              >
+                <span className="text-2xl" aria-hidden="true">
+                  {x.emoji}
+                </span>
+                <span className="text-[17px] font-bold leading-tight">{x.label}</span>
+                <span className="text-xs font-normal leading-tight opacity-80">{x.hint}</span>
+              </button>
+            ))}
+          </div>
+          {who === "student" ? <StudentLogin /> : who === "learner" ? <LearnerLogin startWith={as === "signup" ? "register" : "login"} /> : <TeacherLogin />}
+          <p className="muted mt-6 text-center">{t("login.noLoginNeeded")}</p>
         </div>
-        <div className="mb-6 flex gap-2" role="tablist">
-          <button
-            role="tab"
-            aria-selected={who === "student"}
-            className={`btn flex-1 text-lg ${who === "student" ? "btn-primary" : ""}`}
-            onClick={() => setWho("student")}
-          >
-            🎒 {t("login.student")}
-          </button>
-          {ownAccounts && (
-            <button
-              role="tab"
-              aria-selected={who === "learner"}
-              className={`btn flex-1 text-lg ${who === "learner" ? "btn-primary" : ""}`}
-              onClick={() => setWho("learner")}
-              data-testid="tab-account"
-            >
-              👤 {t("account.tab")}
-            </button>
-          )}
-          <button
-            role="tab"
-            aria-selected={who === "teacher"}
-            className={`btn flex-1 text-lg ${who === "teacher" ? "btn-primary" : ""}`}
-            onClick={() => setWho("teacher")}
-          >
-            🧑‍🏫 {t("login.teacher")}
-          </button>
-        </div>
-        {who === "student" ? (
-          <StudentLogin />
-        ) : who === "learner" ? (
-          <LearnerLogin />
-        ) : (
-          <TeacherLogin />
-        )}
-        <p className="muted mt-8 text-center">{t("login.noLoginNeeded")}</p>
       </main>
     </div>
   );
@@ -306,53 +309,52 @@ function StudentLogin() {
   );
 }
 
+const NAME_A = ["happy", "brave", "swift", "clever", "sunny", "cosmic", "mighty", "jolly", "bright", "lucky", "turbo", "pixel"];
+const NAME_B = ["panda", "tiger", "rocket", "coder", "falcon", "dolphin", "robot", "comet", "koala", "owl", "otter", "lion"];
+const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+/** A fun, anonymous username such as "brave.panda42" (never the child's real name). */
+const funUsername = () => `${pick(NAME_A)}.${pick(NAME_B)}${10 + Math.floor(Math.random() * 90)}`;
+const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,19}$/;
+
 /** A personal account: username + password. No email, real name or class needed. */
-function LearnerLogin() {
+function LearnerLogin({ startWith }: { startWith: "login" | "register" }) {
   const { t } = useTranslation();
   const server = useServerConfig();
   const canSignUp = server?.learner_signup === true;
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [picked, setMode] = useState<"login" | "register">(startWith);
+  const mode = canSignUp ? picked : "login";
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const user = username.trim().toLowerCase();
+  const register = mode === "register";
+  const checks = [
+    { id: "username", ok: USERNAME_RE.test(user) },
+    { id: "password", ok: password.length >= 6 && password.toLowerCase() !== user },
+    { id: "match", ok: again.length > 0 && password === again },
+  ];
 
   const submit = async () => {
     setError(null);
-    const user = username.trim().toLowerCase();
-    if (mode === "register") {
-      if (!/^[a-z0-9][a-z0-9._-]{2,19}$/.test(user))
-        return setError(t("account.badUsername"));
-      if (password.length < 6 || password.toLowerCase() === user)
-        return setError(t("account.shortPassword"));
-      if (password !== again) return setError(t("account.mismatch"));
+    if (register) {
+      if (!checks[0].ok) return setError(t("account.badUsername"));
+      if (!checks[1].ok) return setError(t("account.shortPassword"));
+      if (!checks[2].ok) return setError(t("account.mismatch"));
     }
     setBusy(true);
     try {
-      const res = await api<{
-        token: string;
-        learner: { id: number; username: string };
-      }>(
-        mode === "login"
-          ? "/api/auth/learner/login"
-          : "/api/auth/learner/register",
-        {
-          body: { username: user, password },
-        },
-      );
-      const s: LearnerSession = {
-        role: "learner",
-        token: res.token,
-        learnerId: res.learner.id,
-        name: res.learner.username,
-      };
+      const res = await api<{ token: string; learner: { id: number; username: string } }>(register ? "/api/auth/learner/register" : "/api/auth/learner/login", {
+        body: { username: user, password },
+      });
+      const s: LearnerSession = { role: "learner", token: res.token, learnerId: res.learner.id, name: res.learner.username };
       await signOutDone();
       setSession(s);
-      navigate("/account");
+      navigate(register ? "/welcome" : "/");
     } catch (e) {
-      if (!(e instanceof ApiError) || e.status === 0)
-        setError(t("login.serverProblem"));
+      if (!(e instanceof ApiError) || e.status === 0) setError(t("login.serverProblem"));
       else if (e.status === 401) setError(t("account.badLogin"));
       else if (e.status === 409) setError(t("account.taken"));
       else if (e.status === 429) setError(t("login.tooManyTries"));
@@ -363,102 +365,106 @@ function LearnerLogin() {
     }
   };
 
+  const switchTo = (m: "login" | "register") => {
+    setMode(m);
+    setError(null);
+  };
+
   return (
     <form
-      className="card space-y-3 p-5"
+      className="card space-y-4 p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
       data-testid="account-form"
     >
-      <p className="muted">{t("account.intro")}</p>
+      {canSignUp && (
+        <div className="grid grid-cols-2 gap-1 rounded-2xl p-1" style={{ background: "var(--surface-2)" }} role="group">
+          <button type="button" className={`btn border-0 ${register ? "btn-primary" : ""}`} aria-pressed={register} onClick={() => switchTo("register")} data-testid="mode-register">
+            ✨ {t("account.newHere")}
+          </button>
+          <button type="button" className={`btn border-0 ${!register ? "btn-primary" : ""}`} aria-pressed={!register} onClick={() => switchTo("login")} data-testid="mode-login">
+            🔑 {t("account.haveOne")}
+          </button>
+        </div>
+      )}
+      <div>
+        <h2 className="text-2xl font-bold">{register ? t("account.createTitle") : t("account.welcomeBack")}</h2>
+        <p className="muted">{register ? t("account.intro") : t("account.loginIntro")}</p>
+      </div>
       <div>
         <label className="mb-1 block font-bold" htmlFor="l-user">
           {t("account.username")}
         </label>
-        <input
-          id="l-user"
-          className="field"
-          dir="ltr"
-          value={username}
-          onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-          required
-          maxLength={20}
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-        />
-        {mode === "register" && (
-          <p className="muted mt-1 text-sm">{t("account.usernameHelp")}</p>
-        )}
+        <div className="flex gap-2">
+          <input
+            id="l-user"
+            className="field flex-1"
+            dir="ltr"
+            value={username}
+            onChange={(e) => setUsername(e.target.value.replace(/\s/g, "").toLowerCase())}
+            required
+            maxLength={20}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder={register ? "brave.panda42" : ""}
+          />
+          {register && (
+            <button type="button" className="btn" onClick={() => setUsername(funUsername())} title={t("account.dice")} aria-label={t("account.dice")} data-testid="username-dice">
+              🎲
+            </button>
+          )}
+        </div>
+        {register && <p className="muted mt-1 text-sm">{t("account.usernameHelp")}</p>}
       </div>
       <div>
         <label className="mb-1 block font-bold" htmlFor="l-pass">
           {t("login.password")}
         </label>
-        <input
-          id="l-pass"
-          type="password"
-          className="field"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-        />
-        {mode === "register" && (
-          <p className="muted mt-1 text-sm">{t("account.passwordHelp")}</p>
-        )}
+        <div className="flex gap-2">
+          <input
+            id="l-pass"
+            type={show ? "text" : "password"}
+            className="field flex-1"
+            dir="ltr"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete={register ? "new-password" : "current-password"}
+          />
+          <button type="button" className="btn" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? t("account.hide") : t("account.show")} title={show ? t("account.hide") : t("account.show")}>
+            {show ? "🙈" : "👁️"}
+          </button>
+        </div>
       </div>
-      {mode === "register" && (
+      {register && (
         <div>
           <label className="mb-1 block font-bold" htmlFor="l-again">
             {t("account.again")}
           </label>
-          <input
-            id="l-again"
-            type="password"
-            className="field"
-            value={again}
-            onChange={(e) => setAgain(e.target.value)}
-            required
-            autoComplete="new-password"
-          />
+          <input id="l-again" type={show ? "text" : "password"} className="field" dir="ltr" value={again} onChange={(e) => setAgain(e.target.value)} required autoComplete="new-password" />
+          <ul className="mt-3 space-y-1 text-[15px]" aria-live="polite" data-testid="signup-checks">
+            {checks.map((c) => (
+              <li key={c.id} className={c.ok ? "font-bold" : "muted"}>
+                <span aria-hidden="true">{c.ok ? "✅" : "⚪"}</span> {t(`account.checks.${c.id}`)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {error && (
-        <p
-          className="font-bold"
-          style={{ color: "var(--danger)" }}
-          role="alert"
-        >
+        <p className="font-bold" style={{ color: "var(--danger)" }} role="alert">
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        className="btn btn-primary w-full text-lg"
-        disabled={busy}
-        data-testid="account-submit"
-      >
-        {mode === "login" ? t("account.signIn") : t("account.create")}
+      <button type="submit" className="btn btn-primary w-full text-lg" disabled={busy} data-testid="account-submit">
+        {register ? `🚀 ${t("account.create")}` : t("account.signIn")}
       </button>
-      {(canSignUp || mode === "register") && (
-        <button
-          type="button"
-          className="btn w-full"
-          onClick={() => {
-            setMode(mode === "login" ? "register" : "login");
-            setError(null);
-          }}
-          data-testid="account-switch"
-        >
-          {mode === "login"
-            ? t("account.needAccount")
-            : t("account.haveAccount")}
-        </button>
-      )}
-      {mode === "login" && (
+      {register ? (
+        <p className="muted text-center text-sm">🔒 {t("account.privacy")}</p>
+      ) : (
         <p className="muted text-center text-sm">🔑 {t("account.forgot")}</p>
       )}
     </form>

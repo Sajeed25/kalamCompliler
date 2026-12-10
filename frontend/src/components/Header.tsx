@@ -3,6 +3,7 @@ import { navigate } from "../lib/router";
 import { useSession } from "../lib/auth";
 import { signOut } from "../lib/programSync";
 import { useServerConfig } from "../lib/serverConfig";
+import { useProgress } from "../lib/progress";
 import SettingsMenu from "./SettingsMenu";
 import type { ReactNode } from "react";
 
@@ -10,6 +11,7 @@ export default function Header({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const session = useSession();
   const server = useServerConfig(); // no backend (e.g. web hosting) = no accounts
+  const avatar = useProgress().profile?.avatar;
   return (
     <header className="relative flex flex-wrap items-center gap-2 px-3 py-2 sm:px-4" style={{ background: "var(--surface)" }}>
       <a href="#/" className="me-1 flex min-w-0 items-center gap-2 rounded-xl px-1 no-underline sm:gap-3" aria-label="Kalam Compiler by Robokalam — home">
@@ -29,7 +31,7 @@ export default function Header({ children }: { children?: ReactNode }) {
         {session ? (
           <>
             <a className="btn" href={session.role === "teacher" ? "#/teacher" : session.role === "learner" ? "#/account" : "#/student"} data-testid="account-link">
-              <span aria-hidden="true">{session.role === "teacher" ? "🧑‍🏫" : session.role === "learner" ? "👤" : "🎒"}</span>
+              <span aria-hidden="true">{session.role === "teacher" ? "🧑‍🏫" : session.role === "learner" ? (avatar ?? "👤") : "🎒"}</span>
               <span className="max-w-[10ch] truncate">{session.name}</span>
             </a>
             <button
@@ -45,10 +47,18 @@ export default function Header({ children }: { children?: ReactNode }) {
             </button>
           </>
         ) : server?.accounts_enabled ? (
-          <a className="btn" href="#/login">
-            <span aria-hidden="true">🔑</span>
-            <span className="text-sm sm:text-base">{t("nav.login")}</span>
-          </a>
+          <>
+            {server.learner_signup === true && (
+              <a className="btn btn-primary hidden sm:inline-flex" href="#/login?as=signup" data-testid="signup-link">
+                <span aria-hidden="true">✨</span>
+                <span className="text-sm sm:text-base">{t("nav.signup")}</span>
+              </a>
+            )}
+            <a className="btn" href="#/login">
+              <span aria-hidden="true">🔑</span>
+              <span className="text-sm sm:text-base">{t("nav.login")}</span>
+            </a>
+          </>
         ) : null}
         <SettingsMenu />
       </nav>

@@ -6,11 +6,14 @@ import { useSession } from "../lib/auth";
 import { navigate } from "../lib/router";
 import { signOut, syncPrograms } from "../lib/programSync";
 import { KalamFace } from "./Mascot";
+import Journey from "./Journey";
+import { useProgress } from "../lib/progress";
 
 /** A personal account's own page: what is saved, change password, delete the account. */
 export default function AccountScreen() {
   const { t } = useTranslation();
   const session = useSession();
+  const avatar = useProgress().profile?.avatar;
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -47,7 +50,13 @@ export default function AccountScreen() {
       <Header />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-6">
         <div className="flex flex-wrap items-center gap-4">
-          <KalamFace size={64} mood="happy" />
+          {avatar ? (
+            <a href="#/welcome" className="text-6xl no-underline" title={t("account.changeBuddy")} aria-label={t("account.changeBuddy")}>
+              {avatar}
+            </a>
+          ) : (
+            <KalamFace size={64} mood="happy" />
+          )}
           <div>
             <h1 className="brand-title text-3xl">
               {t("account.hello", { name: session.name })}
@@ -75,6 +84,10 @@ export default function AccountScreen() {
             </button>
           </div>
         </div>
+        <Journey />
+        <a className="btn" href="#/welcome" data-testid="change-buddy">
+          🎨 {t("account.changeBuddy")}
+        </a>
         <ChangePassword />
         <DeleteAccount />
       </main>
