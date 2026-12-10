@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings, updateSettings, FONT_MAX, FONT_MIN } from "../lib/settings";
 import { UI_LANGUAGES, setUiLanguage } from "../i18n";
+import Icon from "./Icon";
 import { startTour } from "../lib/tour";
 
 const OfflineDialog = lazy(() => import("./OfflineDialog"));
@@ -29,7 +30,7 @@ export default function SettingsMenu() {
   return (
     <div className="relative" ref={ref}>
       <button className="btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
-        <span aria-hidden="true">⚙️</span>
+        <Icon name="gear" size={24} />
         <span className="text-sm sm:text-base">{t("settings.title")}</span>
       </button>
       {open && (

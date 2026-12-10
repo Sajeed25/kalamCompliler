@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { PROGRAMS_PULLED } from "../lib/programSync";
 import { useProgress, type Progress } from "../lib/progress";
 import { listProjects } from "../lib/projects";
+import Icon, { type IconName } from "./Icon";
 import { LANG_IDS, type LangId } from "../languages";
 
 export interface JourneyStep {
   id: string;
-  emoji: string;
+  icon: IconName;
   href: string;
   done: boolean;
 }
@@ -18,12 +19,12 @@ export function journeySteps(p: Progress, hasPrograms: boolean): JourneyStep[] {
   const lang: LangId = goal && goal !== "blocks" && (LANG_IDS as readonly string[]).includes(goal) ? (goal as LangId) : "python";
   const doneWith = (prefix: string) => Object.keys(p.done).some((k) => k.startsWith(prefix));
   return [
-    { id: "run", emoji: "▶️", href: `#/code/${lang}`, done: !!p.badges.first_run },
-    { id: "change", emoji: "✏️", href: `#/code/${lang}`, done: !!p.badges.creator },
-    { id: "keep", emoji: "📁", href: `#/code/${lang}`, done: hasPrograms },
-    { id: "fix", emoji: "🐞", href: `#/code/${lang}`, done: !!p.badges.bug_fixer },
-    { id: "robot", emoji: "🤖", href: "#/robot/1", done: doneWith("robot/") },
-    { id: "challenge", emoji: "🏁", href: "#/challenges", done: doneWith("challenge/") },
+    { id: "run", icon: "play", href: `#/code/${lang}`, done: !!p.badges.first_run },
+    { id: "change", icon: "pencil", href: `#/code/${lang}`, done: !!p.badges.creator },
+    { id: "keep", icon: "folder", href: `#/code/${lang}`, done: hasPrograms },
+    { id: "fix", icon: "bug", href: `#/code/${lang}`, done: !!p.badges.bug_fixer },
+    { id: "robot", icon: "robot", href: "#/robot/1", done: doneWith("robot/") },
+    { id: "challenge", icon: "flag", href: "#/challenges", done: doneWith("challenge/") },
   ];
 }
 
@@ -48,8 +49,8 @@ export default function Journey({ compact = false }: { compact?: boolean }) {
   return (
     <section className="card p-5" aria-labelledby="journey-title" data-testid="journey">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="journey-title" className="text-xl font-bold">
-          🧭 {t("journey.title")}
+        <h2 id="journey-title" className="flex items-center gap-2 text-xl font-bold">
+          <Icon name="compass" size={30} /> {t("journey.title")}
         </h2>
         <span className="font-bold" data-testid="journey-count">
           {t("journey.count", { done, total: steps.length })}
@@ -67,10 +68,10 @@ export default function Journey({ compact = false }: { compact?: boolean }) {
         <div className="h-full rounded-full transition-all" style={{ width: `${(done / steps.length) * 100}%`, background: "linear-gradient(90deg, var(--brand-green), var(--brand-sky))" }} />
       </div>
       {all ? (
-        <p className="text-lg font-bold">🏆 {t("journey.allDone")}</p>
+        <p className="flex items-center gap-2 text-lg font-bold"><Icon name="medal" size={32} /> {t("journey.allDone")}</p>
       ) : compact && next ? (
         <a href={next.href} className="btn btn-primary w-full justify-center text-lg" data-testid="journey-next">
-          {next.emoji} {t("journey.next")}: {t(`journey.steps.${next.id}`)}
+          <Icon name={next.icon} size={28} /> {t("journey.next")}: {t(`journey.steps.${next.id}`)}
         </a>
       ) : (
         <ol className="grid gap-2 sm:grid-cols-2">
@@ -83,9 +84,7 @@ export default function Journey({ compact = false }: { compact?: boolean }) {
                 data-testid={`journey-${s.id}`}
                 data-done={s.done}
               >
-                <span className="text-2xl" aria-hidden="true">
-                  {s.done ? "✅" : s.emoji}
-                </span>
+                <Icon name={s.done ? "check" : s.icon} size={32} />
                 <span className={s.done ? "line-through opacity-70" : "font-bold"}>{t(`journey.steps.${s.id}`)}</span>
                 <span className="sr-only">{s.done ? t("journey.doneLabel") : ""}</span>
               </a>

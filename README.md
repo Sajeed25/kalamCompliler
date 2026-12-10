@@ -4,6 +4,8 @@ A friendly online code editor for **Python, C, C++, Java and JavaScript**, built
 A free online compiler for **learners everywhere**, by **Robokalam**: for school coding labs, training centres and home. **Zero ads, zero distractions.** Made with ❤️ in Hyderabad, India.
 
 * Pick a language, press **▶ Run**. No sign-up.
+* **Blocks** is the first language on the home page: snap blocks together (Blockly), no typing, then see and run the Python they make.
+* **Kalam's own 3D icons** in Robokalam colours (hand-drawn SVG, no icon fonts or stock images); see them all at `#/icons`.
 * **Python runs inside the browser** (Pyodide/WebAssembly): instant, works offline after the first visit, supports `input()` and `turtle`.
 * **C and C++ run on the server** in a sandbox (Piston), **or entirely in the browser** (Clang → WebAssembly) when there is no backend, e.g. on Node.js/static web hosting. Input is typed right inside the output screen either way.
 * **Java runs entirely in the browser** (OpenJDK `javac` + TeaVM → WebAssembly, about 4 MB downloaded once): no Java server is needed on any host. `Scanner` input, friendly explanations of `javac` errors and exceptions with the student's line number. Limits: no files, network or `System.setIn`; a wrong cast doesn't throw `ClassCastException`.

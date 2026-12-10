@@ -10,6 +10,7 @@ import { ACTIVITIES } from "../activities";
 import { localized } from "../examples";
 import { useProgress } from "../lib/progress";
 import Journey from "./Journey";
+import Icon, { LangIcon } from "./Icon";
 
 /** Binary digits, like the Robokalam globe, used as a soft card pattern. */
 const BINARY = "10110 01011 10010 11101 00110 10101 01101 11010";
@@ -22,6 +23,19 @@ export default function Home() {
   const [level, setLevel] = useState<0 | 1 | 2 | 3>(0);
   const tips = t("tips", { returnObjects: true }) as string[];
   const tip = useMemo(() => tips[Math.floor(Math.random() * tips.length)], [tips]);
+  // Blocks first (no typing: the easiest start), then the typed languages.
+  const cards = [
+    { id: "blocks" as const, href: "#/blocks", name: t("welcome.blocks"), text: t("home.cards.blocks"), bg: "linear-gradient(135deg, #98bd3a 0%, #01bce1 100%)", fg: "#023152", preload: undefined },
+    ...LANG_IDS.map((id) => ({
+      id,
+      href: `#/code/${id}`,
+      name: LANGUAGES[id].name,
+      text: t(`home.cards.${id}`),
+      bg: LANGUAGES[id].card.bg,
+      fg: LANGUAGES[id].card.fg,
+      preload: () => getRunner(id).preload(),
+    })),
+  ];
   const activities = ACTIVITIES.filter((a) => level === 0 || a.level === level);
 
   useEffect(() => {
@@ -36,8 +50,8 @@ export default function Home() {
         <p className="muted mb-4 text-center text-lg">{t("home.subtitle")}</p>
         <ul className="mb-8 flex flex-wrap justify-center gap-2" aria-label={t("home.promise")}>
           {(["free", "noAds", "focus", "safe"] as const).map((k, i) => (
-            <li key={k} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: "var(--surface-2)" }}>
-              <span aria-hidden="true">{["💚", "🚫", "🎯", "🔒"][i]}</span> {t(`home.promises.${k}`)}
+            <li key={k} className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style={{ background: "var(--surface-2)" }}>
+              <Icon name={(["heart", "noads", "target", "shield"] as const)[i]} size={20} /> {t(`home.promises.${k}`)}
             </li>
           ))}
         </ul>
@@ -46,9 +60,13 @@ export default function Home() {
           <section className="mb-8 grid gap-4 lg:grid-cols-[2fr_3fr]" data-testid="welcome-back">
             <div className="card flex flex-col justify-center gap-3 p-5">
               <div className="flex items-center gap-3">
-                <span className="text-5xl" aria-hidden="true">
-                  {progress.profile?.avatar ?? "👤"}
-                </span>
+                {progress.profile?.avatar ? (
+                  <span className="text-5xl" aria-hidden="true">
+                    {progress.profile.avatar}
+                  </span>
+                ) : (
+                  <Icon name="user" size={56} />
+                )}
                 <h2 className="brand-title text-2xl">{t("home.welcomeBack", { name: session.name })}</h2>
               </div>
               {progress.profile?.welcomed ? (
@@ -71,9 +89,7 @@ export default function Home() {
             style={{ background: "linear-gradient(120deg, #024067 0%, #035a8f 60%, #01BCE1 140%)" }}
             data-testid="signup-banner"
           >
-            <span className="text-6xl" aria-hidden="true">
-              🎒
-            </span>
+            <Icon name="rocket" size={80} />
             <div className="flex-1">
               <h2 className="text-2xl font-bold">{t("home.signupTitle")}</h2>
               <p className="opacity-90">{t("home.signupText")}</p>
@@ -90,37 +106,39 @@ export default function Home() {
         )}
 
         <ul className="grid gap-5 sm:grid-cols-3" aria-label={t("home.chooseLanguage")}>
-          {LANG_IDS.map((id) => {
-            const l = LANGUAGES[id];
-            return (
-              <li key={id}>
-                <a
-                  href={`#/code/${id}`}
-                  data-testid={`lang-card-${id}`}
-                  onPointerEnter={() => getRunner(id).preload()}
-                  onFocus={() => getRunner(id).preload()}
-                  className="relative flex h-full min-h-48 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl p-6 text-center no-underline shadow-md transition hover:-translate-y-1 hover:shadow-xl focus-visible:-translate-y-1"
-                  style={{ background: l.card.bg, color: l.card.fg }}
+          {cards.map((c) => (
+            <li key={c.id}>
+              <a
+                href={c.href}
+                data-testid={`lang-card-${c.id}`}
+                onPointerEnter={c.preload}
+                onFocus={c.preload}
+                className="relative flex h-full min-h-48 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl p-6 text-center no-underline shadow-md transition hover:-translate-y-1 hover:shadow-xl focus-visible:-translate-y-1"
+                style={{ background: c.bg, color: c.fg }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 select-none overflow-hidden break-all p-2 font-mono text-xl font-bold leading-tight opacity-[0.1]"
+                  style={{ maskImage: "radial-gradient(ellipse at center, transparent 45%, black 85%)", WebkitMaskImage: "radial-gradient(ellipse at center, transparent 45%, black 85%)" }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 select-none overflow-hidden break-all p-2 font-mono text-xl font-bold leading-tight opacity-[0.1]"
-                    style={{ maskImage: "radial-gradient(ellipse at center, transparent 45%, black 85%)", WebkitMaskImage: "radial-gradient(ellipse at center, transparent 45%, black 85%)" }}
-                  >
-                    {BINARY.repeat(4)}
+                  {BINARY.repeat(4)}
+                </span>
+                {c.id === "blocks" && (
+                  <span className="absolute end-3 top-3 rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: "#ffffff", color: "#024067" }}>
+                    🌱 {t("welcome.beginner")}
                   </span>
-                  <span className="relative text-6xl" aria-hidden="true">
-                    {l.emoji}
-                  </span>
-                  <span dir="ltr" className="relative font-[family-name:var(--brand-font)] text-4xl">{l.name}</span>
-                  <span className="relative text-lg font-bold leading-snug">{t(`home.cards.${id}`)}</span>
-                  <span className="relative mt-1 rounded-full px-5 py-1.5 font-bold" style={{ background: "#024067", color: "#ffffff" }}>
-                    {t("home.start")} <span className="inline-block rtl:-scale-x-100">→</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
+                )}
+                <LangIcon id={c.id} size={84} className="relative" />
+                <span dir="ltr" className="relative font-[family-name:var(--brand-font)] text-4xl">
+                  {c.name}
+                </span>
+                <span className="relative text-lg font-bold leading-snug">{c.text}</span>
+                <span className="relative mt-1 rounded-full px-5 py-1.5 font-bold" style={{ background: "#024067", color: "#ffffff" }}>
+                  {t("home.start")} <span className="inline-block rtl:-scale-x-100">→</span>
+                </span>
+              </a>
+            </li>
+          ))}
         </ul>
 
         <div className="mx-auto mt-8 max-w-2xl">
@@ -187,19 +205,17 @@ export default function Home() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
-                { id: "challenges", href: "#/challenges", emoji: "🏁", color: "#98BD3A" },
-                { id: "quiz", href: "#/quiz", emoji: "🤔", color: "#F9A912" },
-                { id: "robot", href: "#/robot/1", emoji: "🤖", color: "#01BCE1" },
-                { id: "blocks", href: "#/blocks", emoji: "🧱", color: "#024067" },
-                { id: "cheatsheets", href: "#/cheatsheet/python", emoji: "🧾", color: "#F9A912" },
-                { id: "certificates", href: "#/certificates", emoji: "📜", color: "#98BD3A" },
+                { id: "challenges", href: "#/challenges", icon: "flag", color: "#98BD3A" },
+                { id: "quiz", href: "#/quiz", icon: "quiz", color: "#F9A912" },
+                { id: "robot", href: "#/robot/1", icon: "robot", color: "#01BCE1" },
+                { id: "blocks", href: "#/blocks", icon: "blocks", color: "#024067" },
+                { id: "cheatsheets", href: "#/cheatsheet/python", icon: "sheet", color: "#F9A912" },
+                { id: "certificates", href: "#/certificates", icon: "certificate", color: "#98BD3A" },
               ] as const
             ).map((x) => (
               <li key={x.id}>
                 <a href={x.href} className="card flex h-full flex-col gap-1 p-4 no-underline transition hover:-translate-y-0.5 hover:shadow-lg" style={{ color: "var(--text)", borderTop: `6px solid ${x.color}` }} data-testid={`learn-${x.id}`}>
-                  <span className="text-4xl" aria-hidden="true">
-                    {x.emoji}
-                  </span>
+                  <Icon name={x.icon} size={48} />
                   <span className="text-lg font-bold">{t(`learn.${x.id}.title`)}</span>
                   <span className="muted text-[15px] leading-snug">{t(`learn.${x.id}.text`)}</span>
                 </a>
