@@ -23,6 +23,13 @@ const SCHEMA = [
     "id %ID%, assignment_id INTEGER NOT NULL, student_id INTEGER NOT NULL, code %LONG% NOT NULL, results_json %LONG% NOT NULL, passed INTEGER NOT NULL, total INTEGER NOT NULL, created_at VARCHAR(32) NOT NULL",
   ],
   ["exam_starts", "assignment_id INTEGER NOT NULL, student_id INTEGER NOT NULL, started_at VARCHAR(32) NOT NULL, PRIMARY KEY (assignment_id, student_id)"],
+  // Personal accounts: username + password only (no email, real name or age).
+  ["learners", "id %ID%, username VARCHAR(20) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, progress_json %LONG% NOT NULL, created_at VARCHAR(32) NOT NULL, last_login_at VARCHAR(32)"],
+  // Named programs ("My programs") of any logged-in user; owner = "learner:5", "student:3"...
+  [
+    "programs",
+    "id %ID%, owner VARCHAR(24) NOT NULL, client_id VARCHAR(48) NOT NULL, language VARCHAR(12) NOT NULL, name VARCHAR(40) NOT NULL, code %LONG% NOT NULL, updated_at VARCHAR(32) NOT NULL, UNIQUE (owner, client_id)",
+  ],
   ["shares", "id %ID%, slug VARCHAR(16) NOT NULL UNIQUE, language VARCHAR(10) NOT NULL, title VARCHAR(80), code %LONG% NOT NULL, created_at VARCHAR(32) NOT NULL"],
 ];
 
@@ -31,6 +38,7 @@ const INDEXES = [
   ["idx_assign_class", "assignments", "class_id"],
   ["idx_sub_assign", "submissions", "assignment_id"],
   ["idx_sub_student", "submissions", "student_id"],
+  ["idx_programs_owner", "programs", "owner"],
 ];
 
 export async function openDatabase(url) {

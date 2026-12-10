@@ -10,6 +10,8 @@ export interface ServerConfig {
   grading?: "server" | "browser";
   /** No teacher account exists yet: the first sign-up becomes the admin. */
   setup_needed?: boolean;
+  /** Anyone may create a personal account (username + password). */
+  learner_signup?: boolean;
   limits: { cpu_seconds: number; memory_mb: number; max_output_kb: number; min_seconds_between_runs: number };
 }
 

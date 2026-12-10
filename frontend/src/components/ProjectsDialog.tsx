@@ -8,6 +8,8 @@ interface Props {
   lang: LangId;
   /** Open project id, or null for the unnamed program. */
   current: string | null;
+  /** Logged in: named programs are kept in this account too. */
+  accountName?: string | null;
   onOpen: (id: string | null) => void;
   /** Keep the code in the editor under a new name. */
   onKeep: (name: string) => void;
@@ -17,7 +19,7 @@ interface Props {
 }
 
 /** "My programs": several named programs per language, kept in this browser. */
-export default function ProjectsDialog({ lang, current, onOpen, onKeep, onNew, onClose }: Props) {
+export default function ProjectsDialog({ lang, current, accountName, onOpen, onKeep, onNew, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const [projects, setProjects] = useState<Project[]>(() => listProjects(lang));
   const [name, setName] = useState("");
@@ -101,7 +103,9 @@ export default function ProjectsDialog({ lang, current, onOpen, onKeep, onNew, o
 
   return (
     <Modal title={`📁 ${t("projects.title")}`} onClose={onClose}>
-      <p className="muted mb-4 text-[15px]">{t("projects.help")}</p>
+      <p className="muted mb-4 text-[15px]" data-testid="projects-help">
+        {accountName ? "☁️ " + t("projects.helpAccount", { name: accountName }) : t("projects.help")}
+      </p>
 
       <form
         className="mb-4"

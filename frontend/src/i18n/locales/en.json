@@ -497,7 +497,7 @@
     "title": "Log in",
     "student": "I'm a student",
     "teacher": "I'm a teacher",
-    "noLoginNeeded": "You don't need to log in to code — only for class assignments.",
+    "noLoginNeeded": "You don't need to log in to code. Log in to keep your programs on every computer, or for class assignments.",
     "classCode": "Type your class code",
     "next": "Next",
     "classNotFound": "We couldn't find that class code. Check it with your teacher.",
@@ -628,7 +628,9 @@
       "students": "Students",
       "assignments": "Assignments",
       "submissions": "Checks",
-      "shares": "Shared programs"
+      "shares": "Shared programs",
+      "learners": "Own accounts",
+      "programs": "Saved programs"
     },
     "week": "Checks in the last 7 days",
     "inviteTitle": "Teacher invite code",
@@ -638,7 +640,12 @@
     "inviteSave": "Save code",
     "addTeacher": "Add a teacher",
     "teacherAdded": "Teacher account created.",
-    "teachers": "Teachers"
+    "teachers": "Teachers",
+    "resetTitle": "Reset an own-account password",
+    "resetHelp": "For students who made their own account and forgot the password. Type their username and a new password, then tell them.",
+    "resetButton": "Reset password",
+    "resetDone": "Password reset for {{name}}.",
+    "noSuchUser": "No account with that username."
   },
   "crash": {
     "title": "Oops, this page tripped over 🙈",
@@ -931,7 +938,8 @@
     "empty": "No saved {{lang}} programs yet. Give this one a name to keep it.",
     "saved": "Saved {{when}}",
     "full": "You have {{max}} programs. Delete one to keep another.",
-    "kept": "Saved as “{{name}}”"
+    "kept": "Saved as “{{name}}”",
+    "helpAccount": "Saved to your account {{name}} — you'll find these on any computer."
   },
   "cheatsheet": {
     "title": "{{lang}} cheatsheet",
@@ -960,5 +968,38 @@
     "openFull": "Open in Kalam Compiler",
     "noInput": "To type answers, open this program in Kalam Compiler ↗",
     "label": "{{lang}} program you can run"
+  },
+  "account": {
+    "tab": "My own account",
+    "intro": "Make your own account to keep your programs, stars and badges on every computer. No email needed.",
+    "username": "Username",
+    "usernameHelp": "3–20 letters or numbers, like ravi.k7. Don't use your full name.",
+    "passwordHelp": "At least 6 characters. Don't share it with friends.",
+    "again": "Type the password again",
+    "signIn": "Sign in",
+    "create": "Create my account",
+    "needAccount": "New here? Create an account",
+    "haveAccount": "Already have an account? Sign in",
+    "mismatch": "The two passwords are not the same.",
+    "taken": "That username is taken. Try another one.",
+    "badUsername": "Username: 3–20 small letters, numbers, dot, dash or underscore.",
+    "badLogin": "Username or password is not right.",
+    "shortPassword": "Password needs at least 6 characters and must not be your username.",
+    "signupOff": "New accounts are switched off on this school's server. Ask your teacher.",
+    "forgot": "Forgot your password? Ask your teacher or school admin to reset it.",
+    "hello": "Hi {{name}}!",
+    "synced": "Your named programs, stars and badges are saved to your account. Log in on any computer to get them back.",
+    "programs_one": "{{count}} program saved",
+    "programs_other": "{{count}} programs saved",
+    "startCoding": "Start coding",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed!",
+    "wrongPassword": "That password isn't right.",
+    "deleteTitle": "Delete my account",
+    "deleteHelp": "This removes your account and every program saved in it. It can't be undone.",
+    "deleteConfirm": "Really delete your account and all its programs?",
+    "deleteButton": "Delete account forever"
   }
 }

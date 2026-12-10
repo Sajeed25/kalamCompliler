@@ -25,6 +25,8 @@ import { navigate, routeQuery } from "../lib/router";
 import { findActivity, type Activity } from "../activities";
 import ProjectsDialog from "./ProjectsDialog";
 import { createProject, currentProject, projectKey, projectName, setCurrentProject } from "../lib/projects";
+import { PROGRAMS_PULLED } from "../lib/programSync";
+import { useSession } from "../lib/auth";
 
 interface Workspace {
   code: string;
@@ -71,6 +73,17 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     return currentProject(lang);
   });
   const key = storageKey ?? (projectId ? projectKey(projectId) : workspaceKey(lang));
+  // A newer copy of the open program came from the user's account: show it.
+  const [pulls, setPulls] = useState(0);
+  useEffect(() => {
+    const onPull = (e: Event) => {
+      if (projectId && (e as CustomEvent<string[]>).detail.includes(projectId)) setPulls((n) => n + 1);
+    };
+    window.addEventListener(PROGRAMS_PULLED, onPull);
+    return () => window.removeEventListener(PROGRAMS_PULLED, onPull);
+  }, [projectId]);
+  const session = useSession();
+  const accountName = session?.role === "learner" || session?.role === "student" ? session.name : null;
   const openProjectName = projectName(lang, projectId);
 
   const initial = useMemo<Workspace>(() => {
@@ -79,7 +92,8 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     if (starterCode != null) return { code: starterCode, exampleId: null };
     const ex = EXAMPLES[lang][0];
     return { code: ex.code, exampleId: ex.id };
-  }, [key, lang, starterCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, lang, starterCode, pulls]);
 
   const [code, setCode] = useState(initial.code);
   const [exampleId, setExampleId] = useState<string | null>(initial.exampleId);
@@ -603,6 +617,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         <ProjectsDialog
           lang={lang}
           current={projectId}
+          accountName={accountName}
           onOpen={switchProject}
           onKeep={(name) => {
             const p = createProject(lang, name, code, exampleId);

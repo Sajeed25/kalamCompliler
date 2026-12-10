@@ -21,6 +21,9 @@ const listKey = (lang: LangId) => `kalam:projects:${lang}`;
 const currentKey = (lang: LangId) => `kalam:current:${lang}`;
 export const projectKey = (id: string) => `kalam:proj:${id}`;
 
+/** Tells the account sync (programSync.ts) that a program was deleted here. */
+export const PROJECT_DELETED = "kalam:project-deleted";
+
 export function listProjects(lang: LangId): Project[] {
   const list = getJSON<unknown>(listKey(lang), []);
   if (!Array.isArray(list)) return [];
@@ -69,6 +72,27 @@ export function renameProject(lang: LangId, id: string, name: string): boolean {
 }
 
 export function deleteProject(lang: LangId, id: string): void {
+  saveList(
+    lang,
+    listProjects(lang).filter((p) => p.id !== id),
+  );
+  safeRemove(projectKey(id));
+  if (safeGet(currentKey(lang)) === id) setCurrentProject(lang, null);
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(PROJECT_DELETED, { detail: id }));
+}
+
+/** Adds or replaces a program from the user's account (no limit check: the server has one). */
+export function putLocalProject(lang: LangId, project: { id: string; name: string }, code: string, savedAt: number): void {
+  const list = listProjects(lang);
+  const old = list.find((p) => p.id === project.id);
+  const next = old ? list.map((p) => (p.id === project.id ? { ...p, name: project.name } : p)) : [{ id: project.id, name: cleanName(project.name) || project.id, created: savedAt }, ...list];
+  const prev = getJSON<{ exampleId?: string | null } | null>(projectKey(project.id), null);
+  setJSON(projectKey(project.id), { code, exampleId: prev?.exampleId ?? null, savedAt });
+  saveList(lang, next);
+}
+
+/** Removes a program from this browser only (logging out, or deleted on another computer). */
+export function removeLocalProject(lang: LangId, id: string): void {
   saveList(
     lang,
     listProjects(lang).filter((p) => p.id !== id),

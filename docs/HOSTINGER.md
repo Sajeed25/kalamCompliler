@@ -84,6 +84,7 @@ Optional settings (same place as `KALAM_DATABASE_URL`):
 | `KALAM_SECRET_KEY` | Signs logins. Made automatically and stored in the database if not set. |
 | `KALAM_ADMIN_EMAIL`, `KALAM_ADMIN_PASSWORD` | Creates this admin on start (instead of first sign-up). |
 | `KALAM_TEACHER_INVITE_CODE` | Starting invite code (the admin can change it in the app). |
+| `KALAM_LEARNER_SIGNUP` | `false` turns off sign-up for **own accounts** (username + password). Default: on. The two new tables (`learners`, `programs`) are created automatically on start. |
 
 If the database can't be reached, the site still works for coding; the log says
 `Classroom features OFF` with the reason.

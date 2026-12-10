@@ -227,3 +227,75 @@ test("bad input is rejected cleanly", async () => {
   const r = await fetch(`${BASE}/api/classes`, { method: "POST", headers: { Authorization: `Bearer ${teacher}`, "Content-Type": "application/json" }, body: "{bad json" });
   assert.equal(r.status, 400);
 });
+
+test("personal accounts: sign up, log in, no duplicates, rate-limited wrong passwords", async () => {
+  assert.equal((await call("GET", "/api/config")).data.learner_signup, true);
+  let r = await call("POST", "/api/auth/learner/register", { username: "Asha_07", password: "rocket" });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.learner.username, "asha_07");
+  const token = r.data.token;
+  assert.deepEqual((await call("GET", "/api/auth/me", undefined, token)).data, { role: "learner", id: r.data.learner.id, username: "asha_07" });
+  assert.equal((await call("POST", "/api/auth/learner/register", { username: "ASHA_07", password: "another1" })).status, 409);
+  for (const [username, password] of [["ab", "rocket"], ["has space", "rocket"], ["-dash", "rocket"], ["ravi", "12345"], ["ravi", "ravi"]]) {
+    assert.equal((await call("POST", "/api/auth/learner/register", { username, password })).status, 422, `${username}/${password}`);
+  }
+  r = await call("POST", "/api/auth/learner/login", { username: "asha_07", password: "rocket" });
+  assert.equal(r.status, 200);
+  assert.equal((await call("POST", "/api/auth/learner/login", { username: "asha_07", password: "wrong" })).status, 401);
+  assert.equal((await call("POST", "/api/auth/learner/login", { username: "nobody", password: "rocket" })).status, 401);
+  // A personal account is not a teacher or a class student.
+  assert.equal((await call("GET", "/api/classes", undefined, token)).status, 403);
+  assert.equal((await call("GET", "/api/student/assignments", undefined, token)).status, 403);
+});
+
+test("personal accounts keep programs and progress on the server", async () => {
+  const { data } = await call("POST", "/api/auth/learner/register", { username: "ravi.k", password: "secret12" });
+  const t = data.token;
+  let r = await call("PUT", "/api/programs/python-abc-1", { language: "python", name: "My game", code: "print('hi')\n" }, t);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.name, "My game");
+  await call("PUT", "/api/programs/javascript-x", { language: "javascript", name: "Clock", code: "console.log(1)" }, t);
+  await call("PUT", "/api/programs/python-abc-1", { language: "python", name: "Snake", code: "print('v2')\n" }, t);
+  r = await call("GET", "/api/programs", undefined, t);
+  assert.equal(r.data.length, 2);
+  assert.deepEqual(r.data.find((p) => p.id === "python-abc-1").code, "print('v2')\n");
+  // Programs belong to their owner only.
+  const other = (await call("POST", "/api/auth/learner/register", { username: "other_kid", password: "secret12" })).data.token;
+  assert.equal((await call("GET", "/api/programs", undefined, other)).data.length, 0);
+  await call("DELETE", "/api/programs/python-abc-1", undefined, other);
+  assert.equal((await call("GET", "/api/programs", undefined, t)).data.length, 2);
+  assert.equal((await call("DELETE", "/api/programs/python-abc-1", undefined, t)).status, 200);
+  assert.equal((await call("GET", "/api/programs", undefined, t)).data.length, 1);
+  assert.equal((await call("GET", "/api/programs")).status, 401);
+  assert.equal((await call("PUT", "/api/programs/x", { language: "basic", name: "a", code: "" }, t)).status, 422);
+  // Stars and badges, like class students.
+  assert.equal((await call("PUT", "/api/progress", { stars: { "python/hello": 2 }, badges: { first_run: "2026-01-01" } }, t)).status, 200);
+  assert.equal((await call("GET", "/api/progress", undefined, t)).data.stars["python/hello"], 2);
+});
+
+test("personal accounts: change password, admin reset, delete account removes everything", async () => {
+  const { data } = await call("POST", "/api/auth/learner/register", { username: "meena", password: "first1" });
+  const t = data.token;
+  assert.equal((await call("PUT", "/api/auth/learner/password", { old_password: "nope", new_password: "second2" }, t)).status, 403);
+  assert.equal((await call("PUT", "/api/auth/learner/password", { old_password: "first1", new_password: "second2" }, t)).status, 200);
+  assert.equal((await call("POST", "/api/auth/learner/login", { username: "meena", password: "second2" })).status, 200);
+  // Forgot it: only an admin can set a new one.
+  assert.equal((await call("PUT", "/api/admin/learners/password", { username: "meena", password: "third33" }, t)).status, 403);
+  assert.equal((await call("PUT", "/api/admin/learners/password", { username: "meena", password: "third33" }, admin)).status, 200);
+  assert.equal((await call("PUT", "/api/admin/learners/password", { username: "ghost", password: "third33" }, admin)).status, 404);
+  const t2 = (await call("POST", "/api/auth/learner/login", { username: "meena", password: "third33" })).data.token;
+  await call("PUT", "/api/programs/c-1", { language: "c", name: "Sum", code: "int main(){}" }, t2);
+  assert.equal((await call("POST", "/api/auth/learner/delete", { password: "wrong" }, t2)).status, 403);
+  assert.equal((await call("POST", "/api/auth/learner/delete", { password: "third33" }, t2)).status, 200);
+  assert.equal((await call("GET", "/api/programs", undefined, t2)).status, 401);
+  assert.equal((await call("POST", "/api/auth/learner/login", { username: "meena", password: "third33" })).status, 401);
+  const stats = await call("GET", "/api/admin/stats", undefined, admin);
+  assert.ok(stats.data.totals.learners >= 3);
+});
+
+test("class students can keep programs on the server too", async () => {
+  const t = await login(students[0]);
+  assert.ok(t);
+  assert.equal((await call("PUT", "/api/programs/cpp-1", { language: "cpp", name: "Hello", code: "int main(){}" }, t)).status, 200);
+  assert.equal((await call("GET", "/api/programs", undefined, t)).data[0].name, "Hello");
+});

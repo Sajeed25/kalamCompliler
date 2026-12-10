@@ -76,6 +76,12 @@ export function getProgress(): Progress {
   return progress;
 }
 
+/** Forget this browser's progress (logging out: it is kept on the server). */
+export function resetProgress(): void {
+  progress = { stars: {}, badges: {}, counters: { runs: 0, fixes: 0 }, done: {} };
+  save();
+}
+
 /** Merge progress from the server (take the best of both). */
 export function mergeProgress(remote: Partial<Progress> | null | undefined): void {
   if (!remote) return;

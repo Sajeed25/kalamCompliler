@@ -148,7 +148,7 @@ export function AssignmentScreen({ id }: { id: number }) {
       </div>
     );
 
-  const owner = session.role === "student" ? session.studentId : `t${session.teacherId}`;
+  const owner = session.role === "student" ? session.studentId : session.role === "teacher" ? `t${session.teacherId}` : `l${session.learnerId}`;
   if (session.role === "student" && a.exam && !a.exam.started_at) return <ExamStart assignment={a} onStarted={setA} />;
   const blockPaste = session.role === "student" && !!a.block_paste;
   return (

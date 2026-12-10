@@ -154,5 +154,6 @@ kalam-compiler/
 |---|---|
 | Browser (localStorage) | code per language, named programs (`kalam:projects:<lang>`, `kalam:proj:<id>`, `kalam:current:<lang>`; up to 50 per language), settings, stars/badges, a random anonymous id for rate limiting |
 | PostgreSQL | teachers (name, email, password hash), classes, students (**first name + PIN hash only**), assignments, submissions (code + results), shared programs |
+| MySQL / SQLite (Node.js server, e.g. Hostinger) | the same classroom data, plus **own accounts** (`learners`: username, password hash, stars/badges JSON, created and last-login time) and **synced programs** (`programs`: owner, language, name, code — up to 50 per language per account, for own accounts and class students). No email, real name or age. |
 | Valkey | rate-limit counters only (expire automatically) |
 | Nowhere | IP addresses, analytics, tracking cookies |

@@ -49,7 +49,7 @@ export function readToken(secret, token) {
     const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString());
     if (typeof payload.exp !== "number" || payload.exp < Date.now() / 1000) return null;
     const [role, id] = String(payload.sub).split(":");
-    if ((role === "student" || role === "teacher") && /^\d+$/.test(id)) return { role, id: Number(id) };
+    if ((role === "student" || role === "teacher" || role === "learner") && /^\d+$/.test(id)) return { role, id: Number(id) };
   } catch {
     /* bad token */
   }

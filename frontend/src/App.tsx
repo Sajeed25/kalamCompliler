@@ -8,6 +8,7 @@ import { useSession } from "./lib/auth";
 import { api } from "./lib/api";
 import { getProgress, mergeProgress, useProgress, type Progress } from "./lib/progress";
 import { maybeStartTour, useTourOpen } from "./lib/tour";
+import { startProgramSync, syncPrograms } from "./lib/programSync";
 
 // Screens are split into separate files so the home page loads instantly.
 const loadEditor = () => import("./components/EditorScreen");
@@ -27,6 +28,7 @@ const QuizHome = lazy(() => import("./components/QuizScreen").then((m) => ({ def
 const QuizScreen = lazy(() => import("./components/QuizScreen").then((m) => ({ default: m.QuizScreen })));
 const RobotScreen = lazy(() => import("./components/RobotScreen"));
 const BlocksScreen = lazy(() => import("./components/BlocksScreen"));
+const AccountScreen = lazy(() => import("./components/AccountScreen"));
 const CheatsheetScreen = lazy(() => import("./components/CheatsheetScreen"));
 const CertificatesScreen = lazy(() => import("./components/CertificatesScreen"));
 const Tour = lazy(() => import("./components/Tour"));
@@ -49,7 +51,14 @@ function Loading() {
 function useProgressSync() {
   const session = useSession();
   const progress = useProgress();
-  const isStudent = session?.role === "student";
+  // Class students and personal accounts keep stars, badges and "My programs" on the server.
+  const isStudent = session?.role === "student" || session?.role === "learner";
+  const who = isStudent ? `${session.role}:${session.token.slice(-12)}` : null;
+  useEffect(() => {
+    if (!who) return;
+    void syncPrograms(true);
+    return startProgramSync();
+  }, [who]);
   useEffect(() => {
     if (!isStudent) return;
     api<Partial<Progress>>("/api/progress").then(mergeProgress).catch(() => {});
@@ -88,6 +97,7 @@ function ScreenFor({ r }: { r: string[] }) {
   if (a === "quiz") return b ? <QuizScreen key={b} id={b} /> : <QuizHome />;
   if (a === "robot") return <RobotScreen key={b ?? "1"} id={Number(b ?? 1) || 1} />;
   if (a === "blocks") return <BlocksScreen />;
+  if (a === "account") return <AccountScreen />;
   if (a === "cheatsheet") return <CheatsheetScreen key={b} lang={b && isLangId(b) ? b : "python"} />;
   if (a === "certificates") return <CertificatesScreen />;
   if (a === "teacher") {
