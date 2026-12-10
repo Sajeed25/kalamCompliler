@@ -511,3 +511,7 @@ code {
   font-size: 0.85rem;
   color: #575e75;
 }
+/* Blockly leaves a closed category flyout's scrollbar on screen (a stray grey line): hide it. */
+.kalam-blocks .blocklyFlyout[style*="display: none"] + .blocklyFlyoutScrollbar {
+  display: none;
+}

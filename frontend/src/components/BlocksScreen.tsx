@@ -488,7 +488,7 @@ export default function BlocksScreen() {
               {t("blocks.stage")}
             </span>
           </div>
-          <div className="scratch-stage" data-testid="blocks-stage">
+          <div className="scratch-stage shrink-0" data-testid="blocks-stage">
             <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} character="robo" />
           </div>
           <div className="min-h-[180px] flex-1">
