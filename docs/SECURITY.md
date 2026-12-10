@@ -26,7 +26,9 @@ For public deployments use Piston.
 * Students: first name + 4-digit PIN (Argon2-hashed). 8 wrong tries locks that student for 10 minutes.
   Teachers can reset PINs. No email, birthday or surname is ever asked for.
 * Teachers: email + password (Argon2), login rate limiting, sign-up only with the school invite code.
-* Sessions: signed JWT (HS256, `KALAM_SECRET_KEY`), 12 h for students, 7 days for teachers.
+* Own accounts (Node.js server): username (3–20 of `a-z 0-9 . _ -`) + password (≥ 6 characters, not the username), scrypt-hashed. Nothing else is asked for: the sign-up form tells kids not to use their full name. Sign-up is limited to 20 per hour per IP and login to 8 tries per 10 minutes per username. A wrong current password when changing it or deleting the account returns 403 (it doesn't log the learner out). **Delete account** removes the account and every program in it at once. There is no email reset: a school admin sets a new password (Admin → *Reset an own-account password*). `KALAM_LEARNER_SIGNUP=false` turns sign-up off; existing accounts keep working.
+* Each account (own account or class student) can read and change only its own programs and progress. Logging out uploads the latest changes, then removes the account's programs, stars and badges from the browser, for shared lab computers.
+* Sessions: signed JWT (HS256, `KALAM_SECRET_KEY`), 12 h for students, 7 days for teachers, 30 days for own accounts.
 * A teacher sees only their own classes. A student sees only their own class's assignments,
   and never the input/expected output of secret tests.
 

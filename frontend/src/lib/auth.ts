@@ -18,7 +18,15 @@ export interface TeacherSession {
   email: string;
   isAdmin: boolean;
 }
-export type Session = StudentSession | TeacherSession;
+/** A personal account: username + password, no class or teacher needed. */
+export interface LearnerSession {
+  role: "learner";
+  token: string;
+  learnerId: number;
+  /** The username. */
+  name: string;
+}
+export type Session = StudentSession | TeacherSession | LearnerSession;
 
 const KEY = "kalam:session";
 let session: Session | null = getJSON<Session | null>(KEY, null);

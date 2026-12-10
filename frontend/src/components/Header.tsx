@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { navigate } from "../lib/router";
-import { useSession, setSession } from "../lib/auth";
+import { useSession } from "../lib/auth";
+import { signOut } from "../lib/programSync";
 import { useServerConfig } from "../lib/serverConfig";
 import SettingsMenu from "./SettingsMenu";
 import type { ReactNode } from "react";
@@ -27,16 +28,17 @@ export default function Header({ children }: { children?: ReactNode }) {
         </a>
         {session ? (
           <>
-            <a className="btn" href={session.role === "teacher" ? "#/teacher" : "#/student"}>
-              <span aria-hidden="true">{session.role === "teacher" ? "🧑‍🏫" : "🎒"}</span>
+            <a className="btn" href={session.role === "teacher" ? "#/teacher" : session.role === "learner" ? "#/account" : "#/student"} data-testid="account-link">
+              <span aria-hidden="true">{session.role === "teacher" ? "🧑‍🏫" : session.role === "learner" ? "👤" : "🎒"}</span>
               <span className="max-w-[10ch] truncate">{session.name}</span>
             </a>
             <button
               className="btn"
               onClick={() => {
-                setSession(null);
                 navigate("/");
+                void signOut();
               }}
+              data-testid="logout"
             >
               <span aria-hidden="true">👋</span>
               <span className="text-sm sm:text-base">{t("nav.logout")}</span>

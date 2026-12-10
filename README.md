@@ -18,6 +18,7 @@ Made in-house by **Robokalam** (Hanamkonda, Telangana) for school coding labs an
 * **Share by link or QR code** — the program is packed into the link itself, so sharing works even without a server.
 * **Embed widget** for school websites and LMS pages: the share dialog gives an `<iframe>` code; visitors run the program right there and can open it in Kalam Compiler. Only `embed.html` may be framed by other sites.
 * **Read errors aloud** 🔊, a **welcome tour**, and **"Prepare this computer for offline"** (downloads Python, the C/C++ compiler and Java once, for labs with poor internet).
+* **Own account** (optional, on the Node.js/MySQL server): anyone can sign up with just a **username and password** — no email, real name or age. Named programs, stars and badges are saved to the account and come back on any computer; logging out clears them from a shared lab computer. Change password and delete account from the 👤 account page; a school admin resets forgotten passwords.
 * **Classrooms** (optional, runs on the Hostinger Node.js plan with MySQL): class code + name + 4-digit PIN for students, auto-checked assignments, exam mode, a teacher dashboard with class report, CSV export.
 * No ads, no trackers, no third-party requests. Everything is self-hosted.
 

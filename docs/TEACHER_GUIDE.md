@@ -42,7 +42,12 @@ last submitted. **Download CSV** exports the table.
 * **Cheatsheets** (🧾 in the editor, or *Cheatsheets* on the home page): one page per language
   with the basics. Press 🖨️ Print for a handout; each box has ▶ Try it.
 * **📁 My programs** lets students keep several named programs per language on a lab computer.
-  They stay in that browser only: for anything important, use 💾 Save (download) too.
+  Without a login they stay in that browser only; when logged in they are saved to the account.
+* **Own accounts**: students can also make their own account (Log in → 👤 *My own account*) with a
+  username and password, so their programs follow them home. There's no email, so if one forgets
+  the password, the school admin opens **Admin → Reset an own-account password**, types the
+  username and a new password, and tells the student. Class students' named programs are saved
+  to their class login the same way.
 * **Put a program on your school website or LMS**: in the editor press 🔗 Share, then copy the
   code under *Put it on a website* and paste it into an HTML block (Google Sites "Embed",
   Moodle "HTML" editor, WordPress "Custom HTML"). Visitors press Run right on that page.

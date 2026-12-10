@@ -6,7 +6,10 @@ import { createHash } from "node:crypto";
 import { openDatabase } from "./db.mjs";
 import { RateLimiter, hashSecret, makeToken, newClassCode, newPin, newSecret, newSlug, readToken, verifySecret } from "./security.mjs";
 
-const LANGS = new Set(["python", "c", "cpp", "java"]);
+const LANGS = new Set(["python", "c", "cpp", "java", "javascript"]);
+// Usernames for personal accounts: no email or real name needed. Lower-case so "Asha" = "asha".
+const USERNAME = /^[a-z0-9][a-z0-9._-]{2,19}$/;
+const MAX_PROGRAMS_PER_LANG = 50;
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
 const MAX_CODE = 64 * 1024;
 const now = () => new Date().toISOString();
@@ -73,7 +76,7 @@ export async function createApi(env = process.env) {
     if (!/^bearer /i.test(h)) return null;
     const parsed = readToken(secret, h.slice(7).trim());
     if (!parsed) throw new HttpError(401, "Session expired, please log in again");
-    const table = parsed.role === "teacher" ? "teachers" : "students";
+    const table = { teacher: "teachers", student: "students", learner: "learners" }[parsed.role];
     const user = await db.get(`SELECT * FROM ${table} WHERE id = ?`, [parsed.id]);
     if (!user) throw new HttpError(401, "Account not found");
     return { ...user, role: parsed.role };
@@ -86,6 +89,22 @@ export async function createApi(env = process.env) {
     if (u?.role !== "student") throw new HttpError(403, "Students only");
     return u;
   };
+  const anyUser = (u) => {
+    if (!u) throw new HttpError(401, "Please log in");
+    return u;
+  };
+  /** Students and personal accounts keep stars and badges on the server. */
+  const progressOwner = (u) => {
+    if (u?.role === "student") return { table: "students", row: u };
+    if (u?.role === "learner") return { table: "learners", row: u };
+    throw new HttpError(403, "Students only");
+  };
+  const learnerOnly = (u) => {
+    if (u?.role !== "learner") throw new HttpError(403, "Personal accounts only");
+    return u;
+  };
+  const learnerOut = (l) => ({ id: l.id, username: l.username });
+  const signupOpen = () => String(env.KALAM_LEARNER_SIGNUP ?? "true").toLowerCase() !== "false";
   const teacherOut = (t) => ({ id: t.id, name: t.name, email: t.email, is_admin: !!Number(t.is_admin) });
 
   async function ownClass(teacher, classId) {
@@ -218,6 +237,7 @@ export async function createApi(env = process.env) {
   route("GET", "/api/config", async () => ({
     share_enabled: true,
     accounts_enabled: true,
+    learner_signup: signupOpen(),
     executor: "browser", // programs run in the student's browser on this kind of hosting
     grading: "browser",
     setup_needed: !Number((await db.get("SELECT COUNT(*) AS n FROM teachers")).n),
@@ -275,9 +295,53 @@ export async function createApi(env = process.env) {
     return { token: makeToken(secret, "student", s.id, 12), student: { id: s.id, name: s.name, class_code: c.code, class_name: c.name } };
   });
 
+  // ---- personal accounts (anyone, no teacher needed)
+  route("POST", "/api/auth/learner/register", async ({ body, ip }) => {
+    if (!signupOpen()) throw new HttpError(403, "Sign-up is turned off on this server.");
+    if (!limiter.allow(`lregister:${ip}`, 20, 3600)) throw new HttpError(429, "Too many tries");
+    const username = str(body.username ?? "", 20, "username").toLowerCase();
+    if (!USERNAME.test(username)) throw new HttpError(422, "username: 3–20 letters, numbers, dots, dashes or underscores");
+    const password = str(body.password ?? "", 200, "password", { min: 6, trim: false });
+    if (password.toLowerCase() === username) throw new HttpError(422, "password: must not be the same as the username");
+    if (await db.get("SELECT id FROM learners WHERE username = ?", [username])) throw new HttpError(409, "That username is taken. Try another one.");
+    const r = await db.run("INSERT INTO learners (username, password_hash, progress_json, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)", [username, await hashSecret(password), "{}", now(), now()]);
+    return { token: makeToken(secret, "learner", r.id, 24 * 30), learner: { id: r.id, username } };
+  });
+
+  route("POST", "/api/auth/learner/login", async ({ body }) => {
+    const username = str(body.username ?? "", 40, "username").toLowerCase();
+    const key = `login:l:${username}`;
+    if (!limiter.allow(key, 8, 600)) throw new HttpError(429, "Too many tries");
+    const l = await db.get("SELECT * FROM learners WHERE username = ?", [username]);
+    if (!l || !(await verifySecret(l.password_hash, String(body.password ?? "")))) throw new HttpError(401, "Wrong username or password");
+    limiter.clear(key);
+    await db.run("UPDATE learners SET last_login_at = ? WHERE id = ?", [now(), l.id]);
+    return { token: makeToken(secret, "learner", l.id, 24 * 30), learner: learnerOut(l) };
+  });
+
+  route("PUT", "/api/auth/learner/password", async ({ user, body }) => {
+    const l = learnerOnly(user);
+    if (!limiter.allow(`lpass:${l.id}`, 8, 600)) throw new HttpError(429, "Too many tries");
+    if (!(await verifySecret(l.password_hash, String(body.old_password ?? "")))) throw new HttpError(403, "Your current password is not right"); // not 401: that would log the user out
+    const password = str(body.new_password ?? "", 200, "new_password", { min: 6, trim: false });
+    if (password.toLowerCase() === l.username) throw new HttpError(422, "password: must not be the same as the username");
+    await db.run("UPDATE learners SET password_hash = ? WHERE id = ?", [await hashSecret(password), l.id]);
+    return { ok: true };
+  });
+
+  // Deleting an account removes everything stored for it (privacy).
+  route("POST", "/api/auth/learner/delete", async ({ user, body }) => {
+    const l = learnerOnly(user);
+    if (!(await verifySecret(l.password_hash, String(body.password ?? "")))) throw new HttpError(403, "Your password is not right");
+    await db.run("DELETE FROM programs WHERE owner = ?", [`learner:${l.id}`]);
+    await db.run("DELETE FROM learners WHERE id = ?", [l.id]);
+    return { ok: true };
+  });
+
   route("GET", "/api/auth/me", async ({ user }) => {
     if (!user) return { role: null };
     if (user.role === "teacher") return { role: "teacher", ...teacherOut(user) };
+    if (user.role === "learner") return { role: "learner", ...learnerOut(user) };
     const c = await db.get("SELECT * FROM classrooms WHERE id = ?", [user.class_id]);
     return { role: "student", id: user.id, name: user.name, class_code: c?.code ?? "", class_name: c?.name ?? "" };
   });
@@ -317,6 +381,7 @@ export async function createApi(env = process.env) {
       await db.run("DELETE FROM exam_starts WHERE assignment_id = ?", [aid]);
     }
     await db.run("DELETE FROM assignments WHERE class_id = ?", [c.id]);
+    for (const st of await db.all("SELECT id FROM students WHERE class_id = ?", [c.id])) await db.run("DELETE FROM programs WHERE owner = ?", [`student:${st.id}`]);
     await db.run("DELETE FROM students WHERE class_id = ?", [c.id]);
     await db.run("DELETE FROM classrooms WHERE id = ?", [c.id]);
     return { ok: true };
@@ -348,6 +413,7 @@ export async function createApi(env = process.env) {
     const s = await ownStudent(teacherOnly(user), Number(params.id));
     await db.run("DELETE FROM submissions WHERE student_id = ?", [s.id]);
     await db.run("DELETE FROM exam_starts WHERE student_id = ?", [s.id]);
+    await db.run("DELETE FROM programs WHERE owner = ?", [`student:${s.id}`]);
     await db.run("DELETE FROM students WHERE id = ?", [s.id]);
     return { ok: true };
   });
@@ -485,9 +551,9 @@ export async function createApi(env = process.env) {
   });
 
   // ---- progress
-  route("GET", "/api/progress", async ({ user }) => JSON.parse(studentOnly(user).progress_json || "{}"));
+  route("GET", "/api/progress", async ({ user }) => JSON.parse(progressOwner(user).row.progress_json || "{}"));
   route("PUT", "/api/progress", async ({ user, body }) => {
-    const s = studentOnly(user);
+    const { table, row: s } = progressOwner(user);
     const old = JSON.parse(s.progress_json || "{}");
     const stars = { ...(old.stars ?? {}) };
     for (const [k, v] of Object.entries(body.stars ?? {}).slice(0, 500)) stars[String(k).slice(0, 60)] = Math.max(Number(stars[k] ?? 0), Math.max(0, Math.min(2, Number(v) || 0)));
@@ -499,7 +565,34 @@ export async function createApi(env = process.env) {
       const key = String(k).slice(0, 60);
       done[key] = Math.max(Number(done[key] ?? 0), Math.max(0, Math.min(3, Number(v) || 0)));
     }
-    await db.run("UPDATE students SET progress_json = ? WHERE id = ?", [JSON.stringify({ stars, badges, counters, done }), s.id]);
+    await db.run(`UPDATE ${table} SET progress_json = ? WHERE id = ?`, [JSON.stringify({ stars, badges, counters, done }), s.id]);
+    return { ok: true };
+  });
+
+  // ---- "My programs" kept on the server, so they follow the user to any computer
+  const ownerOf = (u) => `${anyUser(u).role}:${u.id}`;
+  const programOut = (p) => ({ id: p.client_id, language: p.language, name: p.name, code: p.code, updated_at: p.updated_at });
+  route("GET", "/api/programs", async ({ user }) => (await db.all("SELECT * FROM programs WHERE owner = ? ORDER BY updated_at DESC", [ownerOf(user)])).map(programOut));
+  route("PUT", "/api/programs/:id", async ({ user, params, body }) => {
+    const owner = ownerOf(user);
+    const id = params.id;
+    if (!/^[\w-]{1,48}$/.test(id)) throw new HttpError(422, "id: not valid");
+    const language = str(body.language ?? "", 12, "language");
+    if (!LANGS.has(language)) throw new HttpError(422, "language: not supported");
+    const name = str(body.name ?? "", 40, "name", { min: 1 });
+    const code = str(body.code ?? "", MAX_CODE, "code", { trim: false });
+    const old = await db.get("SELECT id FROM programs WHERE owner = ? AND client_id = ?", [owner, id]);
+    if (old) {
+      await db.run("UPDATE programs SET language = ?, name = ?, code = ?, updated_at = ? WHERE id = ?", [language, name, code, now(), old.id]);
+    } else {
+      const n = Number((await db.get("SELECT COUNT(*) AS n FROM programs WHERE owner = ? AND language = ?", [owner, language])).n);
+      if (n >= MAX_PROGRAMS_PER_LANG) throw new HttpError(409, `You can keep ${MAX_PROGRAMS_PER_LANG} programs per language.`);
+      await db.run("INSERT INTO programs (owner, client_id, language, name, code, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [owner, id, language, name, code, now()]);
+    }
+    return programOut(await db.get("SELECT * FROM programs WHERE owner = ? AND client_id = ?", [owner, id]));
+  });
+  route("DELETE", "/api/programs/:id", async ({ user, params }) => {
+    await db.run("DELETE FROM programs WHERE owner = ? AND client_id = ?", [ownerOf(user), params.id]);
     return { ok: true };
   });
 
@@ -520,6 +613,8 @@ export async function createApi(env = process.env) {
         assignments: await count("assignments"),
         submissions: await count("submissions"),
         shares: await count("shares"),
+        learners: await count("learners"),
+        programs: await count("programs"),
       },
       last_7_days: { submissions: Number((await db.get("SELECT COUNT(*) AS n FROM submissions WHERE created_at >= ?", [since])).n) },
       executor: { executor: "browser", database: db.kind },
@@ -539,6 +634,16 @@ export async function createApi(env = process.env) {
     if (await db.get("SELECT id FROM teachers WHERE email = ?", [email])) throw new HttpError(409, "An account with this email already exists.");
     const r = await db.run("INSERT INTO teachers (name, email, password_hash, is_admin, created_at) VALUES (?, ?, ?, 0, ?)", [name, email, await hashSecret(password), now()]);
     return teacherOut(await db.get("SELECT * FROM teachers WHERE id = ?", [r.id]));
+  });
+  // A child who forgot their password asks a teacher; the admin sets a new one.
+  route("PUT", "/api/admin/learners/password", async ({ user, body }) => {
+    adminOnly(user);
+    const username = str(body.username ?? "", 40, "username").toLowerCase();
+    const password = str(body.password ?? "", 200, "password", { min: 6, trim: false });
+    const l = await db.get("SELECT id FROM learners WHERE username = ?", [username]);
+    if (!l) throw new HttpError(404, "No account with that username");
+    await db.run("UPDATE learners SET password_hash = ? WHERE id = ?", [await hashSecret(password), l.id]);
+    return { ok: true };
   });
   route("PUT", "/api/admin/invite-code", async ({ user, body }) => {
     adminOnly(user);

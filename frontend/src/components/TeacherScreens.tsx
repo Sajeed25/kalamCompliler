@@ -724,7 +724,18 @@ export function AdminScreen() {
   const [invite, setInvite] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [nt, setNt] = useState({ name: "", email: "", password: "" });
+  const [reset, setReset] = useState({ username: "", password: "" });
   if (!isAdmin) return <NeedLogin />;
+
+  const resetLearner = async () => {
+    try {
+      await api("/api/admin/learners/password", { method: "PUT", body: reset });
+      setMsg(t("admin.resetDone", { name: reset.username.trim().toLowerCase() }));
+      setReset({ username: "", password: "" });
+    } catch (e) {
+      setMsg(e instanceof ApiError && e.status === 404 ? t("admin.noSuchUser") : (e as Error).message);
+    }
+  };
 
   const saveInvite = async () => {
     await api("/api/admin/invite-code", { method: "PUT", body: { invite_code: invite } });
@@ -796,6 +807,21 @@ export function AdminScreen() {
           <input className="field" required minLength={8} type="password" placeholder={t("login.password")} value={nt.password} onChange={(e) => setNt({ ...nt, password: e.target.value })} />
           <button className="btn btn-primary" type="submit">
             ➕ {t("admin.addTeacher")}
+          </button>
+        </form>
+        <form
+          className="card space-y-3 p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void resetLearner();
+          }}
+        >
+          <h2 className="text-lg font-bold">👤 {t("admin.resetTitle")}</h2>
+          <p className="muted text-[15px]">{t("admin.resetHelp")}</p>
+          <input className="field" required dir="ltr" placeholder={t("account.username")} value={reset.username} onChange={(e) => setReset({ ...reset, username: e.target.value })} data-testid="reset-username" />
+          <input className="field" required minLength={6} type="text" placeholder={t("account.newPassword")} value={reset.password} onChange={(e) => setReset({ ...reset, password: e.target.value })} data-testid="reset-password" autoComplete="off" />
+          <button className="btn btn-primary" type="submit">
+            🔑 {t("admin.resetButton")}
           </button>
         </form>
       </div>
