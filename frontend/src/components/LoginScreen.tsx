@@ -11,6 +11,7 @@ import {
 } from "../lib/auth";
 import { navigate, routeQuery } from "../lib/router";
 import { signOutDone } from "../lib/programSync";
+import Icon from "./Icon";
 import { KalamFace } from "./Mascot";
 
 interface Roster {
@@ -31,9 +32,9 @@ export default function LoginScreen() {
   const wanted = picked ?? (ownAccounts ? "learner" : "student");
   const who = wanted === "learner" && !ownAccounts ? "student" : wanted;
   const tabs = [
-    ...(ownAccounts ? [{ id: "learner" as const, emoji: "👤", label: t("account.tab"), hint: t("login.learnerHint"), testid: "tab-account" }] : []),
-    { id: "student" as const, emoji: "🎒", label: t("login.student"), hint: t("login.studentHint"), testid: "tab-class" },
-    { id: "teacher" as const, emoji: "🧑‍🏫", label: t("login.teacher"), hint: t("login.teacherHint"), testid: "tab-facilitator" },
+    ...(ownAccounts ? [{ id: "learner" as const, icon: "user" as const, label: t("account.tab"), hint: t("login.learnerHint"), testid: "tab-account" }] : []),
+    { id: "student" as const, icon: "backpack" as const, label: t("login.student"), hint: t("login.studentHint"), testid: "tab-class" },
+    { id: "teacher" as const, icon: "facilitator" as const, label: t("login.teacher"), hint: t("login.teacherHint"), testid: "tab-facilitator" },
   ];
   return (
     <div className="flex min-h-full flex-col">
@@ -49,7 +50,7 @@ export default function LoginScreen() {
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-bold lg:mt-5 lg:block lg:space-y-2 lg:text-[17px]">
             {(["free", "noAds", "focus", "private"] as const).map((k, i) => (
               <li key={k} className="flex items-center gap-2">
-                <span aria-hidden="true">{["✅", "🚫", "🎯", "🔒"][i]}</span> {t(`login.perks.${k}`)}
+                <Icon name={(["heart", "noads", "target", "lock"] as const)[i]} size={26} /> {t(`login.perks.${k}`)}
               </li>
             ))}
           </ul>
@@ -65,9 +66,7 @@ export default function LoginScreen() {
                 onClick={() => setWho(x.id)}
                 data-testid={x.testid}
               >
-                <span className="text-2xl" aria-hidden="true">
-                  {x.emoji}
-                </span>
+                <Icon name={x.icon} size={36} />
                 <span className="text-[17px] font-bold leading-tight">{x.label}</span>
                 <span className="text-xs font-normal leading-tight opacity-80">{x.hint}</span>
               </button>

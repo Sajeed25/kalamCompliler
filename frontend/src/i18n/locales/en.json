@@ -28,7 +28,8 @@
       "c": "Talk to the computer like robots do.",
       "cpp": "Build fast programs and big projects.",
       "java": "The language of big apps and school exams.",
-      "javascript": "The language of websites and games."
+      "javascript": "The language of websites and games.",
+      "blocks": "Snap blocks together, no typing"
     },
     "start": "Start",
     "myAssignments": "My assignments",

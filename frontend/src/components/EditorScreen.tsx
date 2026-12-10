@@ -26,6 +26,7 @@ import { findActivity, type Activity } from "../activities";
 import ProjectsDialog from "./ProjectsDialog";
 import { createProject, currentProject, projectKey, projectName, setCurrentProject } from "../lib/projects";
 import { PROGRAMS_PULLED } from "../lib/programSync";
+import { LangIcon } from "./Icon";
 import { useSession } from "../lib/auth";
 
 interface Workspace {
@@ -469,7 +470,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     <div className="flex h-full min-h-0 flex-col">
       <Header>
         <span className="flex items-center gap-2 rounded-xl px-3 py-1 text-lg font-bold" style={{ background: "var(--surface-2)" }}>
-          <span aria-hidden="true">{info.emoji}</span>
+          <LangIcon id={lang} size={28} />
           <span dir="ltr">{info.name}</span>
         </span>
         {openProjectName && (

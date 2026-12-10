@@ -5,18 +5,19 @@ import { KalamFace } from "./Mascot";
 import { useSession } from "../lib/auth";
 import { navigate } from "../lib/router";
 import { AVATARS, getProfile, setProfile } from "../lib/progress";
+import Icon, { LangIcon } from "./Icon";
 import { LANGUAGES } from "../languages";
 
 type Goal = "blocks" | "python" | "javascript" | "java" | "c" | "cpp";
 
 /** Where a learner can start, easiest first. The first two are marked for beginners. */
-const STARTS: { id: Goal; emoji: string; bg: string; fg: string; beginner?: boolean }[] = [
-  { id: "blocks", emoji: "🧱", bg: "#024067", fg: "#ffffff", beginner: true },
-  { id: "python", emoji: LANGUAGES.python.emoji, bg: LANGUAGES.python.card.bg, fg: LANGUAGES.python.card.fg, beginner: true },
-  { id: "javascript", emoji: LANGUAGES.javascript.emoji, bg: LANGUAGES.javascript.card.bg, fg: LANGUAGES.javascript.card.fg },
-  { id: "java", emoji: LANGUAGES.java.emoji, bg: LANGUAGES.java.card.bg, fg: LANGUAGES.java.card.fg },
-  { id: "c", emoji: LANGUAGES.c.emoji, bg: LANGUAGES.c.card.bg, fg: LANGUAGES.c.card.fg },
-  { id: "cpp", emoji: LANGUAGES.cpp.emoji, bg: LANGUAGES.cpp.card.bg, fg: LANGUAGES.cpp.card.fg },
+const STARTS: { id: Goal; bg: string; fg: string; beginner?: boolean }[] = [
+  { id: "blocks", bg: "#024067", fg: "#ffffff", beginner: true },
+  { id: "python", bg: LANGUAGES.python.card.bg, fg: LANGUAGES.python.card.fg, beginner: true },
+  { id: "javascript", bg: LANGUAGES.javascript.card.bg, fg: LANGUAGES.javascript.card.fg },
+  { id: "java", bg: LANGUAGES.java.card.bg, fg: LANGUAGES.java.card.fg },
+  { id: "c", bg: LANGUAGES.c.card.bg, fg: LANGUAGES.c.card.fg },
+  { id: "cpp", bg: LANGUAGES.cpp.card.bg, fg: LANGUAGES.cpp.card.fg },
 ];
 
 const startHref = (goal: string) => (goal === "blocks" ? "/blocks" : `/code/${goal}`);
@@ -105,9 +106,7 @@ export default function WelcomeScreen() {
                       onClick={() => setGoal(s.id)}
                       data-testid={`goal-${s.id}`}
                     >
-                      <span className="text-4xl" aria-hidden="true">
-                        {s.emoji}
-                      </span>
+                      <LangIcon id={s.id} size={52} />
                       <span>
                         <span dir="ltr" className="block text-xl font-bold">
                           {s.id === "blocks" ? t("welcome.blocks") : LANGUAGES[s.id].name}
@@ -140,9 +139,7 @@ export default function WelcomeScreen() {
               <ul className="mb-6 grid gap-3 text-start sm:grid-cols-3">
                 {(["run", "oops", "keep"] as const).map((k, i) => (
                   <li key={k} className="rounded-2xl p-4" style={{ background: "var(--surface-2)" }}>
-                    <span className="mb-1 block text-4xl" aria-hidden="true">
-                      {["▶️", "🤔", "📁"][i]}
-                    </span>
+                    <Icon name={(["play", "quiz", "folder"] as const)[i]} size={52} className="mb-1" />
                     <span className="block text-lg font-bold">{t(`welcome.how.${k}.title`)}</span>
                     <span className="muted block leading-snug">{t(`welcome.how.${k}.text`)}</span>
                   </li>

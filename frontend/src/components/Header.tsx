@@ -5,6 +5,7 @@ import { signOut } from "../lib/programSync";
 import { useServerConfig } from "../lib/serverConfig";
 import { useProgress } from "../lib/progress";
 import SettingsMenu from "./SettingsMenu";
+import Icon from "./Icon";
 import type { ReactNode } from "react";
 
 export default function Header({ children }: { children?: ReactNode }) {
@@ -25,13 +26,17 @@ export default function Header({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
       <nav className="flex flex-wrap items-center gap-2" aria-label={t("nav.label")}>
         <a className="btn" href="#/badges">
-          <span aria-hidden="true">🏅</span>
+          <Icon name="medal" size={24} />
           <span className="text-sm sm:text-base">{t("nav.badges")}</span>
         </a>
         {session ? (
           <>
             <a className="btn" href={session.role === "teacher" ? "#/teacher" : session.role === "learner" ? "#/account" : "#/student"} data-testid="account-link">
-              <span aria-hidden="true">{session.role === "teacher" ? "🧑‍🏫" : session.role === "learner" ? (avatar ?? "👤") : "🎒"}</span>
+              {session.role === "learner" && avatar ? (
+                <span aria-hidden="true">{avatar}</span>
+              ) : (
+                <Icon name={session.role === "teacher" ? "facilitator" : session.role === "learner" ? "user" : "backpack"} size={24} />
+              )}
               <span className="max-w-[10ch] truncate">{session.name}</span>
             </a>
             <button
@@ -42,7 +47,7 @@ export default function Header({ children }: { children?: ReactNode }) {
               }}
               data-testid="logout"
             >
-              <span aria-hidden="true">👋</span>
+              <Icon name="logout" size={24} />
               <span className="text-sm sm:text-base">{t("nav.logout")}</span>
             </button>
           </>
@@ -50,12 +55,12 @@ export default function Header({ children }: { children?: ReactNode }) {
           <>
             {server.learner_signup === true && (
               <a className="btn btn-primary hidden sm:inline-flex" href="#/login?as=signup" data-testid="signup-link">
-                <span aria-hidden="true">✨</span>
+                <Icon name="sparkle" size={24} />
                 <span className="text-sm sm:text-base">{t("nav.signup")}</span>
               </a>
             )}
             <a className="btn" href="#/login">
-              <span aria-hidden="true">🔑</span>
+              <Icon name="key" size={24} />
               <span className="text-sm sm:text-base">{t("nav.login")}</span>
             </a>
           </>

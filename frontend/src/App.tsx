@@ -30,6 +30,7 @@ const RobotScreen = lazy(() => import("./components/RobotScreen"));
 const BlocksScreen = lazy(() => import("./components/BlocksScreen"));
 const AccountScreen = lazy(() => import("./components/AccountScreen"));
 const WelcomeScreen = lazy(() => import("./components/WelcomeScreen"));
+const IconGallery = lazy(() => import("./components/IconGallery"));
 const CheatsheetScreen = lazy(() => import("./components/CheatsheetScreen"));
 const CertificatesScreen = lazy(() => import("./components/CertificatesScreen"));
 const Tour = lazy(() => import("./components/Tour"));
@@ -100,6 +101,7 @@ function ScreenFor({ r }: { r: string[] }) {
   if (a === "blocks") return <BlocksScreen />;
   if (a === "account") return <AccountScreen />;
   if (a === "welcome") return <WelcomeScreen />;
+  if (a === "icons") return <IconGallery />;
   if (a === "cheatsheet") return <CheatsheetScreen key={b} lang={b && isLangId(b) ? b : "python"} />;
   if (a === "certificates") return <CertificatesScreen />;
   if (a === "teacher") {

@@ -13,6 +13,7 @@ import { explainError, type Explanation } from "../explainer/explain";
 import { getJSON, setJSON } from "../lib/storage";
 import { saveWorkspace, workspaceKey } from "./EditorScreen";
 import { navigate } from "../lib/router";
+import { LangIcon } from "./Icon";
 import { RTL_LANGUAGES } from "../i18n";
 
 const KEY = "kalam:blocks";
@@ -305,8 +306,8 @@ export default function BlocksScreen() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <Header>
-        <span className="rounded-xl px-3 py-1 text-lg font-bold" style={{ background: "var(--surface-2)" }}>
-          🧱 {t("blocks.title")}
+        <span className="flex items-center gap-2 rounded-xl px-3 py-1 text-lg font-bold" style={{ background: "var(--surface-2)" }}>
+          <LangIcon id="blocks" size={28} /> {t("blocks.title")}
         </span>
       </Header>
       <div className="flex flex-wrap gap-2 px-3 pt-3 sm:px-4">

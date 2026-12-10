@@ -7,6 +7,7 @@ import { CHALLENGES, SHOWN_TESTS, findChallenge, type Challenge } from "../learn
 import { localized } from "../examples";
 import { runTests } from "../lib/grading";
 import { outputMatches } from "../lib/outputCompare";
+import { LangIcon } from "./Icon";
 import { markDone, useProgress } from "../lib/progress";
 
 /** List of self-checking challenges, grouped by language. */
@@ -29,8 +30,8 @@ export function ChallengesScreen() {
           const l = LANGUAGES[lang];
           return (
             <section key={lang} className="mb-8">
-              <h2 className="mb-3 text-2xl font-bold">
-                <span aria-hidden="true">{l.emoji}</span> <span dir="ltr">{l.name}</span>
+              <h2 className="mb-3 flex items-center gap-2 text-2xl font-bold">
+                <LangIcon id={lang} size={34} /> <span dir="ltr">{l.name}</span>
               </h2>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((c) => {

@@ -3,6 +3,7 @@ import Header from "./Header";
 import { LANGUAGES, LANG_IDS, type LangId } from "../languages";
 import { CHEATSHEETS, SECTIONS, runnable } from "../learn/cheatsheets";
 import { packCode } from "../lib/shareLink";
+import { LangIcon } from "./Icon";
 import { navigate } from "../lib/router";
 
 /** #/cheatsheet/<lang>: the most useful code for one language on one printable page. */
@@ -19,8 +20,8 @@ export default function CheatsheetScreen({ lang }: { lang: LangId }) {
       </div>
       <main className="cheatsheet mx-auto w-full max-w-6xl p-4 sm:p-6" data-testid="cheatsheet">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <h1 className="brand-title flex-1 text-3xl">
-            <span aria-hidden="true">{info.emoji}</span> {t("cheatsheet.title", { lang: info.name })}
+          <h1 className="brand-title flex flex-1 items-center gap-2 text-3xl">
+            <LangIcon id={lang} size={40} /> {t("cheatsheet.title", { lang: info.name })}
           </h1>
           <button className="btn btn-primary no-print" onClick={() => window.print()} data-testid="cheatsheet-print">
             🖨️ {t("cheatsheet.print")}
@@ -31,7 +32,7 @@ export default function CheatsheetScreen({ lang }: { lang: LangId }) {
           <span className="font-bold">{t("cheatsheet.other")}:</span>
           {LANG_IDS.filter((l) => l !== lang).map((l) => (
             <a key={l} className="btn" href={`#/cheatsheet/${l}`} data-testid={`cheatsheet-${l}`}>
-              <span aria-hidden="true">{LANGUAGES[l].emoji}</span> <span dir="ltr">{LANGUAGES[l].name}</span>
+              <LangIcon id={l} size={24} /> <span dir="ltr">{LANGUAGES[l].name}</span>
             </a>
           ))}
         </nav>

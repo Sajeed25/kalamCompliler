@@ -3,6 +3,7 @@ import Header from "./Header";
 import { BADGES, starCount, useProgress } from "../lib/progress";
 import { EXAMPLES } from "../examples";
 import { LANGUAGES, LANG_IDS } from "../languages";
+import { LangIcon } from "./Icon";
 import { KalamFace } from "./Mascot";
 
 /** The student's own stars and badges. No leaderboards, no comparison with others. */
@@ -28,8 +29,8 @@ export default function BadgesScreen() {
         <div className="mb-8 grid gap-3 sm:grid-cols-3">
           {LANG_IDS.map((lang) => (
             <div key={lang} className="card p-4">
-              <h3 className="mb-2 text-lg font-bold">
-                {LANGUAGES[lang].emoji} <span dir="ltr">{LANGUAGES[lang].name}</span>
+              <h3 className="mb-2 flex items-center gap-2 text-lg font-bold">
+                <LangIcon id={lang} size={30} /> <span dir="ltr">{LANGUAGES[lang].name}</span>
               </h3>
               {[1, 2, 3].map((level) => {
                 const ex = EXAMPLES[lang].filter((e) => e.level === level && !e.cbse);
