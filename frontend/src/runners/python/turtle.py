@@ -12,6 +12,14 @@ import kalam_bridge as _bridge
 __all__ = []  # filled at the bottom
 
 _COLOR_MODE = [1.0]
+
+# Kalam characters for block coding (drawn by the web page). A turtle made with
+# one of these shapes behaves like a stage character: it waits while it moves,
+# so speech, waits and glides stay in step with what learners see.
+_COSTUMES = {"robo": ["robo", "robo-wave"], "rocket": ["rocket", "rocket-fly"], "ball": ["ball"]}
+_COSTUME_GROUP = {c: g for g in _COSTUMES.values() for c in g}
+_PX_PER_SEC = [0, 120, 180, 240, 360, 480, 660, 900, 1320, 2040, 3600]
+_EDGE = 300.0
 _next_id = [0]
 _screen = [None]
 _default = [None]
@@ -76,6 +84,10 @@ class Screen:
         if cmode not in (1, 1.0, 255):
             raise TurtleGraphicsError("colormode must be 1.0 or 255")
         _COLOR_MODE[0] = 255 if cmode == 255 else 1.0
+
+    def backdrop(self, name="plain"):
+        """Kalam extra: switch the stage picture (plain, grid, sky, space, grass)."""
+        _emit({"o": "scene", "c": str(name)})
 
     # Window/event functions are accepted so classroom programs still run.
     def title(self, *a, **k):
@@ -169,8 +181,16 @@ class Turtle:
         self._filling = False
         self._fill_points = []
         self._fill_lines = []
+        self._size = 100.0
+        self._debt = 0.0
+        self._sync = str(shape) in _COSTUME_GROUP
         _all_turtles.append(self)
         self._look()
+        if self._sync:
+            # Like a stage character: starts with the pen up and a thicker pen.
+            self._pendown = False
+            self._width = 3.0
+            self.speed(6)
         if not visible:
             _emit({"o": "vis", "t": self._id, "v": False})
 
@@ -178,16 +198,23 @@ class Turtle:
     def _look(self):
         _emit({"o": "look", "t": self._id, "pc": self._pencolor, "fc": self._fillcolor, "sh": self._shape})
 
-    def _goto(self, x, y):
+    def _goto(self, x, y, ms=None):
         x, y = float(x), float(y)
         if self._pendown:
             op = {"o": "line", "t": self._id, "a": [_r(self._x), _r(self._y), _r(x), _r(y)],
                   "c": self._pencolor, "w": self._width}
+            if ms is not None:
+                op["d"] = ms
             if self._filling:
                 self._fill_lines.append(op)
             _emit(op)
         else:
-            _emit({"o": "move", "t": self._id, "a": [_r(x), _r(y)]})
+            op = {"o": "move", "t": self._id, "a": [_r(x), _r(y)]}
+            if ms is not None:
+                op["d"] = ms
+            _emit(op)
+        if self._sync and ms is None and self._speed:
+            self._wait(_math.hypot(x - self._x, y - self._y) / _PX_PER_SEC[self._speed])
         self._x, self._y = x, y
         if self._filling:
             self._fill_points.append([_r(x), _r(y)])
@@ -195,6 +222,65 @@ class Turtle:
     def _set_heading(self, h):
         self._heading = float(h) % 360.0
         _emit({"o": "turn", "t": self._id, "h": _r(self._heading)})
+
+    def _wait(self, secs, now=False):
+        """Characters wait while they move (sleeps are grouped to keep it cheap)."""
+        self._debt += secs
+        if self._debt >= 0.03 or (now and self._debt > 0):
+            import time
+
+            time.sleep(self._debt)
+            self._debt = 0.0
+
+    # ---- Kalam extras for stage characters ----
+    def say(self, text="", secs=None, _kind="say"):
+        """Show a speech bubble. With secs, wait and then hide it."""
+        self._wait(0, now=True)
+        _emit({"o": "say", "t": self._id, "x": str(text), "k": _kind})
+        if secs is not None:
+            self._wait(max(float(secs), 0), now=True)
+            _emit({"o": "say", "t": self._id, "x": "", "k": _kind})
+
+    def think(self, text="", secs=None):
+        self.say(text, secs, "think")
+
+    def glide(self, secs, x, y):
+        """Slide smoothly to (x, y) in secs seconds."""
+        secs = max(float(secs), 0)
+        self._wait(0, now=True)
+        self._goto(x, y, ms=int(secs * 1000))
+        self._wait(secs, now=True)
+
+    def next_costume(self):
+        group = _COSTUME_GROUP.get(self._shape, [self._shape])
+        self.shape(group[(group.index(self._shape) + 1) % len(group)] if self._shape in group else group[0])
+
+    def set_size(self, percent):
+        self._size = max(float(percent), 5.0)
+        _emit({"o": "size", "t": self._id, "v": _r(self._size)})
+
+    def change_size(self, by):
+        self.set_size(self._size + float(by))
+
+    def size(self):
+        return self._size
+
+    def bounce(self):
+        """If touching the edge of the stage, turn around (like a ball)."""
+        edge = _EDGE - 40.0 * self._size / 100.0
+        x, y, h = self._x, self._y, self._heading
+        if abs(x) > edge:
+            h = 180.0 - h
+            x = max(-edge, min(edge, x))
+        if abs(y) > edge:
+            h = -h
+            y = max(-edge, min(edge, y))
+        if h != self._heading:
+            if (x, y) != (self._x, self._y):
+                pen, self._pendown = self._pendown, False
+                self._goto(x, y)
+                self._pendown = pen
+            self._set_heading(h)
 
     # ---- movement ----
     def forward(self, distance):
@@ -401,6 +487,7 @@ class Turtle:
             return self._shape
         self._shape = str(name)
         self._look()
+        self._wait(0, now=True)
 
     def shapesize(self, *a, **k):
         pass
@@ -470,12 +557,13 @@ _TURTLE_FUNCS = [
     "pendown", "pd", "down", "isdown", "pensize", "width", "speed", "pencolor", "fillcolor", "color",
     "begin_fill", "end_fill", "filling", "hideturtle", "ht", "showturtle", "st", "isvisible", "shape",
     "shapesize", "turtlesize", "clear", "reset", "degrees",
+    "say", "think", "glide", "next_costume", "set_size", "change_size", "bounce",
 ]
 _SCREEN_FUNCS = [
     "bgcolor", "colormode", "title", "setup", "screensize", "tracer", "update", "delay", "mode",
     "listen", "onkey", "onkeypress", "onkeyrelease", "onclick", "onscreenclick", "ontimer", "done",
     "mainloop", "exitonclick", "bye", "clearscreen", "resetscreen", "turtles", "window_width",
-    "window_height",
+    "window_height", "backdrop",
 ]
 
 for _n in _TURTLE_FUNCS:

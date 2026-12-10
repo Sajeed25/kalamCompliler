@@ -29,82 +29,195 @@ const BLOCKLY_MSG: Record<string, () => Promise<{ [k: string]: unknown }>> = {
 
 const COLOURS = ["red", "orange", "gold", "green", "skyblue", "blue", "purple", "pink", "black", "brown"];
 
-let defined = false;
-/** Turtle drawing blocks (our own), generating Python's turtle commands. */
-function defineTurtleBlocks(label: (k: string) => string) {
-  const json = [
-    { type: "kalam_forward", message0: `${label("forward")} %1`, args0: [{ type: "input_value", name: "N", check: "Number" }] },
+const COSTUMES = ["robo", "robo-wave", "rocket", "rocket-fly", "ball"];
+const BACKDROP_NAMES = ["plain", "grid", "sky", "space", "grass"];
+
+type L = (k: string) => string;
+const S = (name: string, check?: string) => ({ type: "input_value", name, ...(check ? { check } : {}) });
+
+/**
+ * Our own blocks for the stage character (Robo) and the pen, generating Python's
+ * turtle commands plus a few Kalam extras (say, glide, costumes, backdrops).
+ */
+function blockJson(label: L) {
+  const stmt = (type: string, message0: string, args0: object[], style: string) => ({
+    type,
+    message0,
+    args0,
+    previousStatement: null,
+    nextStatement: null,
+    style,
+    inputsInline: true,
+  });
+  const drop = (name: string, opts: [string, string][]) => ({ type: "field_dropdown", name, options: opts });
+  return [
+    // Motion
+    stmt("kalam_forward", `${label("forward")} %1`, [S("N", "Number")], "motion_blocks"),
+    stmt("kalam_turn", `${label("turn")} %1 %2 °`, [drop("DIR", [[label("left"), "left"], [label("right"), "right"]]), S("N", "Number")], "motion_blocks"),
+    stmt("kalam_goto", label("goTo"), [S("X", "Number"), S("Y", "Number")], "motion_blocks"),
+    stmt("kalam_glide", label("glide"), [S("S", "Number"), S("X", "Number"), S("Y", "Number")], "motion_blocks"),
+    stmt(
+      "kalam_point",
+      label("point"),
+      [drop("H", [[label("dirRight"), "0"], [label("dirUp"), "90"], [label("dirLeft"), "180"], [label("dirDown"), "270"]])],
+      "motion_blocks",
+    ),
+    stmt("kalam_change_xy", label("changeBy"), [drop("AXIS", [["x", "x"], ["y", "y"]]), S("N", "Number")], "motion_blocks"),
+    stmt("kalam_bounce", label("bounce"), [], "motion_blocks"),
+    stmt("kalam_circle", `${label("circle")} %1`, [S("N", "Number")], "motion_blocks"),
     {
-      type: "kalam_turn",
-      message0: `${label("turn")} %1 %2 °`,
-      args0: [
-        { type: "field_dropdown", name: "DIR", options: [[label("left"), "left"], [label("right"), "right"]] },
-        { type: "input_value", name: "N", check: "Number" },
-      ],
+      type: "kalam_position",
+      message0: "%1",
+      args0: [drop("P", [[label("xPos"), "xcor"], [label("yPos"), "ycor"], [label("direction"), "heading"]])],
+      output: "Number",
+      style: "motion_blocks",
     },
-    { type: "kalam_colour", message0: `${label("colour")} %1`, args0: [{ type: "field_dropdown", name: "C", options: COLOURS.map((c) => [c, c]) }] },
-    { type: "kalam_circle", message0: `${label("circle")} %1`, args0: [{ type: "input_value", name: "N", check: "Number" }] },
-    { type: "kalam_pen", message0: `${label("pen")} %1`, args0: [{ type: "field_dropdown", name: "P", options: [[label("penUp"), "penup"], [label("penDown"), "pendown"]] }] },
-  ].map((b) => ({ ...b, previousStatement: null, nextStatement: null, style: b.type === "kalam_colour" || b.type === "kalam_pen" ? "pen_blocks" : "motion_blocks", inputsInline: true }));
+    // Looks
+    stmt("kalam_say_for", label("sayFor"), [S("T"), S("S", "Number")], "text_blocks"),
+    stmt("kalam_say", label("say"), [S("T")], "text_blocks"),
+    stmt("kalam_think_for", label("thinkFor"), [S("T"), S("S", "Number")], "text_blocks"),
+    stmt("kalam_think", label("think"), [S("T")], "text_blocks"),
+    stmt("kalam_costume", label("costume"), [drop("C", COSTUMES.map((c) => [label(`costumes.${c}`), c] as [string, string]))], "text_blocks"),
+    stmt("kalam_next_costume", label("nextCostume"), [], "text_blocks"),
+    stmt("kalam_change_size", label("changeSize"), [S("N", "Number")], "text_blocks"),
+    stmt("kalam_set_size", label("setSize"), [S("N", "Number")], "text_blocks"),
+    stmt("kalam_show", label("show"), [], "text_blocks"),
+    stmt("kalam_hide", label("hide"), [], "text_blocks"),
+    stmt("kalam_backdrop", label("backdrop"), [drop("B", BACKDROP_NAMES.map((b) => [label(`backdrops.${b}`), b] as [string, string]))], "text_blocks"),
+    // Control
+    stmt("kalam_wait", label("wait"), [S("S", "Number")], "control_blocks"),
+    {
+      type: "kalam_forever",
+      message0: `${label("forever")} %1 %2`,
+      args0: [{ type: "input_dummy" }, { type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      style: "control_blocks",
+    },
+    // Pen
+    stmt("kalam_pen", `${label("pen")} %1`, [drop("P", [[label("penDown"), "pendown"], [label("penUp"), "penup"]])], "pen_blocks"),
+    stmt("kalam_colour", `${label("colour")} %1`, [drop("C", COLOURS.map((c) => [c, c] as [string, string]))], "pen_blocks"),
+    stmt("kalam_pen_size", label("penSize"), [S("N", "Number")], "pen_blocks"),
+    stmt("kalam_stamp", label("stamp"), [], "pen_blocks"),
+    stmt("kalam_erase", label("eraseAll"), [], "pen_blocks"),
+  ];
+}
+
+let defined = false;
+function defineTurtleBlocks(label: L) {
+  const json = blockJson(label);
   // Labels change with the UI language: re-define each time.
   for (const b of json) delete (Blockly.Blocks as Record<string, unknown>)[b.type];
   Blockly.common.defineBlocksWithJsonArray(json);
   if (defined) return;
   defined = true;
   pythonGenerator.INDENT = "    "; // same 4 spaces as the Python editor
-  const setup = (gen: typeof pythonGenerator) => {
-    (gen as unknown as { definitions_: Record<string, string> }).definitions_["import_turtle"] = "import turtle\nt = turtle.Turtle()";
+  type G = typeof pythonGenerator;
+  const defs = (gen: G) => (gen as unknown as { definitions_: Record<string, string> }).definitions_;
+  const useTime = (gen: G) => (defs(gen)["import_time"] = "import time");
+  const useRobo = (gen: G) => {
+    defs(gen)["import_turtle"] = "import turtle";
+    defs(gen)["robo"] = 't = turtle.Turtle(shape="robo")';
   };
-  pythonGenerator.forBlock["kalam_forward"] = (block, gen) => {
-    setup(gen as typeof pythonGenerator);
-    return `t.forward(${gen.valueToCode(block, "N", Order.NONE) || "0"})\n`;
+  const v = (block: Blockly.Block, gen: G, name: string, dflt = "0") => gen.valueToCode(block, name, Order.NONE) || dflt;
+  const f = pythonGenerator.forBlock;
+  const robo = (make: (b: Blockly.Block, g: G) => string) => (block: Blockly.Block, gen: unknown) => {
+    useRobo(gen as G);
+    return make(block, gen as G) + "\n";
   };
-  pythonGenerator.forBlock["kalam_turn"] = (block, gen) => {
-    setup(gen as typeof pythonGenerator);
-    return `t.${block.getFieldValue("DIR")}(${gen.valueToCode(block, "N", Order.NONE) || "0"})\n`;
+  f["kalam_forward"] = robo((b, g) => `t.forward(${v(b, g, "N")})`);
+  f["kalam_turn"] = robo((b, g) => `t.${b.getFieldValue("DIR")}(${v(b, g, "N")})`);
+  f["kalam_goto"] = robo((b, g) => `t.goto(${v(b, g, "X")}, ${v(b, g, "Y")})`);
+  f["kalam_glide"] = robo((b, g) => `t.glide(${v(b, g, "S", "1")}, ${v(b, g, "X")}, ${v(b, g, "Y")})`);
+  f["kalam_point"] = robo((b) => `t.setheading(${b.getFieldValue("H")})`);
+  f["kalam_change_xy"] = robo((b, g) => {
+    const a = b.getFieldValue("AXIS");
+    return `t.set${a}(t.${a}cor() + ${v(b, g, "N")})`;
+  });
+  f["kalam_bounce"] = robo(() => "t.bounce()");
+  f["kalam_circle"] = robo((b, g) => `t.circle(${v(b, g, "N")})`);
+  f["kalam_position"] = (block, gen) => {
+    useRobo(gen as G);
+    return [`t.${block.getFieldValue("P")}()`, Order.FUNCTION_CALL];
   };
-  pythonGenerator.forBlock["kalam_colour"] = (block, gen) => {
-    setup(gen as typeof pythonGenerator);
-    return `t.color(${JSON.stringify(block.getFieldValue("C"))})\n`;
+  f["kalam_say_for"] = robo((b, g) => `t.say(${v(b, g, "T", "''")}, ${v(b, g, "S", "2")})`);
+  f["kalam_say"] = robo((b, g) => `t.say(${v(b, g, "T", "''")})`);
+  f["kalam_think_for"] = robo((b, g) => `t.think(${v(b, g, "T", "''")}, ${v(b, g, "S", "2")})`);
+  f["kalam_think"] = robo((b, g) => `t.think(${v(b, g, "T", "''")})`);
+  f["kalam_costume"] = robo((b) => `t.shape(${JSON.stringify(b.getFieldValue("C"))})`);
+  f["kalam_next_costume"] = robo(() => "t.next_costume()");
+  f["kalam_change_size"] = robo((b, g) => `t.change_size(${v(b, g, "N")})`);
+  f["kalam_set_size"] = robo((b, g) => `t.set_size(${v(b, g, "N", "100")})`);
+  f["kalam_show"] = robo(() => "t.showturtle()");
+  f["kalam_hide"] = robo(() => "t.hideturtle()");
+  f["kalam_backdrop"] = robo((b) => `turtle.backdrop(${JSON.stringify(b.getFieldValue("B"))})`);
+  f["kalam_wait"] = (block, gen) => {
+    useTime(gen as G);
+    return `time.sleep(${v(block, gen as G, "S", "1")})\n`;
   };
-  pythonGenerator.forBlock["kalam_circle"] = (block, gen) => {
-    setup(gen as typeof pythonGenerator);
-    return `t.circle(${gen.valueToCode(block, "N", Order.NONE) || "0"})\n`;
+  f["kalam_forever"] = (block, gen) => {
+    useTime(gen as G);
+    const body = gen.statementToCode(block, "DO");
+    // Like Scratch, a forever loop pauses for one screen frame each time round.
+    return `while True:\n${body}${gen.INDENT}time.sleep(1 / 30)\n`;
   };
-  pythonGenerator.forBlock["kalam_pen"] = (block, gen) => {
-    setup(gen as typeof pythonGenerator);
-    return `t.${block.getFieldValue("P")}()\n`;
-  };
+  f["kalam_pen"] = robo((b) => `t.${b.getFieldValue("P")}()`);
+  f["kalam_colour"] = robo((b) => `t.color(${JSON.stringify(b.getFieldValue("C"))})`);
+  f["kalam_pen_size"] = robo((b, g) => `t.pensize(${v(b, g, "N", "3")})`);
+  f["kalam_stamp"] = robo(() => "t.stamp()");
+  f["kalam_erase"] = robo(() => "t.clear()");
 }
 
 const num = (n: number) => ({ shadow: { type: "math_number", fields: { NUM: n } } });
+const text = (v: string) => ({ shadow: { type: "text", fields: { TEXT: v } } });
 
 const cat = (name: string, family: Family, contents: object[]) => ({ kind: "category", name, categorystyle: `${family}_category`, contents });
 
-/** Scratch's order: Events, Motion, Pen, Looks, Control, Operators, Variables, Lists, My Blocks. */
+/** Scratch's order: Events, Motion, Looks, Pen, Control, Operators, Variables, Lists, My Blocks. */
 function toolbox(t: (k: string) => string) {
   return {
     kind: "categoryToolbox",
     contents: [
       cat(t("blocks.cat.events"), "events", [{ kind: "block", type: "kalam_start" }]),
       cat(t("blocks.cat.motion"), "motion", [
-        { kind: "block", type: "kalam_forward", inputs: { N: num(100) } },
-        { kind: "block", type: "kalam_turn", inputs: { N: num(90) } },
+        { kind: "block", type: "kalam_forward", inputs: { N: num(10) } },
+        { kind: "block", type: "kalam_turn", inputs: { N: num(15) } },
+        { kind: "block", type: "kalam_goto", inputs: { X: num(0), Y: num(0) } },
+        { kind: "block", type: "kalam_glide", inputs: { S: num(1), X: num(100), Y: num(100) } },
+        { kind: "block", type: "kalam_point" },
+        { kind: "block", type: "kalam_change_xy", inputs: { N: num(10) } },
+        { kind: "block", type: "kalam_bounce" },
         { kind: "block", type: "kalam_circle", inputs: { N: num(50) } },
-      ]),
-      cat(t("blocks.cat.pen"), "pen", [
-        { kind: "block", type: "kalam_colour" },
-        { kind: "block", type: "kalam_pen" },
+        { kind: "block", type: "kalam_position" },
       ]),
       cat(t("blocks.cat.looks"), "looks", [
-        { kind: "block", type: "text_print", inputs: { TEXT: { shadow: { type: "text", fields: { TEXT: "Hello!" } } } } },
-        { kind: "block", type: "text_prompt_ext", inputs: { TEXT: { shadow: { type: "text", fields: { TEXT: "?" } } } } },
+        { kind: "block", type: "kalam_say_for", inputs: { T: text(t("blocks.turtle.hello")), S: num(2) } },
+        { kind: "block", type: "kalam_say", inputs: { T: text(t("blocks.turtle.hello")) } },
+        { kind: "block", type: "kalam_think_for", inputs: { T: text(t("blocks.turtle.hmm")), S: num(2) } },
+        { kind: "block", type: "kalam_think", inputs: { T: text(t("blocks.turtle.hmm")) } },
+        { kind: "block", type: "kalam_costume" },
+        { kind: "block", type: "kalam_next_costume" },
+        { kind: "block", type: "kalam_change_size", inputs: { N: num(10) } },
+        { kind: "block", type: "kalam_set_size", inputs: { N: num(100) } },
+        { kind: "block", type: "kalam_show" },
+        { kind: "block", type: "kalam_hide" },
+        { kind: "block", type: "kalam_backdrop" },
+        { kind: "block", type: "text_print", inputs: { TEXT: text("Hello!") } },
+        { kind: "block", type: "text_prompt_ext", inputs: { TEXT: text("?") } },
         { kind: "block", type: "text" },
         { kind: "block", type: "text_join" },
         { kind: "block", type: "text_length" },
       ]),
+      cat(t("blocks.cat.pen"), "pen", [
+        { kind: "block", type: "kalam_erase" },
+        { kind: "block", type: "kalam_stamp" },
+        { kind: "block", type: "kalam_pen" },
+        { kind: "block", type: "kalam_colour" },
+        { kind: "block", type: "kalam_pen_size", inputs: { N: num(3) } },
+      ]),
       cat(t("blocks.cat.control"), "control", [
+        { kind: "block", type: "kalam_wait", inputs: { S: num(1) } },
         { kind: "block", type: "controls_repeat_ext", inputs: { TIMES: num(10) } },
+        { kind: "block", type: "kalam_forever" },
         { kind: "block", type: "controls_if" },
         { kind: "block", type: "controls_if", extraState: { hasElse: true } },
         { kind: "block", type: "controls_whileUntil" },
@@ -134,42 +247,38 @@ function toolbox(t: (k: string) => string) {
   };
 }
 
-/** A first program: say hello, then draw a coloured square. */
+/** Builds a stack of blocks from a list (each block's "next" is the following one). */
+function chain(blocks: object[]): object {
+  return blocks.reduceRight<object | null>((next, b) => (next ? { ...b, next: { block: next } } : b), null)!;
+}
+const N = (n: number) => ({ shadow: { type: "math_number", fields: { NUM: n } } });
+const T = (v: string) => ({ shadow: { type: "text", fields: { TEXT: v } } });
+
+/** A first program: Robo says hello, draws a square and waves. */
 const STARTER = {
   blocks: {
     languageVersion: 0,
     blocks: [
       {
-        type: "kalam_start",
         x: 40,
         y: 40,
-        next: {
-          block: {
-        type: "text_print",
-        inputs: { TEXT: { shadow: { type: "text", fields: { TEXT: "Hello from blocks!" } } } },
-        next: {
-          block: {
-            type: "kalam_colour",
-            fields: { C: "skyblue" },
-            next: {
-              block: {
-                type: "controls_repeat_ext",
-                inputs: {
-                  TIMES: { shadow: { type: "math_number", fields: { NUM: 4 } } },
-                  DO: {
-                    block: {
-                      type: "kalam_forward",
-                      inputs: { N: { shadow: { type: "math_number", fields: { NUM: 100 } } } },
-                      next: { block: { type: "kalam_turn", fields: { DIR: "right" }, inputs: { N: { shadow: { type: "math_number", fields: { NUM: 90 } } } } } },
-                    },
-                  },
-                },
-              },
+        ...chain([
+          { type: "kalam_start" },
+          { type: "kalam_backdrop", fields: { B: "grid" } },
+          { type: "kalam_say_for", inputs: { T: T("Hi! I'm Robo. Let's draw a square!"), S: N(2) } },
+          { type: "text_print", inputs: { TEXT: T("Hello from blocks!") } },
+          { type: "kalam_colour", fields: { C: "skyblue" } },
+          { type: "kalam_pen", fields: { P: "pendown" } },
+          {
+            type: "controls_repeat_ext",
+            inputs: {
+              TIMES: N(4),
+              DO: { block: chain([{ type: "kalam_forward", inputs: { N: N(100) } }, { type: "kalam_turn", fields: { DIR: "right" }, inputs: { N: N(90) } }]) },
             },
           },
-        },
-          },
-        },
+          { type: "kalam_costume", fields: { C: "robo-wave" } },
+          { type: "kalam_say_for", inputs: { T: T("Ta-da!"), S: N(2) } },
+        ]),
       },
     ],
   },
@@ -350,7 +459,7 @@ export default function BlocksScreen() {
             </span>
           </div>
           <div className="scratch-stage" data-testid="blocks-stage">
-            <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} />
+            <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} character="robo" />
           </div>
           <div className="min-h-[180px] flex-1">
             <OutputPanel

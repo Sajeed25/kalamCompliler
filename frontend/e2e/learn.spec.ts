@@ -55,12 +55,39 @@ test("block coding makes Python and runs it", async ({ page }) => {
   await page.goto("/#/blocks");
   await expect(page.getByTestId("blocks-code")).toContainText("print('Hello from blocks!')");
   await expect(page.getByTestId("blocks-code")).toContainText("t.forward(100)");
+  await expect(page.getByTestId("blocks-code")).toContainText('t = turtle.Turtle(shape="robo")');
+  await expect(page.getByTestId("blocks-code")).toContainText("t.say(");
   await page.getByTestId("blocks-run").click();
   await expectStatus(page, /Finished/);
   await expect(page.getByTestId("output-text")).toContainText("Hello from blocks!");
   await page.getByTestId("blocks-to-python").click();
   await expect(page).toHaveURL(/#\/code\/python/);
   await expect(page.locator(".cm-content")).toContainText("Hello from blocks!");
+});
+
+test("Robo, the stage character: speech, glide, costumes and bounce run as Python", async ({ page }) => {
+  await page.goto("/#/code/python");
+  await setCode(
+    page,
+    [
+      "import turtle",
+      'turtle.backdrop("grid")',
+      't = turtle.Turtle(shape="robo")',
+      'print(t.isdown(), t.shape())',
+      't.say("Hi", 0.2)',
+      "t.glide(0.2, 100, 50)",
+      "t.next_costume()",
+      "t.set_size(150)",
+      "t.goto(400, 0)",
+      "t.bounce()",
+      "print(t.shape(), t.size(), t.position(), t.heading())",
+      "",
+    ].join("\n"),
+  );
+  await page.getByTestId("run-button").click();
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toContainText("False robo");
+  await expect(page.getByTestId("output-text")).toContainText("robo-wave 150.0 (240.0, 0.0) 180.0");
 });
 
 test("watch it run: step through a program and see variables", async ({ page }) => {

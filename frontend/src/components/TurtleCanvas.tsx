@@ -1,5 +1,6 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { TurtleOp } from "../runners/turtleTypes";
+import { CHARACTER_SCALE, CHARACTER_TOP, drawBackdrop, drawBubble, drawCharacter, isCharacter, turnsWithHeading } from "../lib/characters";
 
 /** World coordinates go from -WORLD/2 to +WORLD/2 on both axes, (0,0) in the middle, y up. */
 const WORLD = 600;
@@ -20,6 +21,9 @@ interface Sprite {
   pc: string;
   fc: string;
   shape: string;
+  size: number;
+  say: string;
+  sayKind: "say" | "think";
 }
 
 type MoveOp = Extract<TurtleOp, { o: "move" }> & { from?: [number, number] };
@@ -30,8 +34,16 @@ function pxPerFrame(speed: number): number {
   return [0, 2, 3, 4, 6, 8, 11, 15, 22, 34, 60][Math.max(1, Math.min(10, speed))];
 }
 
-const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function TurtleCanvas({ label }, ref) {
+interface Props {
+  label: string;
+  /** Block coding: show this character on the stage before and while programs run. */
+  character?: string;
+}
+
+const TurtleCanvas = forwardRef<TurtleCanvasHandle, Props>(function TurtleCanvas({ label, character }, ref) {
+  const bgRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<HTMLCanvasElement>(null);
+  const [mouse, setMouse] = useState<[number, number] | null>(null);
   const spriteRef = useRef<HTMLCanvasElement>(null);
   const state = useRef({
     queue: [] as TurtleOp[],
@@ -47,7 +59,7 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
     const s = state.current.sprites;
     let sp = s.get(id);
     if (!sp) {
-      sp = { x: 0, y: 0, h: 0, visible: true, speed: 3, pc: "black", fc: "black", shape: "classic" };
+      sp = { x: 0, y: 0, h: 0, visible: true, speed: 3, pc: "black", fc: "black", shape: "classic", size: 100, say: "", sayKind: "say" };
       s.set(id, sp);
     }
     return sp;
@@ -100,11 +112,27 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.restore();
     for (const sp of state.current.sprites.values()) if (sp.visible) drawShape(ctx, sp);
+    for (const sp of state.current.sprites.values()) {
+      if (!sp.visible || !sp.say) continue;
+      const top = isCharacter(sp.shape) ? (CHARACTER_TOP * sp.size) / 100 : 12;
+      ctx.save();
+      ctx.scale(1, -1);
+      drawBubble(ctx, sp.say, sp.sayKind, sp.x, -(sp.y + top), WORLD / 2);
+      ctx.restore();
+    }
   };
 
   const drawShape = (ctx: CanvasRenderingContext2D, sp: Sprite) => {
     ctx.save();
     ctx.translate(sp.x, sp.y);
+    if (isCharacter(sp.shape)) {
+      ctx.scale((sp.size / 100) * CHARACTER_SCALE, (sp.size / 100) * CHARACTER_SCALE);
+      if (turnsWithHeading(sp.shape)) ctx.rotate((sp.h * Math.PI) / 180);
+      else if (Math.cos((sp.h * Math.PI) / 180) < -0.01) ctx.scale(-1, 1); // face left
+      drawCharacter(ctx, sp.shape);
+      ctx.restore();
+      return;
+    }
     ctx.rotate((sp.h * Math.PI) / 180);
     ctx.fillStyle = sp.fc;
     ctx.strokeStyle = sp.pc;
@@ -196,6 +224,18 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
       case "look":
         Object.assign(sprite(op.t), { pc: op.pc, fc: op.fc, shape: op.sh });
         break;
+      case "say":
+        Object.assign(sprite(op.t), { say: op.x, sayKind: op.k });
+        break;
+      case "size":
+        sprite(op.t).size = op.v;
+        break;
+      case "scene": {
+        const c = bgRef.current;
+        const ctx = c?.getContext("2d");
+        if (c && ctx) drawBackdrop(ctx, op.c, c.width);
+        break;
+      }
     }
   };
 
@@ -209,11 +249,12 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
       const op = st.queue[0];
       if (op.o === "line" || op.o === "move") {
         const sp = sprite(op.t);
-        if (budget < 0) budget = pxPerFrame(sp.speed);
         if (op.o === "move" && !(op as MoveOp).from) (op as MoveOp).from = [sp.x, sp.y];
         const [x1, y1] = op.o === "line" ? [op.a[0], op.a[1]] : (op as MoveOp).from!;
         const [x2, y2] = op.o === "line" ? [op.a[2], op.a[3]] : op.a;
         const len = Math.hypot(x2 - x1, y2 - y1);
+        // A glide ("d" = milliseconds) moves at its own pace; other moves follow the turtle's speed.
+        if (budget < 0) budget = op.d !== undefined ? (op.d > 0 ? Math.max(len / ((op.d / 1000) * 60), 0.01) : Infinity) : pxPerFrame(sp.speed);
         const remaining = len - st.progress;
         if (remaining > budget) {
           // Draw part of the line this frame.
@@ -272,6 +313,9 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
       st.strokes.clear();
       st.bg = "white";
       if (drawRef.current?.parentElement) drawRef.current.parentElement.style.background = "white";
+      const bg = bgRef.current;
+      if (bg) bg.getContext("2d")?.clearRect(0, 0, bg.width, bg.height);
+      if (character) sprite(1).shape = character;
       redrawAll();
       drawSprites();
     },
@@ -289,14 +333,37 @@ const TurtleCanvas = forwardRef<TurtleCanvasHandle, { label: string }>(function 
 
   useEffect(() => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [drawRef.current, spriteRef.current]) if (c) c.width = c.height = Math.round(WORLD * dpr);
-    return () => cancelAnimationFrame(state.current.raf);
+    for (const c of [bgRef.current, drawRef.current, spriteRef.current]) if (c) c.width = c.height = Math.round(WORLD * dpr);
+    if (character && !state.current.sprites.size) {
+      sprite(1).shape = character;
+      drawSprites();
+    }
+    const st = state.current;
+    return () => cancelAnimationFrame(st.raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-white">
+    <div
+      className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-white"
+      onMouseMove={
+        character
+          ? (e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setMouse([Math.round(((e.clientX - r.left) / r.width - 0.5) * WORLD), Math.round((0.5 - (e.clientY - r.top) / r.height) * WORLD)]);
+            }
+          : undefined
+      }
+      onMouseLeave={character ? () => setMouse(null) : undefined}
+    >
+      <canvas ref={bgRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       <canvas ref={drawRef} role="img" aria-label={label} className="absolute inset-0 h-full w-full" />
       <canvas ref={spriteRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+      {character && mouse && (
+        <span className="pointer-events-none absolute bottom-1 right-2 rounded bg-white/80 px-1.5 text-xs font-bold" style={{ color: "#575E75" }} data-testid="stage-xy" dir="ltr">
+          x: {mouse[0]} &nbsp; y: {mouse[1]}
+        </span>
+      )}
     </div>
   );
 });
