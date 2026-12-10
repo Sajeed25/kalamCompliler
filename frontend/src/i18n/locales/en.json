@@ -893,7 +893,13 @@
       "turtle": "Turtle",
       "lists": "Lists",
       "variables": "Variables",
-      "functions": "Functions"
+      "functions": "My Blocks",
+      "events": "Events",
+      "motion": "Motion",
+      "pen": "Pen",
+      "looks": "Looks",
+      "control": "Control",
+      "operators": "Operators"
     },
     "turtle": {
       "forward": "move forward",
@@ -905,7 +911,9 @@
       "pen": "pen",
       "penUp": "up",
       "penDown": "down"
-    }
+    },
+    "whenFlag": "when %1 clicked",
+    "stage": "Stage"
   },
   "certs": {
     "title": "Certificates",
@@ -1094,5 +1102,11 @@
       "robot": "Guide the robot in the maze",
       "challenge": "Finish a challenge"
     }
+  },
+  "accountsOff": {
+    "title": "Accounts are almost ready",
+    "text": "This website hasn't switched on accounts yet. You can still code in every language right now — your work is saved in this browser.",
+    "tryBlocks": "Try Blocks",
+    "admin": "For the website admin: setup check"
   }
 }

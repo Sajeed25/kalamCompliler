@@ -51,20 +51,22 @@ export default function Header({ children }: { children?: ReactNode }) {
               <span className="text-sm sm:text-base">{t("nav.logout")}</span>
             </button>
           </>
-        ) : server?.accounts_enabled ? (
+        ) : (
           <>
-            {server.learner_signup === true && (
+            {/* Sign up shows unless the server says personal accounts are off. Without a working
+                server the login page explains what's missing instead of hiding the buttons. */}
+            {(server ? server.learner_signup === true : true) && (
               <a className="btn btn-primary hidden sm:inline-flex" href="#/login?as=signup" data-testid="signup-link">
                 <Icon name="sparkle" size={24} />
                 <span className="text-sm sm:text-base">{t("nav.signup")}</span>
               </a>
             )}
-            <a className="btn" href="#/login">
+            <a className="btn" href="#/login" data-testid="login-link">
               <Icon name="key" size={24} />
               <span className="text-sm sm:text-base">{t("nav.login")}</span>
             </a>
           </>
-        ) : null}
+        )}
         <SettingsMenu />
       </nav>
       <div className="brand-stripe absolute inset-x-0 bottom-0" aria-hidden="true" />

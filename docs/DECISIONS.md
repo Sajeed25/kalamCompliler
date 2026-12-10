@@ -46,6 +46,16 @@ need someone at Robokalam to confirm.**
 | Urdu | Right-to-left interface in **Noto Nastaliq Urdu** (traditional Urdu style used in Urdu-medium schools). Code, output and file names stay left-to-right. | ❓ Review by an Urdu-medium teacher, like Telugu/Hindi |
 | CBSE | Python programs mapped to CBSE Computer Science (083) Class 11 (Computational Thinking and Programming-1) and Class 12 (…-2) chapters, written like practical-file programs. C/C++ examples are not tagged: CBSE moved Computer Science to Python. | ❓ A CS teacher should confirm the chapter mapping against the current year's official syllabus PDF (cbseacademic.nic.in), which couldn't be opened from the build machine |
 
+- **Blocks look like Scratch 3.** Learners who know Scratch should feel at home: Blockly's *zelos*
+  renderer (rounded Scratch-like blocks), Scratch's category colours, round category dots, a
+  "when green flag clicked" start block, a green flag and red stop button and a stage beside the
+  workspace. Only Blockly (Apache-2.0) code is used; no Scratch code, artwork, names or logos are
+  copied, and the flag icon is drawn for this project. Only blocks under the start block (and
+  "My Blocks" definitions) run, as in Scratch.
+- **Log in and Sign up are always in the header.** If the server has no database yet, the login
+  page shows a friendly "accounts are almost ready" card for learners plus a setup check for the
+  admin (`/api/health`), instead of hiding the buttons.
+
 ## Needs confirmation ❓
 
 1. **Telugu and Hindi texts** were machine-written during development. They're careful and consistent, but

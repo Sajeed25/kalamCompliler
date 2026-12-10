@@ -353,3 +353,116 @@ code {
     white-space: pre-wrap;
   }
 }
+
+/* ---- Blocks: a Scratch 3-style workspace ---- */
+.kalam-blocks .scratch-menubar {
+  background: #4c97ff;
+  color: #fff;
+}
+.kalam-blocks .scratch-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.25rem 0.85rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.kalam-blocks .scratch-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.kalam-blocks .scratch-go,
+.kalam-blocks .scratch-stop {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #d9e3f2;
+  box-shadow: 0 2px 0 #d9e3f2;
+  transition: transform 0.1s, background 0.15s;
+}
+.kalam-blocks .scratch-go:hover,
+.kalam-blocks .scratch-stop:hover:not(:disabled) {
+  background: #e6f0ff;
+  transform: translateY(-1px);
+}
+.kalam-blocks .scratch-go.is-on {
+  background: #e6f0ff;
+  border-color: #4c97ff;
+}
+.kalam-blocks .scratch-stop span {
+  width: 24px;
+  height: 24px;
+  background: #ec5959;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  box-shadow: inset 0 -3px 0 #b84848;
+}
+.kalam-blocks .scratch-stop:disabled span {
+  opacity: 0.35;
+}
+.kalam-blocks .scratch-workspace {
+  border: 1px solid #d9e3f2;
+  border-radius: 0.6rem;
+  background: #f9f9f9;
+}
+.kalam-blocks .scratch-stage {
+  background: #fff;
+  border: 1px solid #d9e3f2;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  padding: 0.25rem;
+}
+/* Category menu: a column of coloured dots with the name underneath. */
+.kalam-blocks .blocklyToolbox {
+  background: #fff;
+  border-right: 1px solid #e3e8f0;
+  padding: 4px 0;
+}
+.kalam-blocks .blocklyToolboxCategory {
+  border: 0 !important;
+  background: transparent !important;
+  height: auto !important;
+  padding: 6px 4px !important;
+  width: 68px;
+  margin: 0 !important;
+  border-radius: 0;
+  cursor: pointer;
+}
+.kalam-blocks .blocklyToolboxCategoryContainer[aria-selected="true"] .blocklyToolboxCategory {
+  background: #e9f1fc !important;
+}
+.kalam-blocks .blocklyToolboxCategory .blocklyTreeRowContentContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.kalam-blocks .blocklyToolboxCategoryIcon {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50%;
+  visibility: visible !important;
+  background: var(--cat, #ccc) !important;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  margin: 0 !important;
+}
+.kalam-blocks .blocklyToolboxCategoryLabel {
+  font: 600 11px/1.15 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  color: #575e75 !important;
+  padding: 0 !important;
+  text-align: center;
+  white-space: normal;
+}
+.kalam-blocks .blocklyToolboxCategoryContainer[aria-selected="true"] .blocklyToolboxCategoryLabel {
+  color: #4c97ff !important;
+}
+.kalam-blocks .blocklyFlyoutBackground {
+  fill: #f2f4f8;
+}

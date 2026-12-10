@@ -33,13 +33,23 @@ for (const file of [new URL("../kalam.env", import.meta.url), new URL("./kalam.e
 const PORT = Number(process.env.PORT) || 3000;
 
 let api = null;
-try {
-  api = await createApi(process.env);
-  console.log(api ? `Classroom features ON (database: ${api.db.kind})` : "Classroom features OFF (set KALAM_DATABASE_URL to turn them on)");
-} catch (e) {
-  // Keep serving the compiler even if the database is unreachable; log why.
-  console.error("Classroom features OFF: could not open the database:", e.message);
+// Why classroom features are off, for the setup check at /api/health (no secrets: codes only).
+let dbProblem = process.env.KALAM_DATABASE_URL ? "starting" : "not_configured";
+async function connectDatabase() {
+  try {
+    api = await createApi(process.env);
+    dbProblem = api ? null : "not_configured";
+    console.log(api ? `Classroom features ON (database: ${api.db.kind})` : "Classroom features OFF (set KALAM_DATABASE_URL to turn them on)");
+  } catch (e) {
+    // Keep serving the compiler even if the database is unreachable; log why and try again soon
+    // (on shared hosting MySQL is sometimes not ready when the app starts).
+    dbProblem = String(e.code || e.errno || "error").slice(0, 40);
+    console.error("Classroom features OFF: could not open the database:", e.message, "(retrying in 30 s)");
+    setTimeout(connectDatabase, 30_000).unref();
+  }
 }
+await connectDatabase();
+const startedAt = new Date().toISOString();
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -118,6 +128,10 @@ const server = createServer((req, res) => {
     return send(res, 400, { "Content-Type": "text/plain" }, "Bad request");
   }
   if (urlPath === "/api" || urlPath.startsWith("/api/")) {
+    if (urlPath === "/api/health") {
+      const body = { server: "kalam-node", node: process.version, started_at: startedAt, database: api ? "connected" : dbProblem === "not_configured" ? "not_configured" : "error", problem: api ? null : dbProblem };
+      return send(res, 200, { "Content-Type": "application/json", "Cache-Control": "no-store" }, JSON.stringify(body));
+    }
     if (!api) return send(res, 404, { "Content-Type": "application/json", "Cache-Control": "no-store" }, JSON.stringify({ detail: "No Kalam backend on this server" }));
     const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").split(",")[0].trim();
     api.handle(req, ip).then(
