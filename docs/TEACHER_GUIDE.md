@@ -3,6 +3,8 @@
 Students never need an account for free coding. Classes are only for assignments and
 saving stars across devices.
 
+In Kalam Compiler, teachers, trainers and tutors are called **facilitators**: on the login page choose **🧑‍🏫 Facilitator**.
+
 ## 1. Create your account
 🔑 **Log in → I'm a teacher → New teacher? Create an account**. You need the *school invite
 code* from your Kalam admin.

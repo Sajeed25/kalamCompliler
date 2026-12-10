@@ -13,7 +13,7 @@ test("Hostinger-style classroom: setup, class, PIN login, browser-checked assign
   await page.locator("#t-name").fill("Head Teacher");
   await page.locator("#t-email").fill("head@school.local");
   await page.locator("#t-pass").fill("password123");
-  await page.getByRole("button", { name: "Create teacher account" }).click();
+  await page.getByRole("button", { name: "Create facilitator account" }).click();
   await page.getByRole("link", { name: /Admin/ }).click();
   await page.getByTestId("invite-input").fill("ROBO-2026");
   await page.getByRole("button", { name: /Save code/ }).click();
@@ -49,6 +49,7 @@ test("Hostinger-style classroom: setup, class, PIN login, browser-checked assign
   // 4. Student: class code -> name -> PIN.
   await page.getByRole("button", { name: /Log out/ }).click();
   await page.goto("/#/login");
+  await page.getByTestId("tab-class").click();
   await page.getByTestId("class-code").fill(code);
   await page.getByRole("button", { name: /Next/ }).click();
   await page.getByRole("button", { name: "Asha" }).click();

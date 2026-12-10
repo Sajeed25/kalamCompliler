@@ -1,7 +1,7 @@
 {
   "name": "Kalam Compiler \u00b7 Robokalam",
   "short_name": "Kalam",
-  "description": "Write and run Python, C, C++, Java and JavaScript \u2014 made for students by Robokalam.",
+  "description": "A free online compiler for learners everywhere: Python, C, C++, Java and JavaScript. Zero ads, zero distractions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

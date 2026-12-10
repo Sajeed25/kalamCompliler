@@ -7,6 +7,8 @@ import { openDatabase } from "./db.mjs";
 import { RateLimiter, hashSecret, makeToken, newClassCode, newPin, newSecret, newSlug, readToken, verifySecret } from "./security.mjs";
 
 const LANGS = new Set(["python", "c", "cpp", "java", "javascript"]);
+// Keep in step with AVATARS in src/lib/progress.ts.
+const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦄", "🐧", "🦉", "🐢", "🐝", "🐬", "🤖", "🚀", "⭐", "🌈"];
 // Usernames for personal accounts: no email or real name needed. Lower-case so "Asha" = "asha".
 const USERNAME = /^[a-z0-9][a-z0-9._-]{2,19}$/;
 const MAX_PROGRAMS_PER_LANG = 50;
@@ -565,7 +567,15 @@ export async function createApi(env = process.env) {
       const key = String(k).slice(0, 60);
       done[key] = Math.max(Number(done[key] ?? 0), Math.max(0, Math.min(3, Number(v) || 0)));
     }
-    await db.run(`UPDATE ${table} SET progress_json = ? WHERE id = ?`, [JSON.stringify({ stars, badges, counters, done }), s.id]);
+    // Avatar and welcome choice: the newer copy wins; only known values are kept.
+    let profile = old.profile;
+    const p = body.profile;
+    if (p && typeof p === "object" && String(p.at ?? "") > String(old.profile?.at ?? "")) {
+      profile = { at: String(p.at).slice(0, 32), welcomed: p.welcomed === true };
+      if (AVATARS.includes(p.avatar)) profile.avatar = p.avatar;
+      if (LANGS.has(p.goal) || p.goal === "blocks") profile.goal = p.goal;
+    }
+    await db.run(`UPDATE ${table} SET progress_json = ? WHERE id = ?`, [JSON.stringify({ stars, badges, counters, done, ...(profile ? { profile } : {}) }), s.id]);
     return { ok: true };
   });
 

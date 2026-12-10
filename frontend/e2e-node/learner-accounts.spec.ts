@@ -22,20 +22,34 @@ test("Own account: sign up, programs follow the learner to another computer, pas
   // Computer 1: sign up with only a username and password.
   const pc1 = await browser.newContext();
   const page = await pc1.newPage();
-  await page.goto("/#/login");
-  await page.getByTestId("tab-account").click();
-  await page.getByTestId("account-switch").click();
+  await page.goto("/");
+  await page.getByTestId("signup-banner").getByRole("link", { name: /Sign up free/ }).click();
+  await expect(page.getByTestId("tab-account")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("mode-register")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("username-dice").click();
+  await expect(page.locator("#l-user")).toHaveValue(/^[a-z]+\.[a-z]+\d\d$/);
   await page.locator("#l-user").fill("Ravi.K7");
+  await expect(page.locator("#l-user")).toHaveValue("ravi.k7");
   await page.locator("#l-pass").fill("secret12");
   await page.locator("#l-again").fill("secret99");
   await page.getByTestId("account-submit").click();
   await expect(page.getByRole("alert")).toContainText("not the same");
   await page.locator("#l-again").fill("secret12");
+  await expect(page.getByTestId("signup-checks").locator("li.font-bold")).toHaveCount(3);
   await page.getByTestId("account-submit").click();
-  await expect(
-    page.getByRole("heading", { name: "Hi ravi.k7!" }),
-  ).toBeVisible();
+
+  // Welcome steps: pick a buddy, pick where to start, then the first program opens.
+  await expect(page.getByRole("heading", { name: "Welcome, ravi.k7! 🎉" })).toBeVisible();
+  await page.getByTestId("avatar-option").filter({ hasText: "🦉" }).click();
+  await page.getByTestId("welcome-next").click();
+  await page.getByTestId("goal-python").click();
+  await page.getByTestId("welcome-next").click();
+  await page.getByTestId("welcome-start").click();
+  await expect(page).toHaveURL(/#\/code\/python/);
+  await expect(page.getByTestId("account-link")).toContainText("🦉");
+  await page.goto("/#/account");
   await expect(page.getByTestId("account-count")).toContainText("0 programs");
+  await expect(page.getByTestId("journey-count")).toContainText("0 of 6");
 
   // Keep a named program; it is uploaded to the account.
   await page.goto("/#/code/python");
@@ -79,9 +93,12 @@ test("Own account: sign up, programs follow the learner to another computer, pas
   await expect(page2.getByRole("alert")).toContainText("not right");
   await page2.locator("#l-pass").fill("secret12");
   await page2.getByTestId("account-submit").click();
-  await expect(page2.getByTestId("account-count")).toContainText(
-    "1 program saved",
-  );
+  // Home greets them with their buddy and their first steps (synced from computer 1).
+  await expect(page2.getByTestId("welcome-back")).toContainText("Welcome back, ravi.k7!");
+  await expect(page2.getByTestId("welcome-back")).toContainText("🦉");
+  await expect(page2.getByTestId("journey-count")).toContainText(/[1-6] of 6/);
+  await page2.goto("/#/account");
+  await expect(page2.getByTestId("account-count")).toContainText("1 program saved");
   await page2.goto("/#/code/python");
   await page2.getByTestId("projects-button").click();
   await page2

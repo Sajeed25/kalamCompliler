@@ -16,7 +16,23 @@ export interface Progress {
   counters: { runs: number; fixes: number };
   /** Learning activities finished: "challenge/py-add", "quiz/py-basics-1", "robot/3" -> best score 1..3. */
   done: Record<string, number>;
+  /** Own-account look and first choice, picked in the welcome steps. Synced like the rest. */
+  profile?: Profile;
 }
+
+export interface Profile {
+  /** One of AVATARS. */
+  avatar?: string;
+  /** Where the learner chose to start: a language id or "blocks". */
+  goal?: string;
+  /** Welcome steps finished. */
+  welcomed?: boolean;
+  /** When this was last changed (the newer one wins when merging). */
+  at?: string;
+}
+
+/** Friendly avatars a learner can pick (also the server's allow-list). */
+export const AVATARS = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐙", "🦄", "🐧", "🦉", "🐢", "🐝", "🐬", "🤖", "🚀", "⭐", "🌈"] as const;
 
 export const BADGES = [
   { id: "first_run", emoji: "🎉" },
@@ -94,7 +110,18 @@ export function mergeProgress(remote: Partial<Progress> | null | undefined): voi
   };
   const done = { ...progress.done };
   for (const [k, v] of Object.entries(remote.done ?? {})) done[k] = Math.max(done[k] ?? 0, Number(v) || 0);
-  progress = { stars, badges, counters, done };
+  const profile = (remote.profile?.at ?? "") > (progress.profile?.at ?? "") ? remote.profile : progress.profile;
+  progress = { stars, badges, counters, done, ...(profile ? { profile } : {}) };
+  save();
+}
+
+export function getProfile(): Profile {
+  return progress.profile ?? {};
+}
+
+/** Change the learner's avatar / start choice. */
+export function setProfile(change: Partial<Profile>): void {
+  progress = { ...progress, profile: { ...progress.profile, ...change, at: new Date().toISOString() } };
   save();
 }
 

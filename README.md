@@ -1,7 +1,7 @@
 # Kalam Compiler
 
 A friendly online code editor for **Python, C, C++, Java and JavaScript**, built for students from Grade 3 upward.
-Made in-house by **Robokalam** (Hanamkonda, Telangana) for school coding labs and home use.
+A free online compiler for **learners everywhere**, by **Robokalam**: for school coding labs, training centres and home. **Zero ads, zero distractions.** Made with ❤️ in Hyderabad, India.
 
 * Pick a language, press **▶ Run**. No sign-up.
 * **Python runs inside the browser** (Pyodide/WebAssembly): instant, works offline after the first visit, supports `input()` and `turtle`.
