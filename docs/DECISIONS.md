@@ -52,6 +52,16 @@ need someone at Robokalam to confirm.**
   workspace. Only Blockly (Apache-2.0) code is used; no Scratch code, artwork, names or logos are
   copied, and the flag icon is drawn for this project. Only blocks under the start block (and
   "My Blocks" definitions) run, as in Scratch.
+- **Blocks have a stage character (Robo) instead of a Scratch sprite.** Robo, a rocket and a ball
+  are drawn in code for this project (`frontend/src/lib/characters.ts`). They run on our browser
+  `turtle` module with a few extras (`say`, `think`, `glide`, `next_costume`, `set_size`, `bounce`,
+  `backdrop`). A turtle created with a character shape waits while it moves, so speech, waits and
+  glides stay in step with the stage, and its pen starts up as in Scratch. A *forever* loop pauses
+  1/30 s each time round, like a Scratch frame, so animations are smooth and Stop always works.
+  Characters (Robo, Dino, Fish, Butterfly, Rocket, Ball), backdrops, sound effects and notes
+  (Web Audio, `frontend/src/lib/stageSound.ts`) and confetti are all generated in code, so there are
+  no image or sound files to license or download. "Project ideas" are plain block workspaces
+  (`frontend/src/lib/blockProjects.ts`).
 - **Log in and Sign up are always in the header.** If the server has no database yet, the login
   page shows a friendly "accounts are almost ready" card for learners plus a setup check for the
   admin (`/api/health`), instead of hiding the buttons.

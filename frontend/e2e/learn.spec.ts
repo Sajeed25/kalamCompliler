@@ -55,12 +55,63 @@ test("block coding makes Python and runs it", async ({ page }) => {
   await page.goto("/#/blocks");
   await expect(page.getByTestId("blocks-code")).toContainText("print('Hello from blocks!')");
   await expect(page.getByTestId("blocks-code")).toContainText("t.forward(100)");
+  await expect(page.getByTestId("blocks-code")).toContainText('t = turtle.Turtle(shape="robo")');
+  await expect(page.getByTestId("blocks-code")).toContainText("t.say(");
+  // Project ideas load a ready-made project into the workspace.
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("blocks-ideas").click();
+  await page.getByTestId("idea-dance").click();
+  await expect(page.getByTestId("blocks-code")).toContainText('turtle.backdrop("city")');
+  await expect(page.getByTestId("blocks-code")).toContainText("turtle.celebrate()");
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("blocks-ideas").click();
+  await page.getByTestId("idea-flower").click();
+  await expect(page.getByTestId("blocks-code")).toContainText("t.rainbow()");
+  await page.evaluate(() => localStorage.removeItem("kalam:blocks"));
+  await page.reload();
   await page.getByTestId("blocks-run").click();
   await expectStatus(page, /Finished/);
   await expect(page.getByTestId("output-text")).toContainText("Hello from blocks!");
   await page.getByTestId("blocks-to-python").click();
   await expect(page).toHaveURL(/#\/code\/python/);
   await expect(page.locator(".cm-content")).toContainText("Hello from blocks!");
+});
+
+test("Robo, the stage character: speech, glide, costumes and bounce run as Python", async ({ page }) => {
+  await page.goto("/#/code/python");
+  await setCode(
+    page,
+    [
+      "import turtle",
+      'turtle.backdrop("grid")',
+      't = turtle.Turtle(shape="robo")',
+      'print(t.isdown(), t.shape())',
+      't.say("Hi", 0.2)',
+      "t.glide(0.2, 100, 50)",
+      "t.next_costume()",
+      "t.set_size(150)",
+      "t.goto(400, 0)",
+      "t.bounce()",
+      "print(t.shape(), t.size(), t.position(), t.heading())",
+      't.shape("dino")',
+      "t.next_costume()",
+      't.set_effect("colour", 50)',
+      't.change_effect("ghost", 150)',
+      "t.rainbow()",
+      "t.random_position()",
+      "t.play_note(60, 0.2)",
+      't.play_sound("pop")',
+      "turtle.celebrate()",
+      "x, y = t.position()",
+      "print(t.shape(), t.color()[0], abs(x) <= 240 and abs(y) <= 240, t._effects)",
+      "",
+    ].join("\n"),
+  );
+  await page.getByTestId("run-button").click();
+  await expectStatus(page, /Finished/);
+  await expect(page.getByTestId("output-text")).toContainText("False robo");
+  await expect(page.getByTestId("output-text")).toContainText("robo-wave 150.0 (240.0, 0.0) 180.0");
+  await expect(page.getByTestId("output-text")).toContainText("dino-step red True {'colour': 50.0, 'ghost': 100.0}");
 });
 
 test("watch it run: step through a program and see variables", async ({ page }) => {

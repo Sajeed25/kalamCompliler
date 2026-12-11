@@ -18,6 +18,7 @@ export const SCRATCH = {
   lists: ["#FF661A", "#FF5500", "#E64D00"],
   myblocks: ["#FF6680", "#FF4D6A", "#FF3355"],
   pen: ["#0FBD8C", "#0DA57A", "#0B8E69"],
+  sound: ["#CF63CF", "#C94FC9", "#BD42BD"],
 } as const;
 export type Family = keyof typeof SCRATCH;
 
@@ -44,6 +45,7 @@ export function setupScratchLook(): Blockly.Theme {
       list_blocks: style("lists"),
       procedure_blocks: style("myblocks"),
       colour_blocks: style("pen"),
+      sound_blocks: style("sound"),
     },
     categoryStyles: Object.fromEntries(Object.keys(SCRATCH).map((f) => [`${f}_category`, { colour: SCRATCH[f as Family][0] }])),
     componentStyles: {

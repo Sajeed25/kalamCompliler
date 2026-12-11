@@ -37,6 +37,34 @@ Students log in with: class code → tap their name → type their 4 digits.
 of tries and the time. It refreshes every 20 s during class. **View code** shows the code they
 last submitted. **Download CSV** exports the table.
 
+## Block coding with Robo
+
+Open **Blocks** on the home page. The stage has a character, **Robo** (a friendly robot drawn for
+Kalam), so learners can make stories, animations and games like in Scratch:
+
+- **Motion:** move, turn, go to x/y, glide, point in a direction, change x or y, *if on edge, bounce*.
+  The stage runs from x = -300 to 300 and y = -300 to 300; move the mouse over the stage to see x and y.
+- **Looks:** say or think (speech bubbles), switch costume (Robo standing, waving or jumping, Dino,
+  Fish, Butterfly, Rocket, Ball; most have two poses for "next costume" animations), size,
+  colour and ghost effects, show/hide, *celebrate* (confetti), and backdrops (Plain, Grid, Sky,
+  Space, Grass, Ocean, City at night).
+- **Sound:** sound effects (pop, boing, laser, drum, coin, win, magic) and musical notes
+  (60 = middle C). Sounds are made by the browser; nothing is downloaded.
+- **Pen:** pen down/up (the pen starts **up**, as in Scratch), colour, *next rainbow colour*,
+  pen size, stamp, erase all.
+- **Control:** wait, repeat, forever, if/else.
+
+Only blocks under **when 🏁 clicked** run. Every program is real Python: **Open as Python** shows
+the same program as `turtle` code (with Kalam extras such as `t.say("Hi", 2)` and `t.glide(1, 100, 50)`),
+so learners can move from blocks to typing when they are ready.
+
+**Project ideas** (yellow button) opens six ready-made projects to remix: Robo's dance party,
+Rocket to the stars, Under the sea, Rainbow flower, Dino's adventure and Butterfly garden.
+Good classroom routine: open one, run it, then challenge learners to change one thing at a time.
+
+More ideas: make Robo introduce themselves, draw shapes with the pen, fly the rocket through space with
+*forever + move + bounce + next costume*, or make a quiz with *ask* and *say*.
+
 ## Tips
 * Python works even if the internet drops (after the first visit). C/C++ need the server.
 * The 🏅 badges page shows each student's *own* progress. There are no class rankings.

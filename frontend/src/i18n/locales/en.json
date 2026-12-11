@@ -899,7 +899,8 @@
       "pen": "Pen",
       "looks": "Looks",
       "control": "Control",
-      "operators": "Operators"
+      "operators": "Operators",
+      "sound": "Sound"
     },
     "turtle": {
       "forward": "move forward",
@@ -910,10 +911,114 @@
       "circle": "circle of radius",
       "pen": "pen",
       "penUp": "up",
-      "penDown": "down"
+      "penDown": "down",
+      "goTo": "go to x: %1 y: %2",
+      "glide": "glide %1 secs to x: %2 y: %3",
+      "point": "point in direction %1",
+      "dirRight": "right →",
+      "dirUp": "up ↑",
+      "dirLeft": "left ←",
+      "dirDown": "down ↓",
+      "changeBy": "change %1 by %2",
+      "bounce": "if on edge, bounce",
+      "xPos": "x position",
+      "yPos": "y position",
+      "direction": "direction",
+      "sayFor": "say %1 for %2 seconds",
+      "say": "say %1",
+      "thinkFor": "think %1 for %2 seconds",
+      "think": "think %1",
+      "costume": "switch costume to %1",
+      "nextCostume": "next costume",
+      "changeSize": "change size by %1",
+      "setSize": "set size to %1 %",
+      "show": "show",
+      "hide": "hide",
+      "backdrop": "switch backdrop to %1",
+      "wait": "wait %1 seconds",
+      "forever": "forever",
+      "penSize": "set pen size to %1",
+      "stamp": "stamp",
+      "eraseAll": "erase all",
+      "hello": "Hello!",
+      "hmm": "Hmm...",
+      "costumes": {
+        "robo": "Robo",
+        "robo-wave": "Robo waving",
+        "rocket": "Rocket",
+        "rocket-fly": "Rocket flying",
+        "ball": "Ball",
+        "robo-jump": "Robo jumping",
+        "dino": "Dino",
+        "dino-step": "Dino walking",
+        "fish": "Fish",
+        "fish-swim": "Fish swimming",
+        "butterfly": "Butterfly",
+        "butterfly-flap": "Butterfly flapping"
+      },
+      "backdrops": {
+        "plain": "Plain",
+        "grid": "Grid",
+        "sky": "Sky",
+        "space": "Space",
+        "grass": "Grass",
+        "ocean": "Ocean",
+        "city": "City at night"
+      },
+      "randomPos": "go to random position",
+      "setEffect": "set %1 effect to %2",
+      "changeEffect": "change %1 effect by %2",
+      "fxColour": "colour",
+      "fxGhost": "ghost",
+      "clearEffects": "clear graphic effects",
+      "celebrate": "celebrate 🎉",
+      "playSound": "play sound %1 until done",
+      "startSound": "start sound %1",
+      "playNote": "play note %1 for %2 beats",
+      "rainbow": "next rainbow colour",
+      "sounds": {
+        "pop": "Pop",
+        "boing": "Boing",
+        "laser": "Laser",
+        "drum": "Drum",
+        "coin": "Coin",
+        "win": "Win",
+        "magic": "Magic"
+      }
     },
     "whenFlag": "when %1 clicked",
-    "stage": "Stage"
+    "stage": "Stage",
+    "ideas": {
+      "button": "Project ideas",
+      "title": "Pick a project to remix",
+      "subtitle": "Open one, press the green flag, then change the blocks to make it your own.",
+      "close": "Close",
+      "replace": "Replace your blocks with this project?",
+      "dance": {
+        "name": "Robo's dance party",
+        "text": "Music, costumes, colours and confetti."
+      },
+      "rocket": {
+        "name": "Rocket to the stars",
+        "text": "Glide, lift off and bounce around space."
+      },
+      "sea": {
+        "name": "Under the sea",
+        "text": "A little fish swims in the ocean."
+      },
+      "flower": {
+        "name": "Rainbow flower",
+        "text": "Draw a flower with the rainbow pen."
+      },
+      "dino": {
+        "name": "Dino's adventure",
+        "text": "Walk, grow and think in the grass."
+      },
+      "butterfly": {
+        "name": "Butterfly garden",
+        "text": "Fade in and flutter around the sky."
+      }
+    }
   },
   "certs": {
     "title": "Certificates",
