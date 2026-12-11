@@ -249,7 +249,7 @@ function StudentLogin() {
             key={i}
             className="flex h-14 w-12 items-center justify-center rounded-xl text-3xl"
             style={{
-              border: "3px solid var(--border)",
+              border: "1px solid var(--border)",
               background: "var(--surface-2)",
             }}
           >

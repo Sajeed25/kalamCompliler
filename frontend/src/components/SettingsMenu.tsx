@@ -29,15 +29,15 @@ export default function SettingsMenu() {
 
   return (
     <div className="relative" ref={ref}>
-      <button className="btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
-        <Icon name="gear" size={24} />
-        <span className="text-sm sm:text-base">{t("settings.title")}</span>
+      <button className="btn btn-compact px-2.5 lg:px-4" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+        <Icon name="gear" size={22} />
+        <span className="sr-only lg:not-sr-only text-sm">{t("settings.title")}</span>
       </button>
       {open && (
         <div
           role="dialog"
           aria-label={t("settings.title")}
-          className="card absolute end-0 z-50 mt-2 w-[min(92vw,330px)] space-y-4 p-4 shadow-xl"
+          className="menu absolute end-0 z-50 mt-2 w-[min(92vw,340px)] space-y-4 p-4"
         >
           <div>
             <label className="mb-1 block font-bold" htmlFor="ui-lang">

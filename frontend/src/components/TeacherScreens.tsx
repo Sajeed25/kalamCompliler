@@ -428,7 +428,7 @@ export function AssignmentEditor({ id, classId }: { id: number | null; classId: 
               ))}
             </select>
           </div>
-          <div className="h-64 overflow-hidden rounded-2xl" style={{ border: "2px solid var(--border)" }}>
+          <div className="h-64 overflow-hidden rounded-2xl" style={{ border: "1px solid var(--border)" }}>
             <CodeEditor value={form.starter_code} lang={form.language} onChange={(c) => set("starter_code", c)} ariaLabel={t("teacher.aStarter")} />
           </div>
         </div>
@@ -623,7 +623,7 @@ export function AssignmentSubmissions({ id }: { id: number }) {
       </div>
       {view && (
         <Modal title={`${view.student_name} — ${a.title}`} onClose={() => setView(null)} wide>
-          <div className="h-[50vh] overflow-hidden rounded-xl" style={{ border: "2px solid var(--border)" }}>
+          <div className="h-[50vh] overflow-hidden rounded-xl" style={{ border: "1px solid var(--border)" }}>
             <CodeEditor value={view.code ?? ""} lang={a.language} onChange={() => {}} readOnly ariaLabel={t("teacher.viewCode")} />
           </div>
           {view.results && (

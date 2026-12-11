@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "./Header";
-import CodeEditor from "./CodeEditor";
+import CodeEditor, { type CodeEditorApi } from "./CodeEditor";
 import OutputPanel, { type RunStatus, type Segment } from "./OutputPanel";
 import TurtleCanvas, { type TurtleCanvasHandle } from "./TurtleCanvas";
 import ErrorCard from "./ErrorCard";
@@ -13,7 +13,7 @@ import StepPlayer from "./StepPlayer";
 import { unpackCode } from "../lib/shareLink";
 import { LANGUAGES, langFromFileName, type LangId } from "../languages";
 import { getRunner, type RunResult } from "../runners";
-import type { TraceStep } from "../runners/types";
+import type { ProgramError, TraceStep } from "../runners/types";
 import { explainError, explainWarnings, type Explanation } from "../explainer/explain";
 import { EXAMPLES, getExample, localized, type Example } from "../examples";
 import { getJSON, setJSON } from "../lib/storage";
@@ -28,6 +28,8 @@ import { createProject, currentProject, projectKey, projectName, setCurrentProje
 import { PROGRAMS_PULLED } from "../lib/programSync";
 import { LangIcon } from "./Icon";
 import { useSession } from "../lib/auth";
+import { useMediaQuery } from "../lib/useMediaQuery";
+import UiIcon, { type UiIconName } from "./UiIcon";
 
 interface Workspace {
   code: string;
@@ -42,6 +44,12 @@ export function workspaceKey(lang: LangId): string {
 export function saveWorkspace(key: string, ws: Workspace): void {
   setJSON(key, { ...ws, savedAt: Date.now() });
 }
+
+/** Width of the code panel next to the output, as a fraction (desktop only). */
+const LAYOUT_KEY = "kalam:layout";
+const SPLIT_DEFAULT = 0.56;
+const clampSplit = (v: number) => (Number.isFinite(v) ? Math.min(0.75, Math.max(0.3, v)) : SPLIT_DEFAULT);
+const MOD_KEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 interface Props {
   lang: LangId;
@@ -119,6 +127,20 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
   const [trace, setTrace] = useState<{ steps: TraceStep[]; output: string; truncated?: boolean } | null>(null);
   const [stepLine, setStepLine] = useState<number | null>(null);
   const [sharedCode, setSharedCode] = useState<string | null>(null);
+  // Workspace chrome (presentation only).
+  const [runId, setRunId] = useState(0);
+  const [lastError, setLastError] = useState<ProgramError | null>(null);
+  const [warningsRaw, setWarningsRaw] = useState<string | undefined>();
+  const [inputLines, setInputLines] = useState(0);
+  const [cursor, setCursor] = useState({ line: 1, col: 1 });
+  const [expanded, setExpanded] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [split, setSplit] = useState(() => clampSplit(getJSON<{ split?: number }>(LAYOUT_KEY, {}).split ?? SPLIT_DEFAULT));
+  const [dragging, setDragging] = useState(false);
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const editorApi = useRef<CodeEditorApi | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
 
   const turtleRef = useRef<TurtleCanvasHandle>(null);
   const outChars = useRef(0);
@@ -234,6 +256,11 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     setNewBadges([]);
     setDownload(null);
     setMobileTab("output");
+    setRunId((n) => n + 1);
+    setLastError(null);
+    setWarningsRaw(undefined);
+    setInputLines(0);
+    setExpanded(false);
     outChars.current = 0;
     usedInput.current = false;
     usedTurtle.current = false;
@@ -303,7 +330,10 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
       finalResult = { ok: false, error: { kind: "output-limit", message: "output limit", raw: `Output was longer than ${CLIENT_LIMITS.maxOutputChars} characters.` } };
     }
     const compileWarnings = (result as RunResult & { warnings?: string }).warnings;
-    if (compileWarnings) setWarnings(explainWarnings(compileWarnings));
+    if (compileWarnings) {
+      setWarnings(explainWarnings(compileWarnings));
+      setWarningsRaw(compileWarnings);
+    }
 
     if (finalResult.ok) {
       setStatus("done");
@@ -323,6 +353,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
       append("sys", `\n${t("output.stoppedNote")}\n`);
     } else if (finalResult.error) {
       setStatus("error");
+      setLastError(finalResult.error);
       const exp = explainError(lang, finalResult.error, code);
       setExplanation({ exp, raw: finalResult.error.raw || finalResult.error.message });
       if (exp.line) setErrorLine(exp.line);
@@ -335,6 +366,7 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     append("in", line + "\n");
     setWaiting(false);
     setStatus("running");
+    setInputLines((n) => n + 1);
     runner.sendInput(line);
   };
 
@@ -349,6 +381,9 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     setNewBadges([]);
     setTrace(null);
     setStepLine(null);
+    setLastError(null);
+    setWarningsRaw(undefined);
+    setInputLines(0);
     turtleRef.current?.reset();
   };
 
@@ -391,11 +426,53 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
         void run();
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
+        // Ctrl/⌘+S opens the same Save dialog as the Save button (instead of saving the web page).
+        e.preventDefault();
+        setDialog("save");
+      } else if (e.key === "Escape" && expanded && !e.defaultPrevented) {
+        setExpanded(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [run]);
+  }, [run, expanded]);
+
+  // Remember the editor/output split.
+  useEffect(() => {
+    const id = window.setTimeout(() => setJSON(LAYOUT_KEY, { split }), 300);
+    return () => window.clearTimeout(id);
+  }, [split]);
+
+  // Close the "More" menu on an outside click or Escape.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [moreOpen]);
+  useEffect(() => {
+    if (!desktop) setExpanded(false);
+    else setMoreOpen(false);
+  }, [desktop]);
+
+  const copyCode = () => {
+    void navigator.clipboard?.writeText(code).then(() => showFlash(t("toolbar.copied")));
+  };
+
+  const splitFromPointer = (clientX: number) => {
+    const el = mainRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const rtl = document.documentElement.dir === "rtl";
+    setSplit(clampSplit((rtl ? r.right - clientX : clientX - r.left) / r.width));
+  };
 
   useEffect(() => () => runner.stop(), [runner]);
 
@@ -406,76 +483,142 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
     return null;
   }, [status, t]);
 
+  const fileLabel = `${cleanFileName(fileName)}.${info.ext}`;
+  const canReset = !!example || starterCode != null;
+
+  /** Program tools: in the side rail on desktop, in the "More" menu on smaller screens. */
+  const tools: { id: string; icon: UiIconName; label: string; testId: string; onClick?: () => void; href?: string }[] = [
+    ...(!storageKey ? [{ id: "projects", icon: "folder" as const, label: t("toolbar.projects"), testId: "projects-button", onClick: () => setDialog("projects") }] : []),
+    ...(!hideExamples ? [{ id: "examples", icon: "book" as const, label: t("toolbar.examples"), testId: "examples-button", onClick: () => setDialog("examples") }] : []),
+    ...(!blockPaste ? [{ id: "open", icon: "upload" as const, label: t("toolbar.open"), testId: "open-button", onClick: () => fileInput.current?.click() }] : []),
+    { id: "save", icon: "download" as const, label: t("toolbar.save"), testId: "save-button", onClick: () => setDialog("save") },
+    ...(!blockPaste ? [{ id: "cheatsheet", icon: "sheet" as const, label: t("toolbar.cheatsheet"), testId: "cheatsheet-button", href: `#/cheatsheet/${lang}` }] : []),
+  ];
+
+  const fileInputEl = (
+    <input
+      ref={fileInput}
+      type="file"
+      className="hidden"
+      accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp,.java,.js"}
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        if (f) void openFile(f);
+        e.target.value = "";
+      }}
+    />
+  );
+
+  const rail = (
+    <nav className="rail flex w-[88px] shrink-0 flex-col gap-1 overflow-y-auto p-2" aria-label={t("toolbar.files")}>
+      {tools.map((tool) =>
+        tool.href ? (
+          <a key={tool.id} className="rail-item" href={tool.href} data-testid={tool.testId}>
+            <UiIcon name={tool.icon} size={22} />
+            <span>{tool.label}</span>
+          </a>
+        ) : (
+          <button key={tool.id} className="rail-item" onClick={tool.onClick} data-testid={tool.testId}>
+            <UiIcon name={tool.icon} size={22} />
+            <span>{tool.label}</span>
+          </button>
+        ),
+      )}
+    </nav>
+  );
+
+  const moreMenu = (
+    <div className="relative" ref={moreRef}>
+      <button className="btn btn-compact" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} data-testid="more-button">
+        <UiIcon name="more" size={18} />
+        <span className="sr-only sm:not-sr-only">{t("toolbar.more")}</span>
+      </button>
+      {moreOpen && (
+        <div
+          role="menu"
+          aria-label={t("toolbar.more")}
+          className="menu absolute end-0 z-40 mt-2 w-[min(80vw,260px)] p-1.5"
+          ref={(el) => el?.querySelector<HTMLElement>("[role=menuitem]")?.focus()}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault();
+            const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]"));
+            const i = items.indexOf(document.activeElement as HTMLElement);
+            items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+          }}
+        >
+          {tools.map((tool) =>
+            tool.href ? (
+              <a key={tool.id} role="menuitem" className="menu-item no-underline" href={tool.href} data-testid={tool.testId} onClick={() => setMoreOpen(false)}>
+                <UiIcon name={tool.icon} /> {tool.label}
+              </a>
+            ) : (
+              <button
+                key={tool.id}
+                role="menuitem"
+                className="menu-item"
+                data-testid={tool.testId}
+                onClick={() => {
+                  setMoreOpen(false);
+                  tool.onClick?.();
+                }}
+              >
+                <UiIcon name={tool.icon} /> {tool.label}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label={t("toolbar.label")}>
       {running ? (
-        <button className="btn btn-stop text-lg" onClick={stop} data-testid="stop-button">
-          <span aria-hidden="true">⏹</span> {t("toolbar.stop")}
+        <button className="btn btn-stop btn-compact min-w-24 px-4" onClick={stop} data-testid="stop-button">
+          <UiIcon name="stop" size={18} /> {t("toolbar.stop")}
         </button>
       ) : (
-        <button className="btn btn-run text-lg" onClick={() => void run()} data-testid="run-button" title="Ctrl + Enter">
-          <span aria-hidden="true">▶</span> {t("toolbar.run")}
+        <button className="btn btn-run btn-compact min-w-24 px-4" onClick={() => void run()} data-testid="run-button" title={`${MOD_KEY} + Enter`}>
+          <UiIcon name="play" size={18} /> {t("toolbar.run")}
+          <span className="kbd ms-1 hidden lg:inline-flex" aria-hidden="true">
+            {MOD_KEY} ↵
+          </span>
         </button>
       )}
       {lang === "python" && !blockPaste && (
-        <button className="btn" onClick={() => void run(true)} disabled={running} data-testid="step-button" title={t("step.help")}>
-          <span aria-hidden="true">👣</span> {t("toolbar.step")}
+        <button className="btn btn-compact" onClick={() => void run(true)} disabled={running} data-testid="step-button" title={t("step.help")}>
+          <UiIcon name="steps" size={18} /> <span className="sr-only sm:not-sr-only">{t("toolbar.step")}</span>
         </button>
       )}
-      <button className="btn" onClick={clearOutput} disabled={running}>
-        <span aria-hidden="true">🧹</span> {t("toolbar.clear")}
-      </button>
-      {!hideExamples && (
-        <button className="btn" onClick={() => setDialog("examples")} data-testid="examples-button">
-          <span aria-hidden="true">📚</span> {t("toolbar.examples")}
+      <span className="mx-0.5 hidden h-6 w-px sm:block" style={{ background: "var(--border-strong)" }} aria-hidden="true" />
+      {canReset && (
+        <button className="btn btn-compact" onClick={() => setDialog("reset")} disabled={!changedFromExample && !!example} data-testid="reset-button">
+          <UiIcon name="reset" size={18} /> <span className="sr-only sm:not-sr-only">{t(example ? "toolbar.reset" : "toolbar.resetStarter")}</span>
         </button>
       )}
-      {!storageKey && (
-        <button className="btn" onClick={() => setDialog("projects")} data-testid="projects-button">
-          <span aria-hidden="true">📁</span> {t("toolbar.projects")}
-        </button>
-      )}
-      <button className="btn" onClick={() => setDialog("save")}>
-        <span aria-hidden="true">💾</span> {t("toolbar.save")}
-      </button>
-      <button className={blockPaste ? "hidden" : "btn"} onClick={() => fileInput.current?.click()}>
-        <span aria-hidden="true">📂</span> {t("toolbar.open")}
-      </button>
-      <input
-        ref={fileInput}
-        type="file"
-        className="hidden"
-        accept={info.openExts.map((e) => "." + e).join(",") + ",.py,.c,.cpp,.java,.js"}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void openFile(f);
-          e.target.value = "";
-        }}
-      />
-      {(example || starterCode != null) && (
-        <button className="btn" onClick={() => setDialog("reset")} disabled={!changedFromExample && !!example}>
-          <span aria-hidden="true">↺</span> {t(example ? "toolbar.reset" : "toolbar.resetStarter")}
-        </button>
-      )}
-      {!blockPaste && <ShareButton lang={lang} code={code} />}
-      {!blockPaste && (
-        <a className="btn" href={`#/cheatsheet/${lang}`} data-testid="cheatsheet-button">
-          <span aria-hidden="true">🧾</span> {t("toolbar.cheatsheet")}
-        </a>
-      )}
+      {!blockPaste && <ShareButton lang={lang} code={code} compact />}
+      {!desktop && moreMenu}
+      {fileInputEl}
     </div>
+  );
+
+  const iconBtn = (icon: UiIconName, label: string, onClick: () => void, testId: string, pressed?: boolean) => (
+    <button className="btn btn-ghost btn-compact btn-icon" onClick={onClick} aria-label={label} title={label} data-testid={testId} aria-pressed={pressed}>
+      <UiIcon name={icon} size={18} />
+    </button>
   );
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <Header>
-        <span className="flex items-center gap-2 rounded-xl px-3 py-1 text-lg font-bold" style={{ background: "var(--surface-2)" }}>
-          <LangIcon id={lang} size={28} />
+        <span className="hidden items-center gap-2 rounded-lg px-2.5 py-1 font-bold sm:flex" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+          <LangIcon id={lang} size={24} />
           <span dir="ltr">{info.name}</span>
         </span>
         {openProjectName && (
-          <span className="truncate font-bold" data-testid="project-title">
-            📁 {openProjectName}
+          <span className="flex min-w-0 items-center gap-1.5 truncate font-bold" data-testid="project-title">
+            <UiIcon name="folder" size={18} /> {openProjectName}
           </span>
         )}
         {example && !storageKey && !openProjectName && (
@@ -486,133 +629,203 @@ export default function EditorScreen({ lang, storageKey, starterCode, sidePanel,
         {headerExtra}
       </Header>
 
-      <div className="px-3 pt-3 sm:px-4">{toolbar}</div>
+      <div className="flex min-h-0 flex-1">
+        {desktop && rail}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="px-3 pt-3 sm:px-4">{toolbar}</div>
 
-      {/* On small screens: tabs to switch between code and output. */}
-      <div className="flex gap-2 px-3 pt-3 lg:hidden" role="tablist">
-        <button role="tab" aria-selected={mobileTab === "code"} className={`btn flex-1 ${mobileTab === "code" ? "btn-primary" : ""}`} onClick={() => setMobileTab("code")}>
-          ✏️ {t("layout.code")}
-        </button>
-        <button role="tab" aria-selected={mobileTab === "output"} className={`btn flex-1 ${mobileTab === "output" ? "btn-primary" : ""}`} onClick={() => setMobileTab("output")}>
-          📺 {t("layout.output")}
-          {status === "waiting" && <span aria-hidden="true"> ⌨️</span>}
-          {status === "error" && <span aria-hidden="true"> ❗</span>}
-        </button>
-      </div>
-
-      <main className="grid min-h-0 flex-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <section
-          className={`${mobileTab === "code" ? "flex" : "hidden"} min-h-[45vh] flex-col overflow-hidden rounded-2xl lg:flex lg:min-h-0`}
-          style={{ border: "3px solid var(--border)" }}
-          aria-label={t("editor.label")}
-        >
-          <div className="min-h-0 flex-1">
-            <CodeEditor
-              value={code}
-              lang={lang}
-              onChange={setCode}
-              onRun={() => void run()}
-              errorLine={errorLine}
-              blockPaste={blockPaste}
-              stepLine={stepLine}
-              ariaLabel={t("editor.aria", { lang: info.name })}
-            />
+          {/* On small screens: switch between the code and the output. */}
+          <div className="segmented mx-3 mt-3 lg:hidden" role="tablist" aria-label={t("toolbar.label")}>
+            <button role="tab" aria-selected={mobileTab === "code"} onClick={() => setMobileTab("code")} data-testid="tab-code">
+              <UiIcon name="file" size={18} /> {t("layout.code")}
+            </button>
+            <button role="tab" aria-selected={mobileTab === "output"} onClick={() => setMobileTab("output")} data-testid="tab-output">
+              <UiIcon name="terminal" size={18} /> {t("layout.output")}
+              {status === "waiting" && <span aria-hidden="true"> ⌨️</span>}
+              {status === "error" && <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--danger)" }} aria-hidden="true" />}
+            </button>
           </div>
-          <div className="muted flex items-center justify-between gap-2 px-3 py-1 text-sm" style={{ background: "var(--editor-gutter-bg)" }}>
-            <span>{t("editor.autosaved")} ✓</span>
-            <span className="hidden sm:inline">{t("editor.shortcut")}</span>
-          </div>
-        </section>
 
-        <div className={`${mobileTab === "output" ? "flex" : "hidden"} min-h-[45vh] flex-col gap-3 lg:flex lg:min-h-0`}>
-          {sidePanel?.({ code })}
-          {activity && (
-            <section className="card flex shrink-0 items-start gap-3 p-3" style={{ borderInlineStart: "6px solid var(--brand-orange)", background: "var(--tip-bg)" }} aria-label={t("activities.challenge")} data-testid="activity-challenge">
-              <span className="text-3xl" aria-hidden="true">
-                {activity.emoji}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-bold">
-                  🎯 {t("activities.challenge")}: {localized(activity.title, i18n.language)}
+          <main
+            ref={mainRef}
+            className="grid min-h-0 flex-1 gap-3 p-3 sm:p-4 lg:gap-0"
+            style={desktop ? { gridTemplateColumns: expanded ? "minmax(0,1fr)" : `minmax(0,${split}fr) 12px minmax(0,${1 - split}fr)` } : undefined}
+          >
+            <section className={`${mobileTab === "code" ? "flex" : "hidden"} panel min-h-[45vh] flex-col overflow-hidden lg:flex lg:min-h-0`} aria-label={t("editor.label")}>
+              <div className="panel-head justify-between pe-1" style={{ background: "var(--editor-gutter-bg)" }}>
+                <div className="flex min-w-0 items-center gap-2 px-2 text-sm font-bold">
+                  <LangIcon id={lang} size={18} />
+                  <span dir="ltr" className="truncate" data-testid="editor-file-name">
+                    {fileLabel}
+                  </span>
                 </div>
-                <p className="leading-snug">{localized(activity.challenge, i18n.language)}</p>
+                <div className="flex items-center gap-0.5">
+                  {iconBtn("search", t("editor.search"), () => editorApi.current?.openSearch(), "search-button")}
+                  {iconBtn("copy", t("toolbar.copy"), copyCode, "copy-code")}
+                  {desktop && iconBtn(expanded ? "collapse" : "expand", t(expanded ? "editor.collapse" : "editor.expand"), () => setExpanded((x) => !x), "expand-button", expanded)}
+                </div>
               </div>
-              <button className="btn" onClick={() => setActivity(null)}>
-                ✓ {t("activities.done")}
-              </button>
+              <div className="min-h-0 flex-1">
+                <CodeEditor
+                  value={code}
+                  lang={lang}
+                  onChange={setCode}
+                  onRun={() => void run()}
+                  errorLine={errorLine}
+                  blockPaste={blockPaste}
+                  stepLine={stepLine}
+                  ariaLabel={t("editor.aria", { lang: info.name })}
+                  onCursor={(line, col) => setCursor({ line, col })}
+                  apiRef={editorApi}
+                />
+              </div>
+              <div className="muted flex items-center justify-between gap-3 px-3 py-1 text-[13px]" style={{ background: "var(--editor-gutter-bg)", borderTop: "1px solid var(--border)" }}>
+                <span className="flex min-w-0 items-center gap-1.5 truncate">
+                  <UiIcon name="check" size={14} /> {t("editor.autosaved")}
+                </span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <span dir="ltr" data-testid="cursor-pos">
+                    {t("editor.position", { line: cursor.line, col: cursor.col })}
+                  </span>
+                  <span className="hidden sm:inline">{t("editor.spaces")}</span>
+                  <span className="hidden md:inline" dir="ltr">
+                    {info.name}
+                  </span>
+                </span>
+              </div>
             </section>
-          )}
-          <div className="min-h-0 flex-1">
-            <OutputPanel
-              segments={segments}
-              status={status}
-              waitingForInput={waiting}
-              inputAlwaysOpen={inputAlwaysOpen}
-              onSubmitInput={sendInput}
-              timeMs={timeMs}
-              longRunning={longRunning}
-              onStop={stop}
-            >
-              {trace && (
-                <StepPlayer
-                  steps={trace.steps}
-                  output={trace.output}
-                  truncated={trace.truncated}
-                  onLine={setStepLine}
-                  onClose={() => {
-                    setTrace(null);
-                    setStepLine(null);
-                  }}
-                />
-              )}
-              {download && status === "loading" && (
-                <div className="mb-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }} role="status" data-testid="download-progress">
-                  <div className="mb-2">
-                    📦 {t(lang === "java" ? "output.downloadingJava" : "output.downloadingCompiler", { percent: Math.min(100, Math.round((download.loaded / Math.max(1, download.total)) * 100)), mb: Math.round(download.total / 1e6) })}
+
+            {desktop && !expanded && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("layout.resize")}
+                aria-valuemin={30}
+                aria-valuemax={75}
+                aria-valuenow={Math.round(split * 100)}
+                tabIndex={0}
+                className={`split-handle ${dragging ? "is-dragging" : ""}`}
+                data-testid="split-handle"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDragging(true);
+                }}
+                onPointerMove={(e) => {
+                  if (dragging) splitFromPointer(e.clientX);
+                }}
+                onPointerUp={() => setDragging(false)}
+                onPointerCancel={() => setDragging(false)}
+                onDoubleClick={() => setSplit(SPLIT_DEFAULT)}
+                onKeyDown={(e) => {
+                  const rtl = document.documentElement.dir === "rtl";
+                  const step = e.key === "ArrowRight" ? 0.02 : e.key === "ArrowLeft" ? -0.02 : 0;
+                  if (step) {
+                    e.preventDefault();
+                    setSplit((v) => clampSplit(v + (rtl ? -step : step)));
+                  } else if (e.key === "Home" || e.key === "End") {
+                    e.preventDefault();
+                    setSplit(e.key === "Home" ? 0.3 : 0.75);
+                  }
+                }}
+              />
+            )}
+
+            <div className={`${mobileTab === "output" ? "flex" : "hidden"} min-h-[45vh] flex-col gap-3 lg:min-h-0 ${expanded ? "lg:hidden" : "lg:flex"}`}>
+              {sidePanel?.({ code })}
+              {activity && (
+                <section className="card flex shrink-0 items-start gap-3 p-3" style={{ borderInlineStart: "6px solid var(--brand-orange)", background: "var(--tip-bg)" }} aria-label={t("activities.challenge")} data-testid="activity-challenge">
+                  <span className="text-3xl" aria-hidden="true">
+                    {activity.emoji}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold">
+                      🎯 {t("activities.challenge")}: {localized(activity.title, i18n.language)}
+                    </div>
+                    <p className="leading-snug">{localized(activity.challenge, i18n.language)}</p>
                   </div>
-                  <div className="h-3 overflow-hidden rounded-full" style={{ background: "var(--surface-2)" }}>
-                    <div className="h-full rounded-full transition-all"  style={{ background: "var(--brand-sky)", width: `${Math.min(100, (download.loaded / Math.max(1, download.total)) * 100)}%` }} />
+                  <button className="btn" onClick={() => setActivity(null)}>
+                    ✓ {t("activities.done")}
+                  </button>
+                </section>
+              )}
+              <div className="min-h-0 flex-1">
+                <OutputPanel
+                  segments={segments}
+                  status={status}
+                  waitingForInput={waiting}
+                  inputAlwaysOpen={inputAlwaysOpen}
+                  onSubmitInput={sendInput}
+                  timeMs={timeMs}
+                  longRunning={longRunning}
+                  onStop={stop}
+                  runId={runId}
+                  onClear={clearOutput}
+                  clearDisabled={running}
+                  details={{ langName: info.name, error: lastError, warningsRaw, warningCount: warnings.length, inputLines }}
+                >
+                  {trace && (
+                    <StepPlayer
+                      steps={trace.steps}
+                      output={trace.output}
+                      truncated={trace.truncated}
+                      onLine={setStepLine}
+                      onClose={() => {
+                        setTrace(null);
+                        setStepLine(null);
+                      }}
+                    />
+                  )}
+                  {download && status === "loading" && (
+                    <div className="mb-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }} role="status" data-testid="download-progress">
+                      <div className="mb-2">
+                        📦 {t(lang === "java" ? "output.downloadingJava" : "output.downloadingCompiler", { percent: Math.min(100, Math.round((download.loaded / Math.max(1, download.total)) * 100)), mb: Math.round(download.total / 1e6) })}
+                      </div>
+                      <div className="h-3 overflow-hidden rounded-full" style={{ background: "var(--surface-2)" }}>
+                        <div className="h-full rounded-full transition-all"  style={{ background: "var(--brand-sky)", width: `${Math.min(100, (download.loaded / Math.max(1, download.total)) * 100)}%` }} />
+                      </div>
+                    </div>
+                  )}
+                  <div className={showTurtle ? "mt-3" : "hidden"}>
+                    <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} />
                   </div>
-                </div>
-              )}
-              <div className={showTurtle ? "mt-3" : "hidden"}>
-                <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} />
-              </div>
-              {explanation && (
-                <ErrorCard
-                  exp={explanation.exp}
-                  raw={explanation.raw}
-                  onShowLine={(line) => {
-                    setErrorLine(null);
-                    setMobileTab("code");
-                    requestAnimationFrame(() => setErrorLine(line));
-                  }}
-                />
-              )}
-              {warnings.map((w, i) => (
-                <div key={i} className="mt-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }}>
-                  💡 {t(`errors.${w.id}`, w.params)} {w.line ? <span className="muted">({t("error.line", { line: w.line })})</span> : null}
-                </div>
-              ))}
-              {newBadges.length > 0 && (
-                <div className="mt-3 rounded-2xl p-3" style={{ background: "var(--success-bg)" }} role="status" data-testid="badge-toast">
-                  <strong>🏅 {t("badges.newBadge")}</strong>{" "}
-                  {newBadges.map((b) => (
-                    <span key={b} className="me-2 inline-block">
-                      {BADGES.find((x) => x.id === b)?.emoji} {t(`badges.items.${b}.name`)}
-                    </span>
+                  {explanation && (
+                    <ErrorCard
+                      exp={explanation.exp}
+                      raw={explanation.raw}
+                      onShowLine={(line) => {
+                        setErrorLine(null);
+                        setMobileTab("code");
+                        requestAnimationFrame(() => setErrorLine(line));
+                      }}
+                    />
+                  )}
+                  {warnings.map((w, i) => (
+                    <div key={i} className="mt-3 rounded-xl p-3" style={{ background: "var(--tip-bg)" }}>
+                      💡 {t(`errors.${w.id}`, w.params)} {w.line ? <span className="muted">({t("error.line", { line: w.line })})</span> : null}
+                    </div>
                   ))}
-                </div>
-              )}
-              {mascot && (
-                <div className="mt-4">
-                  <Mascot text={mascot.text} mood={mascot.mood} />
-                </div>
-              )}
-            </OutputPanel>
-          </div>
+                  {newBadges.length > 0 && (
+                    <div className="mt-3 rounded-2xl p-3" style={{ background: "var(--success-bg)" }} role="status" data-testid="badge-toast">
+                      <strong>🏅 {t("badges.newBadge")}</strong>{" "}
+                      {newBadges.map((b) => (
+                        <span key={b} className="me-2 inline-block">
+                          {BADGES.find((x) => x.id === b)?.emoji} {t(`badges.items.${b}.name`)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {mascot && (
+                    <div className="mt-4">
+                      <Mascot text={mascot.text} mood={mascot.mood} />
+                    </div>
+                  )}
+                </OutputPanel>
+              </div>
+            </div>
+          </main>
         </div>
-      </main>
+      </div>
 
       {dialog === "projects" && (
         <ProjectsDialog

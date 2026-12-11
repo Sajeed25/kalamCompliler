@@ -80,17 +80,27 @@
     "share": "Share",
     "step": "Watch it run",
     "projects": "My programs",
-    "cheatsheet": "Cheatsheet"
+    "cheatsheet": "Cheatsheet",
+    "more": "More",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "files": "Program files"
   },
   "layout": {
     "code": "Code",
-    "output": "Output"
+    "output": "Output",
+    "resize": "Drag to resize the code and output panels"
   },
   "editor": {
     "label": "Code editor",
     "aria": "{{lang}} code editor. Press Escape then Tab to leave the editor.",
     "autosaved": "Saved in this browser",
-    "shortcut": "Ctrl + Enter = Run"
+    "shortcut": "Ctrl + Enter = Run",
+    "search": "Find and replace",
+    "expand": "Expand editor",
+    "collapse": "Back to normal view",
+    "position": "Ln {{line}}, Col {{col}}",
+    "spaces": "Spaces: 4"
   },
   "output": {
     "title": "Output screen",
@@ -1213,5 +1223,37 @@
     "text": "This website hasn't switched on accounts yet. You can still code in every language right now — your work is saved in this browser.",
     "tryBlocks": "Try Blocks",
     "admin": "For the website admin: setup check"
+  },
+  "header": {
+    "poweredBy": "Powered by Robokalam",
+    "help": "Help and tour",
+    "darkMode": "Dark mode"
+  },
+  "console": {
+    "console": "Console",
+    "problems": "Problems",
+    "info": "Run details",
+    "copy": "Copy output",
+    "copied": "Output copied",
+    "noProblems": "No problems in the last run.",
+    "raw": "Original message from the compiler",
+    "stderr": "Error output (stderr)",
+    "warnings": "Compiler warnings",
+    "explain": "Simple explanation",
+    "status": "Status",
+    "time": "Time",
+    "language": "Language",
+    "chars": "Output characters",
+    "input": "Lines you typed",
+    "kind": "Problem type",
+    "notRun": "Not run yet",
+    "kinds": {
+      "compile": "Compile error",
+      "runtime": "Runtime error",
+      "timeout": "Time limit",
+      "output-limit": "Output limit",
+      "memory": "Memory limit",
+      "system": "System problem"
+    }
   }
 }
