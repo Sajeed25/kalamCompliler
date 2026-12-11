@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import qrcode from "qrcode-generator";
 import Modal from "./Modal";
+import UiIcon from "./UiIcon";
 import { api, ApiError } from "../lib/api";
 import { embedHtml, embedUrl, shareLink } from "../lib/shareLink";
 import { useServerConfig } from "../lib/serverConfig";
@@ -35,7 +36,7 @@ export function QrImage({ text, label }: { text: string; label: string }) {
  * Without one (or if it fails): the code goes inside the link itself. Both come with a QR code
  * so a phone or tablet can open it with the camera.
  */
-export default function ShareButton({ lang, code }: { lang: LangId; code: string }) {
+export default function ShareButton({ lang, code, compact }: { lang: LangId; code: string; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const server = useServerConfig();
   const [open, setOpen] = useState(false);
@@ -84,7 +85,7 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
   return (
     <>
       <button
-        className="btn"
+        className={compact ? "btn btn-compact" : "btn"}
         data-testid="share-button"
         onClick={() => {
           setOpen(true);
@@ -94,7 +95,8 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
           if (!useServer) void create();
         }}
       >
-        <span aria-hidden="true">🔗</span> {t("toolbar.share")}
+        {compact ? <UiIcon name="share" size={18} /> : <span aria-hidden="true">🔗</span>}
+        <span className={compact ? "sr-only sm:not-sr-only" : undefined}>{t("toolbar.share")}</span>
       </button>
       {open && (
         <Modal title={`🔗 ${t("share.title")}`} onClose={() => setOpen(false)}>
@@ -145,7 +147,7 @@ export default function ShareButton({ lang, code }: { lang: LangId; code: string
             </div>
           )}
           {embed && (
-            <section className="mt-5 pt-4" style={{ borderTop: "2px solid var(--border)" }} aria-labelledby="embed-title">
+            <section className="mt-5 pt-4" style={{ borderTop: "1px solid var(--border)" }} aria-labelledby="embed-title">
               <h3 id="embed-title" className="mb-1 font-bold">
                 🧩 {t("embed.title")}
               </h3>

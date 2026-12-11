@@ -37,7 +37,7 @@ export default function ProjectsDialog({ lang, current, accountName, onOpen, onK
       <li
         key={id ?? "untitled"}
         className="flex flex-wrap items-center gap-2 rounded-xl px-3 py-2"
-        style={{ background: isCurrent ? "var(--surface-2)" : undefined, border: "2px solid var(--border)" }}
+        style={{ background: isCurrent ? "var(--surface-2)" : undefined, border: "1px solid var(--border)" }}
         data-testid="project-row"
       >
         <div className="min-w-0 flex-1">

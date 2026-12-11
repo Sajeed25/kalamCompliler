@@ -189,7 +189,7 @@ export default function RobotScreen({ id }: { id: number }) {
               🧹 {t("toolbar.resetStarter")}
             </button>
           </div>
-          <div className="min-h-[260px] flex-1 overflow-hidden rounded-2xl" style={{ border: "3px solid var(--border)" }}>
+          <div className="min-h-[260px] flex-1 overflow-hidden rounded-2xl" style={{ border: "1px solid var(--border)" }}>
             <CodeEditor value={code} lang="python" onChange={setCode} onRun={() => void run()} errorLine={errorLine} ariaLabel={t("editor.aria", { lang: "Python" })} />
           </div>
         </div>

@@ -505,6 +505,7 @@ export default function BlocksScreen() {
               }}
               longRunning={false}
               onStop={() => runner.stop()}
+              simple
             >
               {error && <ErrorCard exp={error.exp} raw={error.raw} />}
             </OutputPanel>

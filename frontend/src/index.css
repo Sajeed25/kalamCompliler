@@ -20,8 +20,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- design tokens: Robokalam brand (light is default) ----------
- * From the Robokalam logo: navy #024067, light green #98BD3A, sky blue #01BCE1, orange #F9A912.
- * Text/background pairs keep WCAG AA contrast (e.g. navy text on green/orange buttons).
+ * Brand: navy #024067, light green #98BD3A, sky blue #01BCE1, orange #F9A912.
+ * Primary actions use Robokalam blue, light blue supports, green = success, red = errors,
+ * amber = warnings. Dark theme is deep charcoal (not navy) so code reads like a real IDE.
+ * Every text/background pair below keeps WCAG AA contrast.
  */
 :root {
   --brand-navy: #024067;
@@ -34,99 +36,129 @@
   --code-font: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --code-font-size: 18px;
 
-  --bg: #f3f8fb;
-  --surface: #ffffff;
-  --surface-2: #e8f3f9;
-  --text: #0d2b40;
-  --muted: #47606f;
-  --border: #cfe0ea;
-  --primary: var(--brand-navy);
-  --primary-text: #ffffff;
-  --run: var(--brand-green);
-  --run-text: #023152;
-  --stop: var(--brand-orange);
-  --stop-text: #023152;
-  --link: #0077a8;
-  --danger: #c62828;
-  --warn: #9a5b00;
-  --focus: var(--brand-orange);
-  --success-bg: #eef6dc;
-  --error-bg: #fff2ef;
-  --tip-bg: #fff6df;
-  --info-bg: #e3f7fc;
+  /* shape and depth */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(15 31 46 / 0.06);
+  --shadow-md: 0 4px 16px rgb(15 31 46 / 0.08), 0 1px 3px rgb(15 31 46 / 0.06);
+  --shadow-lg: 0 12px 40px rgb(15 31 46 / 0.16), 0 2px 6px rgb(15 31 46 / 0.08);
 
-  --screen-bg: #fbfdfe;
-  --screen-fg: #0d2b40;
-  --screen-input: #0077a8;
-  --screen-err: #b3261e;
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --surface-2: #edf2f7;
+  --surface-3: #e2e9f0;
+  --text: #0f1f2e;
+  --muted: #4f6273;
+  --border: #d9e2ea;
+  --border-strong: #bccad6;
+  --primary: #02588c;
+  --primary-hover: #024067;
+  --primary-text: #ffffff;
+  --primary-soft: #e3f2fa;
+  --accent: #01bce1;
+  --run: #15803d;
+  --run-hover: #116932;
+  --run-text: #ffffff;
+  --stop: #b42318;
+  --stop-hover: #912018;
+  --stop-text: #ffffff;
+  --link: #0068a3;
+  --success: #15803d;
+  --danger: #c42b1c;
+  --warn: #9a5b00;
+  --focus: #0b6bcb;
+  --success-bg: #ecf8ef;
+  --error-bg: #fdf1f0;
+  --tip-bg: #fff7e3;
+  --info-bg: #e8f6fc;
+
+  --screen-bg: #fbfcfd;
+  --screen-fg: #0f1f2e;
+  --screen-input: #0068a3;
+  --screen-err: #b42318;
 
   --editor-bg: #ffffff;
-  --editor-fg: #0d2b40;
-  --editor-caret: var(--brand-navy);
-  --editor-gutter-bg: #eef5f9;
-  --editor-gutter-fg: #5a7282;
-  --editor-active-line: #eef8fc;
-  --editor-selection: #c6ecf7;
+  --editor-fg: #0f1f2e;
+  --editor-caret: #02588c;
+  --editor-gutter-bg: #f7f9fb;
+  --editor-gutter-fg: #5f707e;
+  --editor-active-line: #f0f7fc;
+  --editor-selection: #cde9f7;
   --editor-bracket: #fde7b4;
-  --editor-error-line: #ffe1dc;
-  --editor-step-line: #d8f5fc;
+  --editor-error-line: #fde4e1;
+  --editor-step-line: #dcf3fb;
+  --editor-match: #fff0b3;
 
-  --syn-keyword: #024067;
-  --syn-string: #4e7a12;
+  --syn-keyword: #0b4f8a;
+  --syn-string: #3f7313;
   --syn-number: #985a00;
-  --syn-comment: #5a7282;
-  --syn-function: #00799c;
-  --syn-type: #7a4fc0;
+  --syn-comment: #5a6b79;
+  --syn-function: #00718f;
+  --syn-type: #7046b8;
   --syn-meta: #a34f00;
   --syn-punct: #3b5263;
 }
 
 .dark {
-  --bg: #061c2b;
-  --surface: #0b2a3f;
-  --surface-2: #10364f;
-  --text: #eaf4fa;
-  --muted: #a3bccb;
-  --border: #1d4a66;
-  --primary: #4fd3f0;
-  --primary-text: #052233;
-  --run: #a9cf4b;
-  --run-text: #10260a;
-  --stop: #ffbb36;
-  --stop-text: #2b1a00;
-  --link: #6ad8f2;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  --bg: #0f1216;
+  --surface: #161a20;
+  --surface-2: #1d222a;
+  --surface-3: #262c35;
+  --text: #e7eaef;
+  --muted: #a1abb8;
+  --border: #2a313b;
+  --border-strong: #3b4451;
+  --primary: #5ccbf0;
+  --primary-hover: #8adaf5;
+  --primary-text: #04202e;
+  --primary-soft: #14303d;
+  --accent: #5ccbf0;
+  --run: #46c97a;
+  --run-hover: #66d792;
+  --run-text: #052411;
+  --stop: #ff8a7e;
+  --stop-hover: #ffa69c;
+  --stop-text: #2b0603;
+  --link: #7fd6f4;
+  --success: #5fd38d;
   --danger: #ff8a80;
   --warn: #ffc56b;
-  --focus: #ffbb36;
-  --success-bg: #1c3313;
-  --error-bg: #3b1a1a;
-  --tip-bg: #33280c;
-  --info-bg: #0b3447;
+  --focus: #7fd6f4;
+  --success-bg: #12291b;
+  --error-bg: #351a1a;
+  --tip-bg: #2f2612;
+  --info-bg: #102a36;
 
-  --screen-bg: #071f30;
-  --screen-fg: #e7f2f8;
-  --screen-input: #6ad8f2;
+  --screen-bg: #0c0f13;
+  --screen-fg: #e7eaef;
+  --screen-input: #7fd6f4;
   --screen-err: #ff958c;
 
-  --editor-bg: #072336;
-  --editor-fg: #e7f2f8;
-  --editor-caret: #6ad8f2;
-  --editor-gutter-bg: #0b2a3f;
-  --editor-gutter-fg: #7f9cad;
-  --editor-active-line: #0c3048;
-  --editor-selection: #17506f;
-  --editor-bracket: #4a3b10;
-  --editor-error-line: #4a1f1f;
-  --editor-step-line: #0f3a4a;
+  --editor-bg: #12161b;
+  --editor-fg: #e2e6ec;
+  --editor-caret: #7fd6f4;
+  --editor-gutter-bg: #12161b;
+  --editor-gutter-fg: #7d8999;
+  --editor-active-line: #1a1f26;
+  --editor-selection: #23415a;
+  --editor-bracket: #3d3520;
+  --editor-error-line: #3a1d1f;
+  --editor-step-line: #12313d;
+  --editor-match: #4a4120;
 
-  --syn-keyword: #6ad8f2;
-  --syn-string: #b6dc66;
-  --syn-number: #ffc053;
-  --syn-comment: #86a3b4;
-  --syn-function: #9be7f7;
-  --syn-type: #d4b2ff;
-  --syn-meta: #ffaa7a;
-  --syn-punct: #c3d4de;
+  --syn-keyword: #6cc8f0;
+  --syn-string: #a8d46f;
+  --syn-number: #f2b35b;
+  --syn-comment: #7f8b99;
+  --syn-function: #93dcff;
+  --syn-type: #c6a9ff;
+  --syn-meta: #ff9f7a;
+  --syn-punct: #b7bfca;
 }
 
 .dyslexic {
@@ -191,10 +223,11 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Big, obvious keyboard focus for everyone. */
+/* Clear keyboard focus for everyone. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Show exactly what was typed: no "<=" -> "≤" style ligatures in code. */
@@ -212,69 +245,233 @@ code {
 /* ---------- reusable pieces ---------- */
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 min-w-11 cursor-pointer select-none items-center justify-center gap-2 rounded-xl px-4 py-2 font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
-    border: 2px solid var(--border);
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer select-none items-center justify-center gap-2 px-4 py-2 font-bold disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
+    box-shadow: var(--shadow-sm);
+    transition: background-color 120ms, border-color 120ms, color 120ms, filter 120ms;
   }
   .btn:hover:not(:disabled) {
     background: var(--surface-2);
+  }
+  .btn:active:not(:disabled) {
+    background: var(--surface-3);
   }
   .btn-run {
     background: var(--run);
     border-color: var(--run);
     color: var(--run-text);
   }
-  .btn-run:hover:not(:disabled) {
-    background: var(--run);
-    filter: brightness(1.08);
+  .btn-run:hover:not(:disabled),
+  .btn-run:active:not(:disabled) {
+    background: var(--run-hover);
+    border-color: var(--run-hover);
   }
   .btn-stop {
     background: var(--stop);
     border-color: var(--stop);
     color: var(--stop-text);
   }
-  .btn-stop:hover:not(:disabled) {
-    background: var(--stop);
-    filter: brightness(1.08);
+  .btn-stop:hover:not(:disabled),
+  .btn-stop:active:not(:disabled) {
+    background: var(--stop-hover);
+    border-color: var(--stop-hover);
   }
   .btn-primary {
     background: var(--primary);
     border-color: var(--primary);
     color: var(--primary-text);
   }
-  .btn-primary:hover:not(:disabled) {
-    background: var(--primary);
-    filter: brightness(1.08);
+  .btn-primary:hover:not(:disabled),
+  .btn-primary:active:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  /* Quiet buttons for toolbars and panel headers. */
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* Denser controls where a mouse is used; touch keeps 44px targets. */
+  @media (pointer: fine) {
+    .btn-compact {
+      min-height: 2.25rem;
+      min-width: 2.25rem;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.94rem;
+    }
+    .btn-compact.btn-icon {
+      padding: 0.3rem;
+    }
+  }
+  .btn-icon {
+    padding: 0.5rem;
   }
   .card {
     background: var(--surface);
-    border: 2px solid var(--border);
-    @apply rounded-2xl;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
   }
   .field {
-    @apply min-h-11 w-full rounded-xl px-3 py-2;
+    @apply min-h-11 w-full px-3 py-2;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
-    border: 2px solid var(--border);
+    border: 1px solid var(--border-strong);
+  }
+  .field:focus-visible {
+    border-color: var(--focus);
   }
   .muted {
     color: var(--muted);
+  }
+  /* A keyboard key hint, e.g. Ctrl ↵ */
+  .kbd {
+    @apply inline-flex items-center rounded px-1.5 text-xs font-bold leading-5;
+    font-family: var(--code-font);
+    border: 1px solid currentColor;
+    opacity: 0.75;
+  }
+  /* Underlined tabs for panel headers (console, side rail). */
+  .tab {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 px-3 text-[15px] font-bold;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab:hover {
+    color: var(--text);
+  }
+  .tab[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--primary);
+  }
+  .count-badge {
+    @apply inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold leading-5;
+    background: var(--surface-3);
+    color: var(--text);
+  }
+  .count-badge.is-error {
+    background: var(--danger);
+    color: var(--surface);
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .panel-head {
+    @apply flex min-h-11 items-center gap-1 px-2;
+    border-bottom: 1px solid var(--border);
   }
   /* Robokalam wordmark style for titles */
   .brand-title {
     font-family: var(--brand-font);
     letter-spacing: 0.01em;
-    color: var(--primary);
+    color: var(--primary-hover);
   }
   .dark .brand-title {
     color: var(--text);
   }
   /* The four-colour stripe from the logo */
   .brand-stripe {
-    height: 4px;
+    height: 3px;
     background: linear-gradient(90deg, var(--brand-navy) 0 25%, var(--brand-sky) 25% 50%, var(--brand-green) 50% 75%, var(--brand-orange) 75% 100%);
   }
+}
+
+@layer components {
+/* Popover menus (header "More", toolbar overflow). */
+.menu {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.menu-item {
+  @apply flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start font-bold;
+  color: var(--text);
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--surface-2);
+}
+.menu-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+}
+
+/* Draggable divider between the editor and the output. */
+.split-handle {
+  position: relative;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.split-handle::after {
+  content: "";
+  position: absolute;
+  inset: 25% 5px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  transition: background-color 120ms;
+}
+.split-handle:hover::after,
+.split-handle:focus-visible::after,
+.split-handle.is-dragging::after {
+  background: var(--primary);
+}
+
+/* CodeMirror search panel in the app's style. */
+.cm-panels {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  font-family: var(--ui-font);
+}
+.cm-panels.cm-panels-top {
+  border-bottom: 1px solid var(--border) !important;
+}
+.cm-panel.cm-search {
+  padding: 8px 36px 8px 10px !important;
+  font-size: 15px;
+}
+.cm-panel.cm-search input,
+.cm-panel.cm-search button {
+  font: inherit;
+  min-height: 34px;
+  margin: 2px 4px 2px 0;
+}
+.cm-panel.cm-search .cm-textfield {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding: 2px 8px;
+}
+.cm-panel.cm-search .cm-button {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  background-image: none;
+  color: var(--text);
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.cm-panel.cm-search label {
+  font-size: 14px;
+  margin-inline-end: 8px;
+}
+.cm-panel.cm-search [name="close"] {
+  font-size: 22px;
+  color: var(--muted);
+  right: 8px !important;
+  top: 6px !important;
 }
 
 @keyframes kalam-bob {
@@ -514,4 +711,44 @@ code {
 /* Blockly leaves a closed category flyout's scrollbar on screen (a stray grey line): hide it. */
 .kalam-blocks .blocklyFlyout[style*="display: none"] + .blocklyFlyoutScrollbar {
   display: none;
+}
+
+@layer components {
+/* ---- Editor workspace: side rail of program tools (desktop) ---- */
+.rail {
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+}
+.rail-item {
+  @apply flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-[12px] font-bold leading-tight no-underline;
+  color: var(--muted);
+  transition: background-color 120ms, color 120ms;
+}
+.rail-item:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.rail-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* Segmented control (phone Code / Output switch). */
+.segmented {
+  @apply flex gap-1 rounded-xl p-1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.segmented > [role="tab"] {
+  @apply flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg font-bold;
+  color: var(--muted);
+}
+.segmented > [aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+}
+.cm-panel.cm-search .cm-button::first-letter,
+.cm-panel.cm-search label::first-letter {
+  text-transform: uppercase;
 }

@@ -120,7 +120,7 @@ function Embed({ initialCode }: { initialCode: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" style={{ background: "var(--bg)" }}>
-      <div className="flex flex-wrap items-center gap-2 px-2 py-1.5" style={{ background: "var(--surface)", borderBottom: "2px solid var(--border)" }}>
+      <div className="flex flex-wrap items-center gap-2 px-2 py-1.5" style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
         <span className="flex items-center gap-1 font-bold">
           <span aria-hidden="true">{info.emoji}</span>
           <span dir="ltr">{info.name}</span>
@@ -156,6 +156,7 @@ function Embed({ initialCode }: { initialCode: string }) {
             }}
             longRunning={false}
             onStop={() => runner.stop()}
+            simple
           >
             {showTurtle && <TurtleCanvas ref={turtleRef} label={t("output.turtleCanvas")} />}
             {noInput && (

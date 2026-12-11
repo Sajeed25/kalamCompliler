@@ -28,7 +28,7 @@ export default function Mascot({ text, mood = "happy" }: { text: string; mood?: 
       </div>
       <div
         className="relative rounded-2xl px-4 py-3 text-[15px] leading-snug"
-        style={{ background: "var(--tip-bg)", border: "2px solid var(--border)" }}
+        style={{ background: "var(--tip-bg)", border: "1px solid var(--border)" }}
       >
         <span className="sr-only">Kalam: </span>
         {text}

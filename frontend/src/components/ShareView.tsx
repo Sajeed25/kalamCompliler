@@ -64,7 +64,7 @@ export default function ShareView({ slug }: { slug: string }) {
             </button>
           </div>
           <main className="min-h-0 flex-1 p-4">
-            <div className="h-full min-h-[50vh] overflow-hidden rounded-2xl" style={{ border: "3px solid var(--border)" }}>
+            <div className="h-full min-h-[50vh] overflow-hidden rounded-2xl" style={{ border: "1px solid var(--border)" }}>
               <CodeEditor value={data.code} lang={data.language} onChange={() => {}} readOnly ariaLabel={t("share.readOnly")} />
             </div>
           </main>

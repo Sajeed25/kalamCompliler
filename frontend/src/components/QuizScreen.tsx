@@ -85,7 +85,7 @@ function Quiz({ chapter }: { chapter: QuizChapter }) {
     <div className="card p-4 sm:p-6" data-testid="quiz-question">
       <p className="muted mb-2 font-bold">{t("quiz.questionN", { n: i + 1, total: chapter.questions.length })}</p>
       <h2 className="mb-3 text-xl font-bold">{t("quiz.prompt")}</h2>
-      <pre dir="ltr" className="mb-4 overflow-auto whitespace-pre rounded-xl p-3 text-[17px]" style={{ background: "var(--editor-bg)", color: "var(--editor-fg)", fontFamily: "var(--code-font)", border: "2px solid var(--border)" }}>
+      <pre dir="ltr" className="mb-4 overflow-auto whitespace-pre rounded-xl p-3 text-[17px]" style={{ background: "var(--editor-bg)", color: "var(--editor-fg)", fontFamily: "var(--code-font)", border: "1px solid var(--border)" }}>
         {q.code}
       </pre>
       <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t("quiz.options")}>

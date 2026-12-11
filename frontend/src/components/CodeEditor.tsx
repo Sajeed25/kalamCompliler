@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { EditorState, Compartment, StateEffect, StateField, type Extension } from "@codemirror/state";
 import {
   EditorView,
@@ -19,6 +19,7 @@ import {
   indentUnit,
 } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { search, searchKeymap, highlightSelectionMatches, openSearchPanel } from "@codemirror/search";
 import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
@@ -49,6 +50,9 @@ const editorTheme = EditorView.theme({
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--editor-selection) !important" },
   ".cm-matchingBracket": { backgroundColor: "var(--editor-bracket)", outline: "1px solid var(--editor-caret)" },
   ".cm-step-line": { backgroundColor: "var(--editor-step-line)", boxShadow: "inset 4px 0 0 var(--brand-sky)" },
+  ".cm-searchMatch": { backgroundColor: "var(--editor-match)", outline: "1px solid var(--warn)" },
+  ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--editor-selection)" },
+  ".cm-selectionMatch": { backgroundColor: "var(--editor-match)" },
   ".cm-error-line": { backgroundColor: "var(--editor-error-line)", boxShadow: "inset 4px 0 0 var(--danger)" },
 });
 
@@ -83,6 +87,12 @@ function langExtension(lang: LangId): Extension {
   return [lang === "python" ? python() : lang === "java" ? java() : lang === "javascript" ? javascript() : cpp(), indentUnit.of("    ")];
 }
 
+/** What the workspace can ask the editor to do (toolbar buttons). */
+export interface CodeEditorApi {
+  openSearch(): void;
+  focus(): void;
+}
+
 interface Props {
   value: string;
   lang: LangId;
@@ -95,9 +105,12 @@ interface Props {
   blockPaste?: boolean;
   /** "Watch it run": the line to highlight. */
   stepLine?: number | null;
+  /** Cursor moved: 1-based line and column (for the status bar). */
+  onCursor?: (line: number, col: number) => void;
+  apiRef?: RefObject<CodeEditorApi | null>;
 }
 
-export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel, blockPaste, stepLine }: Props) {
+export default function CodeEditor({ value, lang, onChange, onRun, errorLine, readOnly, ariaLabel, blockPaste, stepLine, onCursor, apiRef }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const langComp = useRef(new Compartment());
@@ -106,6 +119,8 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
   const onRunRef = useRef(onRun);
   onChangeRef.current = onChange;
   onRunRef.current = onRun;
+  const onCursorRef = useRef(onCursor);
+  onCursorRef.current = onCursor;
 
   useEffect(() => {
     const state = EditorState.create({
@@ -119,6 +134,8 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
         indentOnInput(),
         bracketMatching(),
         closeBrackets(),
+        highlightSelectionMatches(),
+        search({ top: true }),
         syntaxHighlighting(kidHighlight),
         errorLineField,
         stepHL.field,
@@ -132,6 +149,7 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
             },
           },
           ...closeBracketsKeymap,
+          ...searchKeymap,
           ...defaultKeymap,
           ...historyKeymap,
           indentWithTab,
@@ -149,11 +167,31 @@ export default function CodeEditor({ value, lang, onChange, onRun, errorLine, re
         }),
         EditorView.updateListener.of((u) => {
           if (u.docChanged) onChangeRef.current(u.state.doc.toString());
+          if (u.docChanged || u.selectionSet) {
+            const head = u.state.selection.main.head;
+            const line = u.state.doc.lineAt(head);
+            onCursorRef.current?.(line.number, head - line.from + 1);
+          }
         }),
       ],
     });
     view.current = new EditorView({ state, parent: host.current! });
-    return () => view.current?.destroy();
+    if (apiRef) {
+      apiRef.current = {
+        openSearch: () => {
+          const v = view.current;
+          if (v) {
+            v.focus();
+            openSearchPanel(v);
+          }
+        },
+        focus: () => view.current?.focus(),
+      };
+    }
+    return () => {
+      if (apiRef) apiRef.current = null;
+      view.current?.destroy();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
